@@ -236,6 +236,14 @@
   }
   .go-best{ margin-top:8px; font-size:12px; color:var(--ink-soft); }
   .go-best b{ color:var(--gold); font-family:var(--font-display); font-weight:400; font-size:15px; }
+  .go-coins{
+    margin-top:8px; padding:7px 10px; border-radius:15px; display:flex; flex-direction:column; gap:1px;
+    background:linear-gradient(135deg,#fff8e8,#ffeef5); border:1px solid #ffe2c4;
+  }
+  .go-coin-earn{ font-family:var(--font-display); font-size:15px; line-height:1.25; color:#c1781a; }
+  .go-coin-earn b{ font-weight:400; font-size:18px; font-variant-numeric:tabular-nums; }
+  .go-coin-total{ font-size:11px; line-height:1.35; color:#a8895f; }
+  .go-coin-total b{ font-family:var(--font-display); font-weight:400; font-size:12.5px; color:#8a6a3a; font-variant-numeric:tabular-nums; }
   .btn-primary{
     margin-top:14px; width:100%; padding:12px 18px; border:none; border-radius:999px; cursor:pointer;
     font-family:var(--font-display); font-weight:400; font-size:19px; color:#fff; letter-spacing:.3px;
@@ -342,6 +350,10 @@
     .go-score{ margin-top:8px; padding:6px 6px 5px; }
     .go-score strong{ font-size:28px; }
     .go-best{ margin-top:5px; font-size:11px; }
+    .go-coins{ margin-top:6px; padding:5px 8px; flex-direction:row; align-items:baseline; justify-content:center; gap:8px; flex-wrap:wrap; }
+    .go-coin-earn{ font-size:13px; }
+    .go-coin-earn b{ font-size:16px; }
+    .go-coin-total{ font-size:10px; }
     .go-rank{ margin-top:7px; padding:6px 8px 7px; }
     .go-rank-pos{ font-size:12.5px; }
     .go-link{ display:none; }   /* 랭킹은 HUD 의 🏆 버튼으로도 열립니다 */
@@ -453,6 +465,12 @@
   .shop-tab.on{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(160,120,140,.18); }
   .shop-tab b{ font-family:var(--font-body); font-size:9.5px; font-weight:800; color:#a8798f; background:#f8eef4; border-radius:999px; padding:1px 6px; line-height:1.5; }
   .shop-tab.on b{ background:#ffe8f0; color:#c2567e; }
+  .shop-code-msg{ margin:6px 0 0; font-size:11px; line-height:1.5; color:#8b7694; word-break:keep-all; }
+  .shop-code-msg.good{ color:#3f9163; font-weight:700; }
+  .shop-code-msg.bad{ color:#d0688c; font-weight:700; }
+  .shop-code-msg a{ color:#8b5cc0; text-decoration:underline; text-underline-offset:2px; font-weight:700; }
+  .shop-note{ margin:6px 0 0; font-size:10px; line-height:1.45; color:#a89ab0; }
+  @keyframes shopAttn{ 0%,100%{ box-shadow:0 0 0 0 rgba(255,150,180,0); } 50%{ box-shadow:0 0 0 4px rgba(255,150,180,.34); } }
   .shop-grid{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
   .shop-item{
     display:flex; gap:9px; align-items:center; padding:8px; border-radius:17px;
@@ -483,6 +501,7 @@
   .shop-foot{ display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:3px; }
   .shop-price{ font-family:var(--font-display); font-size:12.5px; color:#a06a3c; }
   .shop-price.free{ color:#5fa87c; }
+  .shop-price.short{ color:#b8a29a; }
   .shop-buy{
     flex:none; border:none; border-radius:999px; padding:5px 11px; cursor:pointer;
     font-family:var(--font-display); font-size:12px; color:#fff;
@@ -493,38 +512,67 @@
   .shop-buy.owned{ background:linear-gradient(135deg,#8fd6a8,#5cb98a); box-shadow:0 3px 8px rgba(70,160,110,.26); }
   .shop-buy.equipped{ background:#efe6f5; color:#8b7694; box-shadow:none; cursor:default; }
   .shop-buy:focus-visible{ outline:2px solid var(--lav); outline-offset:2px; }
-  .shop-code-box{
-    position:sticky; bottom:-1px; z-index:2;
-    margin-top:12px; padding:10px 11px 9px; border-radius:16px;
-    background:rgba(255,253,250,.97); border:1px dashed #e2cfe0;
-    box-shadow:0 -8px 18px rgba(190,150,170,.16);
+  /* ---------- 🪙 코인 지갑 · 충전 ---------- */
+  .shop-wallet{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    margin-top:10px; padding:7px 9px 7px 12px; border-radius:15px;
+    background:linear-gradient(135deg,#fff7e8,#ffeaf3); border:1px solid #ffe0c4;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
   }
-  .shop-code-box.attn{ animation:shopAttn .55s ease 2; }
-  @keyframes shopAttn{ 0%,100%{ box-shadow:0 0 0 0 rgba(255,150,180,0); } 50%{ box-shadow:0 0 0 4px rgba(255,150,180,.34); } }
-  .shop-code-box > label{ display:block; font-size:9.5px; font-weight:800; letter-spacing:1.1px; color:#9a7f9c; }
-  .shop-code-row{ display:flex; gap:6px; margin-top:5px; }
-  .shop-code-row input{
-    flex:1 1 auto; min-width:0; padding:7px 10px; border-radius:11px; border:1.5px solid #f0dcc8;
-    background:#fffdf8; color:var(--ink); font-family:inherit; font-size:16px; line-height:1.2; outline:none;
-    -webkit-appearance:none; appearance:none; text-transform:uppercase; letter-spacing:.5px;
+  .shop-wallet-bal{ display:flex; align-items:baseline; gap:5px; min-width:0; }
+  .shop-wallet-bal .coin-ico{ font-size:15px; line-height:1; }
+  .shop-wallet-bal b{
+    font-family:var(--font-display); font-weight:400; font-size:20px; line-height:1.1;
+    color:#a86a12; font-variant-numeric:tabular-nums;
   }
-  .shop-code-row input::placeholder{ text-transform:none; letter-spacing:0; color:#b3a2bd; font-size:13px; }
-  .shop-code-row input:focus{ border-color:#f3b6c8; box-shadow:0 0 0 3px rgba(255,170,195,.22); }
-  .shop-code-row button{
-    flex:none; padding:7px 14px; border:none; border-radius:11px; cursor:pointer;
-    font-family:var(--font-display); font-size:13px; color:#fff;
-    background:linear-gradient(135deg,#ffb26b,#ff7d9c); box-shadow:0 3px 8px rgba(232,120,120,.24);
+  .shop-wallet-bal .coin-unit{ font-size:10.5px; font-weight:800; color:#bb8a4c; letter-spacing:.2px; }
+  .coin-pop{ animation:coinPop .8s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes coinPop{ 0%{ transform:scale(1); } 30%{ transform:scale(1.28); color:#e08a12; } 100%{ transform:scale(1); } }
+  .shop-charge{
+    flex:none; border:none; border-radius:999px; padding:6px 12px; cursor:pointer;
+    font-family:var(--font-display); font-size:12.5px; line-height:1.3; color:#fff; white-space:nowrap;
+    background:linear-gradient(135deg,#ffc26b,#ff8a63); box-shadow:0 3px 8px rgba(232,140,70,.32);
+    transition:transform .12s ease;
   }
-  .shop-code-row button:active{ transform:scale(.96); }
-  .shop-code-msg{ margin:6px 0 0; font-size:11px; line-height:1.5; color:#8b7694; word-break:keep-all; }
-  .shop-code-msg.good{ color:#3f9163; font-weight:700; }
-  .shop-code-msg.bad{ color:#d0688c; font-weight:700; }
-  .shop-code-msg a{ color:#8b5cc0; text-decoration:underline; text-underline-offset:2px; font-weight:700; }
-  .shop-note{ margin:6px 0 0; font-size:10px; line-height:1.45; color:#a89ab0; }
+  .shop-charge:active{ transform:scale(.96); }
+  .shop-charge.attn{ animation:shopAttn .55s ease 2; }
+  .coin-lead{ margin:10px 0 0; font-size:11px; line-height:1.55; color:#7d6a8c; word-break:keep-all; }
+  .coin-packs{ display:flex; flex-direction:column; gap:7px; margin-top:9px; }
+  .coin-pack{
+    position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    width:100%; padding:10px 12px; border-radius:15px; cursor:pointer; text-align:left;
+    border:1.5px solid #ffe1c2; background:#fffdf8; font-family:inherit;
+    transition:border-color .14s ease, box-shadow .14s ease, transform .12s ease;
+  }
+  .coin-pack:active{ transform:scale(.985); }
+  .coin-pack.sel{ border-color:#ffb26b; box-shadow:0 0 0 3px rgba(255,170,110,.2); background:#fff9ef; }
+  .coin-pack.hot{ border-color:#ffcd9b; background:linear-gradient(135deg,#fffdf6,#fff3e4); }
+  .coin-pack-l{ display:flex; align-items:center; gap:6px; min-width:0; }
+  .coin-pack-l b{
+    font-family:var(--font-display); font-weight:400; font-size:17px; line-height:1.15; color:#a86a12;
+    font-variant-numeric:tabular-nums;
+  }
+  .coin-pack-l em{ font-style:normal; font-size:10px; line-height:1.4; color:#a8917c; white-space:nowrap; }
+  .coin-pack-tag{
+    font-style:normal; font-size:8.5px; font-weight:800; letter-spacing:.2px; color:#fff;
+    background:linear-gradient(135deg,#ffb26b,#ff8a63); border-radius:999px; padding:1px 6px; line-height:1.6;
+  }
+  .coin-pack-r{
+    flex:none; font-family:var(--font-display); font-size:14px; color:#6b5877;
+    font-variant-numeric:tabular-nums;
+  }
+  .coin-earn-tip{
+    margin-top:9px; padding:8px 10px; border-radius:12px; font-size:10.5px; line-height:1.5;
+    color:#8a7694; background:rgba(255,255,255,.66); border:1px dashed #e8d8e2; word-break:keep-all;
+  }
+  .shop-note.ready{ color:#3f9163; }
   @media (max-width:359px){
     .shop-thumb{ width:70px; height:58px; border-radius:11px; }
     .shop-info > b{ font-size:12.5px; }
     .shop-card{ padding:14px 13px 15px; border-radius:20px; }
+    .shop-tab{ font-size:12px; padding:8px 4px; gap:3px; }
+    .shop-wallet-bal b{ font-size:18px; }
+    .shop-charge{ font-size:11.5px; padding:6px 10px; }
   }
 
   /* ---------- 테마별 페이지 색 (배경 · 보드 프레임 · 포인트) ---------- */
@@ -827,6 +875,10 @@
             <strong id="go-score">0</strong>
           </div>
           <div class="go-best">최고 기록 <b id="go-best">0</b>점</div>
+          <div class="go-coins" id="go-coins">
+            <span class="go-coin-earn" id="go-coin-earn">+<b id="go-earn">0</b> 🪙 획득!</span>
+            <span class="go-coin-total">보유 <b id="go-coins-total">0</b> 🪙</span>
+          </div>
           <div class="go-rank" id="go-rank" hidden>
             <span class="go-rank-pos" id="go-rank-pos">🏆 랭킹 1위!</span>
             <label class="go-rank-name" for="go-rank-input">
@@ -965,7 +1017,7 @@
       <li><b>기록은 기기에만</b>랭킹에 남기는 이름은 원하실 때만 적는 별명입니다. 점수와 기록은 내 브라우저에만 조용히 저장됩니다.</li>
       <li><b>포근한 배경음악</b>쿠션 위 낮잠 같은 오르골·마림바 연주가 반복 재생됩니다. 상단 🔊 버튼 하나로 효과음과 함께 끌 수 있습니다.</li>
       <li><b>명예의 전당</b>한 판이 끝나면 점수가 자동으로 Top 10 랭킹에 올라갑니다. 상단 🏆 버튼에서 내 기록을 모아 볼 수 있습니다.</li>
-      <li><b>테마·스킨 상점</b>상단 🎨 버튼에서 배경 테마 6종과 고양이 스킨 6종을 골라 꾸밀 수 있습니다. 기본 1종씩은 무료이고, 고른 모습은 판을 새로 시작하지 않아도 바로 바뀝니다.</li>
+      <li><b>테마·스킨 상점</b>상단 🎨 버튼에서 배경 테마 6종과 고양이 스킨 6종을 골라 꾸밀 수 있습니다. 기본 1종씩은 무료이고, 나머지는 한 판이 끝날 때 받는 <b>🪙 코인</b>(테마 150 · 스킨 220)으로 열 수 있어요. 코인이 모자라면 상점의 🪙 코인 충전에서 코인 팩을 고를 수 있습니다(결제 연동 전에는 준비중 안내만). 고른 모습은 판을 새로 시작하지 않아도 바로 바뀝니다.</li>
     </ul>
   </section>
 
@@ -1034,7 +1086,7 @@
     <details class="faq"><summary>설치나 회원가입이 필요한가요?</summary>
       <p>아니요. 「냥이 만들기」는 웹브라우저에서 바로 실행되는 게임이라 설치 파일도, 앱스토어도, 계정도 필요 없습니다. 이름이나 이메일을 묻는 화면 자체가 없습니다.</p></details>
     <details class="faq"><summary>최고 점수는 어디에 저장되나요?</summary>
-      <p>최고 점수, 소리 설정, 이 기기에 저장되는 랭킹(직접 적으신 이름과 점수), 그리고 상점에서 고른 배경 테마·고양이 스킨(해금한 아이템 포함)만 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 서버로는 아무것도 보내지 않습니다. 그래서 브라우저나 기기를 바꾸면 점수와 꾸민 모습은 이어지지 않고, 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다.</p></details>
+      <p>최고 점수, 소리 설정, 이 기기에 저장되는 랭킹(직접 적으신 이름과 점수), 그리고 상점에서 고른 배경 테마·고양이 스킨과 보유 코인(연 아이템 포함)만 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 서버로는 아무것도 보내지 않습니다. 그래서 브라우저나 기기를 바꾸면 점수와 꾸민 모습은 이어지지 않고, 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다.</p></details>
     <details class="faq"><summary>랭킹은 어떻게 올라가나요?</summary>
       <p>한 판이 끝나면 점수가 자동으로 이 기기의 <b>명예의 전당</b>에 기록됩니다. 점수가 높은 순서로 Top 10까지만 남고, 그보다 낮으면 기록되지 않습니다. 게임오버 화면에서 이름을 적을 수 있고, 적지 않으면 ‘냥냥이’로 저장됩니다. 이름은 언제든 다시 바꾸거나 랭킹 화면의 ‘기록 지우기’로 전부 지울 수 있으며, 서버로는 아무것도 보내지 않습니다.</p></details>
     <details class="faq"><summary>배경음악도 끌 수 있나요?</summary>
@@ -1081,7 +1133,7 @@
     { "@type": "Question", "name": "설치나 회원가입이 필요한가요?",
       "acceptedAnswer": { "@type": "Answer", "text": "아니요. 「냥이 만들기」는 웹브라우저에서 바로 실행되는 게임이라 설치 파일도, 앱스토어도, 계정도 필요 없습니다. 이름이나 이메일을 묻는 화면 자체가 없습니다." } },
     { "@type": "Question", "name": "최고 점수는 어디에 저장되나요?",
-      "acceptedAnswer": { "@type": "Answer", "text": "최고 점수, 소리 설정, 이 기기에 저장되는 랭킹(직접 적으신 이름과 점수), 상점에서 고른 배경 테마·고양이 스킨만 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 서버로는 아무것도 보내지 않습니다. 그래서 브라우저나 기기를 바꾸면 점수와 꾸민 모습은 이어지지 않고, 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다." } },
+      "acceptedAnswer": { "@type": "Answer", "text": "최고 점수, 소리 설정, 이 기기에 저장되는 랭킹(직접 적으신 이름과 점수), 상점에서 고른 배경 테마·고양이 스킨과 보유 코인만 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 서버로는 아무것도 보내지 않습니다. 그래서 브라우저나 기기를 바꾸면 점수와 꾸민 모습은 이어지지 않고, 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다." } },
     { "@type": "Question", "name": "랭킹은 어떻게 올라가나요?",
       "acceptedAnswer": { "@type": "Answer", "text": "한 판이 끝나면 점수가 자동으로 이 기기의 명예의 전당에 기록됩니다. 점수가 높은 순서로 Top 10까지만 남습니다. 게임오버 화면에서 이름을 적을 수 있고, 적지 않으면 '냥냥이'로 저장됩니다. 랭킹 화면의 '기록 지우기'로 전부 지울 수 있으며, 서버로는 아무것도 보내지 않습니다." } },
     { "@type": "Question", "name": "배경음악도 끌 수 있나요?",
@@ -1103,10 +1155,16 @@
       <h2 id="shop-title">🎨 테마·고양이 스킨 상점</h2>
       <button id="btn-shop-close" class="icon-btn" type="button" aria-label="상점 닫기">✕</button>
     </div>
-    <p class="modal-sub">냥이 쿠션과 냥이 옷을 골라 보세요. 고른 테마·스킨은 이 기기에 저장되고, 게임 도중에 바꿔도 판이 초기화되지 않아요.</p>
+    <p class="modal-sub">냥이 쿠션과 냥이 옷을 골라 보세요. 한 판이 끝나면 점수만큼 <b>🪙 코인</b>을 받아요. 고른 테마·스킨은 이 기기에 저장되고, 게임 도중에 바꿔도 판이 초기화되지 않아요.</p>
+    <div id="shop-wallet" class="shop-wallet">
+      <span class="shop-wallet-bal"><span class="coin-ico" aria-hidden="true">🪙</span><b id="shop-coins">0</b><span class="coin-unit">코인</span></span>
+      <button id="btn-shop-charge" class="shop-charge" type="button">＋ 코인 충전</button>
+    </div>
+    <p id="shop-msg" class="shop-code-msg" role="status" aria-live="polite" hidden></p>
     <div class="shop-tabs" role="tablist" aria-label="상점 분류">
       <button id="shop-tab-themes" class="shop-tab on" type="button" role="tab" aria-selected="true">배경 테마 <b>6</b></button>
-      <button id="shop-tab-skins" class="shop-tab" type="button" role="tab" aria-selected="false">고양이 스킨 <b>6</b></button>
+      <button id="shop-tab-skins" class="shop-tab" type="button" role="tab" aria-selected="false">냥이 스킨 <b>6</b></button>
+      <button id="shop-tab-coins" class="shop-tab" type="button" role="tab" aria-selected="false">🪙 충전</button>
     </div>
     <div id="shop-panel-themes" class="shop-panel" role="tabpanel" aria-labelledby="shop-tab-themes">
       <div id="shop-themes" class="shop-grid"></div>
@@ -1114,14 +1172,12 @@
     <div id="shop-panel-skins" class="shop-panel" role="tabpanel" aria-labelledby="shop-tab-skins" hidden>
       <div id="shop-skins" class="shop-grid"></div>
     </div>
-    <div class="shop-code-box">
-      <label for="shop-code">해금 코드 입력</label>
-      <div class="shop-code-row">
-        <input id="shop-code" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="해금 코드를 입력" aria-label="해금 코드">
-        <button id="btn-shop-code" type="button">해금</button>
-      </div>
-      <p id="shop-code-msg" class="shop-code-msg" role="status" aria-live="polite"></p>
-      <p class="shop-note">결제 연동 준비중 · 코드로 미리 체험하기</p>
+    <div id="shop-panel-coins" class="shop-panel" role="tabpanel" aria-labelledby="shop-tab-coins" hidden>
+      <p class="coin-lead">코인으로 테마와 스킨을 열어요. 충전할 코인 팩을 골라 주세요.</p>
+      <div id="shop-packs" class="coin-packs"></div>
+      <p id="shop-pay-msg" class="shop-code-msg" role="status" aria-live="polite" hidden></p>
+      <p id="shop-pay-note" class="shop-note">결제 연동 준비중 · 곧 카드·간편결제로 충전할 수 있어요!</p>
+      <div class="coin-earn-tip">🎮 한 판 코인 = 점수 ÷ 100 (최소 5) + 높은 단계 보너스</div>
     </div>
   </div>
 </div>
@@ -1173,6 +1229,8 @@
   var REST_GIVE_T = 0.12;       // ...and only after it has been still this long
   var SUP_COS = 0.35;           // contact with the normal this vertical carries a cat
   var SUP_STEEP_X = 0.50;       // ...and this slanted is a shoulder, not a cradle
+  var SUP_PERCH_X = 0.30;       // a napper on a support slanted this much wakes and slides off
+  var SHOVE_WAKE = 0.35;        // a napping cat shoved this far in one step wakes up
   var DEEP_PEN = 2.0;           // overlap this deep means something shoved the cat
 
   // spinning: the roll is visual, and the effective roll radius grows much slower
@@ -1245,6 +1303,8 @@
   var state = 'playing';          // 'playing' | 'over'
   var score = 0, best = 0, newBest = false, scorePopAlt = false;
   var maxTierThisRun = 0;         // highest cat tier reached in this run (ranking)
+  var runCoinsGiven = false;      // coins for this run already paid out
+  var runCoinsEarned = 0;         // coins this run paid out (shown on the game-over card)
   var combo = 0, comboTimer = 0;
   var orbs = [], particles = [], floaters = [], rings = [];
   var physTime = 0, orbSeq = 0;
@@ -1439,34 +1499,30 @@
        drawImage 한 번만 합니다. 테마를 바꿔도 판은 그대로 이어집니다.
      · 스킨 5종: 고양이 스프라이트(몸통·장식·왕관)를 스킨별 팔레트로 다시 구워
        캐시하므로 게임 도중에 갈아입어도 점수·냥이·물리 상태가 그대로입니다.
-     · 해금: localStorage(nyangMake.shop.v1)에 { theme, skin, unlocked } 저장.
-       결제 연동 전에는 SHOP_CONFIG.codes(해시 비교)의 해금 코드로 미리 열 수 있습니다.
+     · 해금: 한 판이 끝나면 점수만큼 코인(🪙)을 받고, 상점에서 코인으로 테마·스킨을 삽니다.
+       저장은 localStorage(nyangMake.shop.v1) = { theme, skin, unlocked, coins }.
+       코인이 모자랄 때는 상점의 🪙 코인 충전에서 결제(연동 전에는 안내만)로 채웁니다.
      ============================================================ */
   var SHOP_STORAGE = 'nyangMake.shop.v1';
 
   var SHOP_CONFIG = {
     storageKey: SHOP_STORAGE,
-    paymentProvider: 'code',      // ★ 'code' (해금 코드) | 'checkout' (아이템별 checkoutUrl 로 이동)
+    // ★ 'none' = 결제 연동 전(안내만) | 'checkout' = 코인팩 checkoutUrl 로 이동
+    paymentProvider: 'none',
     currency: '₩',
-    // 해금 코드는 평문 대신 해시(djb2 → base36)로 비교합니다.
-    //   'all' = 모든 테마·스킨, 그 밖의 값은 아이템 id
-    codes: {
-      'p9li3f': 'all',            // 소유자 마스터 코드
-      'qaulye': 'night',
-      'q3eb5l': 'strawberry',
-      'est8fc': 'matcha',
-      'qe73pl': 'coral',
-      '1whicpk': 'dessert',
-      'q3bfwe': 'space',
-      '7i02w0': 'ribbon',
-      'qgxjgd': 'ghost',
-      'ap3vm1': 'winter',              // ❄️ 겨울 테마
-      'q2zy0v': 'snowscarf'            // 🧣 눈꽃 목도리 냥이
-    },
+    // 한 판이 끝나면 받는 코인: max(minCoins, floor(점수 / perScore)) + (최고 단계 보너스)
+    earn: { minCoins: 5, perScore: 100, perTier: 1 },
+    // 코인 충전 팩 — checkoutUrl 을 채우고 paymentProvider 를 'checkout' 으로 바꾸면
+    //   팩을 누를 때 결제 페이지 링크가 열립니다 (창을 스크립트로 열지 않음).
+    coinPacks: [
+      { id: 'coin150', coins: 150, price: 1500, name: '가볍게 한 팩', tag: '', checkoutUrl: '' },
+      { id: 'coin350', coins: 350, price: 3000, name: '넉넉하게', tag: '인기', checkoutUrl: '' },
+      { id: 'coin1000', coins: 1000, price: 7900, name: '푸짐하게', tag: '이득', checkoutUrl: '' }
+    ],
     items: {}                     // 아래 THEMES / SKINS 가 채웁니다 (id → 아이템)
   };
 
-  var shop = { theme: 'pastel', skin: 'classic', unlocked: [] };
+  var shop = { theme: 'pastel', skin: 'classic', unlocked: [], coins: 0 };
   var activeTheme = 'pastel';
   var activeSkin = 'classic';
   var shopOpen = false;
@@ -1474,12 +1530,6 @@
   var shopBuilt = false;
   var shopModal = null;
   var shopMsgTimer = 0;
-
-  function shopHash(str) {
-    var h = 5381;
-    for (var i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
-    return h.toString(36);
-  }
 
   /* ---------- 색 계산: 스킨은 각 단계 팔레트를 HSL에서 살짝 비틉니다 ---------- */
   function shopHexToRgb(hex) {
@@ -1557,27 +1607,27 @@
       desc: '지금까지 함께한 포근한 냥이 10마리'
     },
     dessert: {
-      id: 'dessert', kind: 'skin', name: '디저트 냥이', emoji: '🍰', price: 2200,
+      id: 'dessert', kind: 'skin', name: '디저트 냥이', emoji: '🍰', price: 220,
       desc: '휘핑크림·딸기·초콜릿으로 장식한 달콤한 10마리',
       front: dessertFront, crown: dessertCrown
     },
     space: {
-      id: 'space', kind: 'skin', name: '우주 냥이', emoji: '🪐', price: 2200,
+      id: 'space', kind: 'skin', name: '우주 냥이', emoji: '🪐', price: 220,
       desc: '별 안테나와 토성 고리, 은하 왕관을 쓴 10마리',
       back: spaceBack, front: spaceFront, crown: spaceCrown
     },
     ribbon: {
-      id: 'ribbon', kind: 'skin', name: '리본 왕국 냥이', emoji: '🎀', price: 2200,
+      id: 'ribbon', kind: 'skin', name: '리본 왕국 냥이', emoji: '🎀', price: 220,
       desc: '리본과 진주 목걸이, 하트 티아라를 두른 10마리',
       front: ribbonFront, crown: ribbonCrown
     },
     ghost: {
-      id: 'ghost', kind: 'skin', name: '꼬마 유령·호박 냥이', emoji: '🎃', price: 2200,
+      id: 'ghost', kind: 'skin', name: '꼬마 유령·호박 냥이', emoji: '🎃', price: 220,
       desc: '꼬마 마녀 모자와 호박, 박쥐 날개를 단 10마리',
       back: ghostBack, front: ghostFront, crown: ghostCrown
     },
     snowscarf: {
-      id: 'snowscarf', kind: 'skin', name: '눈꽃 목도리 냥이', emoji: '🧣', price: 2200,
+      id: 'snowscarf', kind: 'skin', name: '눈꽃 목도리 냥이', emoji: '🧣', price: 220,
       desc: '니트 방울모자와 빨간 목도리, 눈꽃 왕관을 두른 10마리',
       front: scarfFront, crown: snowCrown
     }
@@ -2414,35 +2464,35 @@
                 label: '214,72,112', labelSoft: '206,105,132', count: '214,64,104', ring: '255,90,130' }
     },
     night: {
-      id: 'night', kind: 'theme', name: '밤하늘 별빛', emoji: '🌙', price: 1500,
+      id: 'night', kind: 'theme', name: '밤하늘 별빛', emoji: '🌙', price: 150,
       desc: '별이 내려앉은 미드나이트 벨벳 쿠션',
       paint: paintNight,
       danger: { strip: '255,212,130', warn: '255,176,86', line: '240,182,70', lineSoft: '244,198,110',
                 label: '214,158,40', labelSoft: '210,176,110', count: '208,150,30', ring: '255,198,96' }
     },
     strawberry: {
-      id: 'strawberry', kind: 'theme', name: '딸기 크림 카페', emoji: '🍓', price: 1500,
+      id: 'strawberry', kind: 'theme', name: '딸기 크림 카페', emoji: '🍓', price: 150,
       desc: '딸기 우유빛 깅엄 쿠션에 앙증맞은 베리',
       paint: paintStrawberry,
       danger: { strip: '255,128,168', warn: '255,96,150', line: '232,80,130', lineSoft: '234,110,150',
                 label: '208,62,112', labelSoft: '208,110,140', count: '204,48,100', ring: '255,110,155' }
     },
     matcha: {
-      id: 'matcha', kind: 'theme', name: '말차 피크닉 숲', emoji: '🌿', price: 1500,
+      id: 'matcha', kind: 'theme', name: '말차 피크닉 숲', emoji: '🌿', price: 150,
       desc: '말차빛 크림 깅엄 위로 클로버가 내려앉은 피크닉',
       paint: paintMatcha,
       danger: { strip: '255,152,116', warn: '255,112,88', line: '226,124,80', lineSoft: '228,146,104',
                 label: '190,104,48', labelSoft: '186,140,104', count: '186,96,40', ring: '244,140,92' }
     },
     coral: {
-      id: 'coral', kind: 'theme', name: '산호 바다 버블', emoji: '🌊', price: 1500,
+      id: 'coral', kind: 'theme', name: '산호 바다 버블', emoji: '🌊', price: 150,
       desc: '산호빛 모래와 물방울이 반짝이는 바다 쿠션',
       paint: paintCoral,
       danger: { strip: '255,146,132', warn: '255,112,100', line: '236,108,96', lineSoft: '238,136,124',
                 label: '196,92,82', labelSoft: '192,132,124', count: '192,84,74', ring: '255,130,116' }
     },
     winter: {
-      id: 'winter', kind: 'theme', name: '포근 겨울 눈꽃', emoji: '❄️', price: 1500,
+      id: 'winter', kind: 'theme', name: '포근 겨울 눈꽃', emoji: '❄️', price: 150,
       desc: '눈송이 내리는 아이스 블루 벨벳 쿠션과 코코아 온기',
       paint: paintWinter,
       danger: { strip: '144,184,232', warn: '96,142,205', line: '86,132,196', lineSoft: '124,166,214',
@@ -2465,6 +2515,9 @@
         if (o && typeof o === 'object') {
           if (o.theme && THEMES[o.theme]) shop.theme = o.theme;
           if (o.skin && SKINS[o.skin]) shop.skin = o.skin;
+          if (typeof o.coins === 'number' && isFinite(o.coins) && o.coins >= 0) {
+            shop.coins = Math.min(999999, Math.floor(o.coins));
+          }
           if (Object.prototype.toString.call(o.unlocked) === '[object Array]') {
             for (var i = 0; i < o.unlocked.length; i++) {
               var id = String(o.unlocked[i]);
@@ -2481,7 +2534,9 @@
   }
   function saveShop() {
     try {
-      localStorage.setItem(SHOP_STORAGE, JSON.stringify({ theme: shop.theme, skin: shop.skin, unlocked: shop.unlocked }));
+      localStorage.setItem(SHOP_STORAGE, JSON.stringify({
+        theme: shop.theme, skin: shop.skin, unlocked: shop.unlocked, coins: coinBalance()
+      }));
     } catch (e) {}
   }
   function shopItemOf(kind, id) { return kind === 'theme' ? THEMES[id] : SKINS[id]; }
@@ -2534,52 +2589,73 @@
     return ok;
   }
 
-  /* ---------- 해금 코드 ---------- */
-  function shopCodeTarget(code) {
-    var key = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!key) return null;
-    var t = SHOP_CONFIG.codes[shopHash(key)];
-    if (!t) return null;
-    if (t === 'all') return 'all';
-    return (THEMES[t] || SKINS[t]) ? t : null;
-  }
-  function applyShopCode(code, opts) {
-    var target = shopCodeTarget(code);
-    if (!target) {
-      if (!(opts && opts.quiet)) shopMsg('이 코드로는 열 수 없어요. 다시 확인해 주세요.', 'bad');
-      return false;
-    }
-    var ids = target === 'all' ? Object.keys(THEMES).concat(Object.keys(SKINS)) : [target];
-    var opened = [], already = 0;
-    for (var i = 0; i < ids.length; i++) {
-      var id = ids[i], it = THEMES[id] || SKINS[id];
-      if (!it || it.free) continue;
-      if (shop.unlocked.indexOf(id) < 0) { shop.unlocked.push(id); opened.push(it.name); }
-      else already++;
-    }
+  /* ---------- 코인 (🪙) ---------- */
+  function coinBalance() { return shop.coins | 0; }
+
+  function addCoins(n, opts) {
+    n = Math.max(0, Math.round(n || 0));
+    if (!n) return 0;
+    shop.coins = Math.min(999999, coinBalance() + n);
     saveShop();
-    updateShopState();
-    if (!(opts && opts.quiet)) {
-      if (opened.length) {
-        shopMsg(opened.length + '개 해금 완료! ' + opened.slice(0, 3).join(' · ') + (opened.length > 3 ? ' 외' : '') + ' — 위에서 [사용하기]를 눌러 보세요 🎉', 'good');
-      } else {
-        shopMsg('이 코드의 아이템은 이미 모두 열려 있어요 🙂', 'good');
-      }
-      if (opened.length) sfx('merge', 4);
+    updateCoinUI();
+    if (opts && opts.pop) coinPop(opts.pop);
+    return shop.coins;
+  }
+
+  function spendCoins(n) {
+    n = Math.max(0, Math.round(n || 0));
+    if (coinBalance() < n) return false;
+    shop.coins = coinBalance() - n;
+    saveShop();
+    updateCoinUI();
+    return true;
+  }
+
+  // 한 판이 끝나면 받는 코인 — 점수만큼, 그리고 높은 단계까지 키운 보너스
+  function coinsForRun(sc, maxTier) {
+    var E = SHOP_CONFIG.earn || {};
+    var base = Math.max(E.minCoins || 5, Math.floor((sc || 0) / (E.perScore || 100)));
+    var tierBonus = Math.max(0, Math.min(9, (maxTier | 0) - 1)) * (E.perTier || 0);
+    return base + tierBonus;
+  }
+
+  function coinPop(el) {
+    if (!el) return;
+    el.classList.remove('coin-pop');
+    void el.offsetWidth;
+    el.classList.add('coin-pop');
+    setTimeout(function () { el.classList.remove('coin-pop'); }, 900);
+  }
+
+  function updateCoinUI() {
+    var v = String(coinBalance()).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    var ids = ['shop-coins', 'go-coins-total'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (el) el.textContent = v;
     }
-    return opened.length > 0 || already > 0;
+    var cards = document.querySelectorAll('.shop-item');
+    for (var j = 0; j < cards.length; j++) {
+      var card = cards[j];
+      var kind = card.getAttribute('data-kind'), id = card.getAttribute('data-id');
+      var it = shopItemOf(kind, id);
+      var owned = isOwned(kind, id);
+      var pr = card.querySelector('.shop-price');
+      if (it && pr) pr.classList.toggle('short', !owned && coinBalance() < (it.price || 0));
+    }
   }
 
   function shopMsg(text, tone) {
-    var el = $('shop-code-msg');
+    var el = $('shop-msg');
     if (!el) return;
     el.textContent = text || '';
     el.className = 'shop-code-msg' + (tone ? ' ' + tone : '');
+    el.hidden = !text;
     if (shopMsgTimer) { clearTimeout(shopMsgTimer); shopMsgTimer = 0; }
     if (text) {
       shopMsgTimer = setTimeout(function () {
-        var e2 = $('shop-code-msg');
-        if (e2) { e2.textContent = ''; e2.className = 'shop-code-msg'; }
+        var e2 = $('shop-msg');
+        if (e2) { e2.textContent = ''; e2.className = 'shop-code-msg'; e2.hidden = true; }
         shopMsgTimer = 0;
       }, 7000);
     }
@@ -2588,7 +2664,7 @@
   /* ---------- 상점 UI ---------- */
   function shopPriceText(it) {
     if (it.free || !it.price) return '무료';
-    return (SHOP_CONFIG.currency || '₩') + String(it.price).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return String(it.price).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' 🪙';
   }
 
   function drawSkinCat(g, tier, skinId, cx, cy, boxSize) {
@@ -2679,7 +2755,7 @@
 
   function buildShopUI() {
     if (shopBuilt) return;
-    var boxes = $('shop-themes'), skins = $('shop-skins');
+    var boxes = $('shop-themes'), skins = $('shop-skins'), packs = $('shop-packs');
     if (!boxes || !skins) return;
     boxes.innerHTML = '';
     skins.innerHTML = '';
@@ -2687,8 +2763,41 @@
     for (var i = 0; i < tOrder.length; i++) if (THEMES[tOrder[i]]) boxes.appendChild(makeShopCard('theme', THEMES[tOrder[i]], i));
     var sOrder = ['classic', 'dessert', 'space', 'ribbon', 'ghost', 'snowscarf'];
     for (var j = 0; j < sOrder.length; j++) if (SKINS[sOrder[j]]) skins.appendChild(makeShopCard('skin', SKINS[sOrder[j]], j));
+    buildCoinPacks(packs);
     shopBuilt = true;
     updateShopState();
+  }
+
+  function buildCoinPacks(box) {
+    if (!box) return;
+    box.innerHTML = '';
+    var list = SHOP_CONFIG.coinPacks || [];
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'coin-pack' + (p.tag ? ' hot' : '');
+      btn.setAttribute('data-pack', p.id);
+      var left = document.createElement('span');
+      left.className = 'coin-pack-l';
+      var c = document.createElement('b');
+      c.textContent = String(p.coins).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' 🪙';
+      left.appendChild(c);
+      if (p.tag) {
+        var tag = document.createElement('i');
+        tag.className = 'coin-pack-tag';
+        tag.textContent = p.tag;
+        left.appendChild(tag);
+      }
+      var em = document.createElement('em');
+      em.textContent = p.name;
+      left.appendChild(em);
+      var right = document.createElement('span');
+      right.className = 'coin-pack-r';
+      right.textContent = (SHOP_CONFIG.currency || '₩') + String(p.price).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      btn.appendChild(left); btn.appendChild(right);
+      box.appendChild(btn);
+    }
   }
 
   function repaintThemeThumbs() {
@@ -2708,6 +2817,7 @@
       var card = cards[i];
       var kind = card.getAttribute('data-kind'), id = card.getAttribute('data-id');
       var owned = isOwned(kind, id);
+      var it = shopItemOf(kind, id);
       var eq = (kind === 'theme' ? activeTheme : activeSkin) === id;
       card.classList.toggle('locked', !owned);
       card.classList.toggle('on', eq);
@@ -2715,51 +2825,74 @@
       if (!buy) continue;
       buy.classList.toggle('equipped', eq);
       buy.classList.toggle('owned', owned && !eq);
+      buy.classList.toggle('short', !owned && !!it && coinBalance() < (it.price || 0));
       buy.textContent = eq ? '사용 중' : (owned ? '사용하기' : '해금하기');
       buy.disabled = eq;
     }
-    var t = $('shop-tab-themes'), s = $('shop-tab-skins');
-    if (t) {
-      t.classList.toggle('on', shopTab === 'themes');
-      t.setAttribute('aria-selected', shopTab === 'themes' ? 'true' : 'false');
+    var tabs = { themes: 'shop-tab-themes', skins: 'shop-tab-skins', coins: 'shop-tab-coins' };
+    for (var k in tabs) {
+      var el = $(tabs[k]);
+      if (!el) continue;
+      el.classList.toggle('on', shopTab === k);
+      el.setAttribute('aria-selected', shopTab === k ? 'true' : 'false');
     }
-    if (s) {
-      s.classList.toggle('on', shopTab === 'skins');
-      s.setAttribute('aria-selected', shopTab === 'skins' ? 'true' : 'false');
+    var panels = { themes: 'shop-panel-themes', skins: 'shop-panel-skins', coins: 'shop-panel-coins' };
+    for (var k2 in panels) {
+      var p = $(panels[k2]);
+      if (p) p.hidden = shopTab !== k2;
     }
-    var pt = $('shop-panel-themes'), ps = $('shop-panel-skins');
-    if (pt) pt.hidden = shopTab !== 'themes';
-    if (ps) ps.hidden = shopTab !== 'skins';
+    updateCoinUI();
+    updatePayNotice();
+  }
+
+  function payReady() {
+    return SHOP_CONFIG.paymentProvider === 'checkout';
+  }
+
+  function updatePayNotice() {
+    var note = $('shop-pay-note');
+    var pm = $('shop-pay-msg');
+    var showing = !!(pm && !pm.hidden && (pm.textContent || pm.childNodes.length));
+    if (note) {
+      note.textContent = payReady()
+        ? '충전할 코인 팩을 고르면 결제 페이지로 이동해요. 결제가 끝나면 코인이 채워집니다.'
+        : '결제 연동 준비중 · 곧 카드·간편결제로 충전할 수 있어요!';
+      note.classList.toggle('ready', payReady());
+      note.hidden = showing;
+    }
+    var w = $('shop-wallet');
+    if (w) w.classList.toggle('pay-ready', payReady());
+  }
+
+  // 코인이 모자랄 때: 조용한 안내 + 충전 버튼을 콕 집어 줍니다 (alert 없음)
+  function nudgeCharge() {
+    var b = $('btn-shop-charge');
+    if (!b) return;
+    b.classList.remove('attn');
+    void b.offsetWidth;
+    b.classList.add('attn');
+    setTimeout(function () { b.classList.remove('attn'); }, 1500);
   }
 
   function requestShopUnlock(kind, id) {
     var it = shopItemOf(kind, id);
     if (!it) return;
-    if (SHOP_CONFIG.paymentProvider === 'checkout' && it.checkoutUrl) {
-      // 결제 페이지는 사용자가 직접 누르는 링크로 엽니다 (창을 스크립트로 열지 않음)
-      var payBox = $('shop-code-msg');
-      if (payBox) {
-        payBox.className = 'shop-code-msg good';
-        payBox.textContent = '결제 페이지에서 결제를 마치면 해금 코드를 보내 드려요. ';
-        var payLink = document.createElement('a');
-        payLink.href = it.checkoutUrl;
-        payLink.target = '_blank';
-        payLink.rel = 'noopener';
-        payLink.textContent = '결제 페이지 열기';
-        payBox.appendChild(payLink);
-      }
+    var price = it.price || 0;
+    if (shop.coins >= price) {
+      shop.coins -= price;
+      if (shop.unlocked.indexOf(id) < 0) shop.unlocked.push(id);
+      saveShop();
+      equipShopItem(kind, id);              // 산 아이템은 바로 입혀 줍니다
+      updateShopState();
+      sfx('merge', 4);
+      shopMsg('「' + it.name + '」 해금! ' + price + ' 🪙 사용 · 남은 코인 ' + coinBalance() + ' 🪙', 'good');
+      coinPop($('shop-coins'));
       return;
     }
-    shopMsg('「' + it.name + '」은(는) 아직 결제 연동 준비중이에요. 아래 해금 코드로 미리 체험해 보세요!', '');
-    var inp = $('shop-code');
-    if (inp) { try { inp.focus(); inp.select(); } catch (e) {} }
-    var box = document.querySelector('.shop-code-box');
-    if (box) {
-      box.classList.remove('attn');
-      void box.offsetWidth;
-      box.classList.add('attn');
-      setTimeout(function () { box.classList.remove('attn'); }, 1400);
-    }
+    var need = price - coinBalance();
+    shopMsg('코인이 ' + need + '개 부족해요. 「' + it.name + '」은 ' + price + ' 🪙 · 지금 ' + coinBalance()
+      + ' 🪙 — 오른쪽 위 [+ 충전]이나 🪙 코인 충전 탭에서 채울 수 있어요.', 'bad');
+    nudgeCharge();
   }
 
   function onShopGridClick(e) {
@@ -2779,12 +2912,36 @@
     equipShopItem(kind, id);
   }
 
-  function onShopCodeSubmit() {
-    var inp = $('shop-code');
-    if (!inp) return;
-    var ok = applyShopCode(inp.value);
-    if (ok) { inp.value = ''; }
-    else { try { inp.select(); } catch (e) {} }
+  /* ---------- 🪙 코인 충전 (결제는 사용자가 직접 누르는 링크로만) ---------- */
+  function onCoinPackClick(packId) {
+    var list = SHOP_CONFIG.coinPacks || [];
+    var p = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === packId) p = list[i];
+    if (!p) return;
+    var box = $('shop-pay-msg');
+    var packs = document.querySelectorAll('.coin-pack');
+    for (var j = 0; j < packs.length; j++) packs[j].classList.toggle('sel', packs[j].getAttribute('data-pack') === packId);
+    if (!box) return;
+    box.hidden = false;
+    box.className = 'shop-code-msg';
+    box.innerHTML = '';
+    if (payReady() && p.checkoutUrl) {
+      box.className = 'shop-code-msg good';
+      box.appendChild(document.createTextNode(
+        String(p.coins).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' 🪙 충전 · 결제 페이지에서 결제를 마치면 코인이 채워져요. '));
+      var a = document.createElement('a');
+      a.href = p.checkoutUrl;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = '결제 페이지 열기';
+      box.appendChild(a);
+      updatePayNotice();
+      return;
+    }
+    box.textContent = String(p.coins).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+      + ' 🪙 · ' + (SHOP_CONFIG.currency || '₩') + String(p.price).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+      + ' 팩을 골랐어요 — 결제 연동 준비중이라 아직 바로 충전할 수 없어요!';
+    updatePayNotice();
   }
 
   function openShop() {
@@ -2792,11 +2949,18 @@
     buildShopUI();
     if (shopModal) shopModal.hidden = false;
     updateShopState();
+    if (shopModal) shopModal.scrollTop = 0;
+    var sc = shopModal && shopModal.querySelector('.modal-card');
+    if (sc) sc.scrollTop = 0;
   }
   function closeShop() {
     shopOpen = false;
     if (shopModal) shopModal.hidden = true;
     shopMsg('');
+    var pm = $('shop-pay-msg');
+    if (pm) { pm.textContent = ''; pm.hidden = true; pm.className = 'shop-code-msg'; }
+    var packs = document.querySelectorAll('.coin-pack');
+    for (var j = 0; j < packs.length; j++) packs[j].classList.remove('sel');
   }
 
   loadShop();
@@ -3490,6 +3654,7 @@
       asleep: !!asleep, sleepT: 0, settleT: 0, wakeT: 0,
       hit: 0, contact: false, touch: 1, mergeMark: false,   // touch=1: starts in the air
       supN: 0, steepSup: false,                            // supporting contacts this step
+      supX: 0, supY: 0,                                    // sum of support normals (points into the support)
       perchTries: 0,                                       // how often a perch woke it up
       lx: x, ly: y,                                       // where it stood at the last step
       angle: 0, spin: 0,
@@ -3532,12 +3697,14 @@
     var invA = 1 / a.mass, invB = 1 / b.mass, invS = invA + invB;
     var pen = minD - d;
 
-    // who is carrying whom: the normal a→b points down onto b when ny < 0
+    // who is carrying whom: the normal a→b points down onto b when ny < 0.
+    // The normal itself is kept too: a flat back or a cradle carries the whole weight,
+    // a slanted shoulder can only carry the part that lies along its normal.
     if (ny > SUP_COS) {
-      a.supN++;
+      a.supN++; a.supX += nx; a.supY += ny;
       if (Math.abs(nx) > SUP_STEEP_X) a.steepSup = true;
     } else if (ny < -SUP_COS) {
-      b.supN++;
+      b.supN++; b.supX -= nx; b.supY -= ny;
       if (Math.abs(nx) > SUP_STEEP_X) b.steepSup = true;
     }
 
@@ -3637,6 +3804,7 @@
       o.age += dt;
       o.contact = false;
       o.supN = 0;
+      o.supX = 0; o.supY = 0;
       o.steepSup = false;
 
       // nap state, step 1: a cat that is really moving or turning is awake
@@ -3692,6 +3860,10 @@
       // a fraction of a unit above it for a step now and then, and must still count as
       // supported instead of free-falling a hair and creeping down its support
       var resting = os.touch < TOUCH_HOLD;
+      // support direction this step (unit vector pointing from the cat into what carries it)
+      var supLen = Math.sqrt(os.supX * os.supX + os.supY * os.supY);
+      var supUx = supLen > 1e-4 ? os.supX / supLen : 0;
+      var supUy = supLen > 1e-4 ? os.supY / supLen : 1;
 
       if (resting) {
         // the cushion rolls a cat: light rolling resistance only, so a shoved cat keeps
@@ -3713,19 +3885,39 @@
       if (resting) {
         // clean rest: kill leftover micro-hops so stacks sit at 0.00px
         if (os.vy < 0 && os.vy > -MICRO_UP_V) os.vy = 0;
-        // gravity adds ~17 u/s per step; a cat that is touching something keeps none
-        // of it, so a resting cat never free-falls a hair and blocks its own nap
-        if (os.vy > -MICRO_UP_V && os.vy < 24) os.vy = 0;
+        // ONE weight rule for every cat, whatever its size: the cushion only carries the
+        // part of the weight that lies along the contact normal. A flat back (or a cradle
+        // between two cats) has a nearly vertical normal, so gravity is cancelled whole and
+        // the stack sits at 0.00px — while a slanted shoulder cannot hold the tangential
+        // part, so the cat slides/rolls down it instead of hugging the surface (this is what
+        // used to glue tier 6+ cats to the cat underneath and drag them down with it).
+        if (supLen > 1e-4) {
+          var intoN = os.vx * supUx + os.vy * supUy;      // >0: sinking into the support
+          if (intoN > 0) { os.vx -= intoN * supUx; os.vy -= intoN * supUy; }
+        } else if (os.vy > -MICRO_UP_V && os.vy < 24) {
+          // resting on the floor/wall only: the resolver already zeroed it, keep it clean
+          os.vy = 0;
+        }
         // only a cat that has really stopped lets go of the last sliver of speed
         if (os.vx > -REST_CUT_V && os.vx < REST_CUT_V && os.settleT > REST_GIVE_T) {
           os.vx = 0; os.spin = 0;
         }
       }
 
-      // a napping cat perched on one steep shoulder has nothing holding it there:
-      // wake it so it rolls down into the gap instead of freezing on its side. It gets
-      // a couple of tries only, so a cat that is truly wedged can still fall asleep.
-      if (os.asleep && os.supN === 1 && os.steepSup && os.perchTries < 2) {
+      // a napping cat that was shoved out of its spot wakes up: a big cat leaning on a
+      // small one pushes it along by position alone, and a sleeping cat gliding sideways
+      // without waking looks exactly like glue.
+      if (os.asleep && resting) {
+        var sx0 = os.x - os.lx, sy0 = os.y - os.ly;
+        if (sx0 * sx0 + sy0 * sy0 > SHOVE_WAKE * SHOVE_WAKE) wakeCat(os);
+      }
+
+      // a napping cat perched on a slanted shoulder has nothing holding it there:
+      // wake it so it rolls down into the gap instead of freezing on its side. A cat
+      // wedged against a wall is fine where it is, and a few tries only keep a truly
+      // stuck cat from being woken forever.
+      var onWall = (os.x - os.r < 0.6) || (os.x + os.r > WORLD_W - 0.6);
+      if (os.asleep && !onWall && supLen > 1e-4 && Math.abs(supUx) > SUP_PERCH_X && os.perchTries < 6) {
         os.perchTries++;
         wakeCat(os);
       }
@@ -3994,15 +4186,32 @@
     goScoreEl.textContent = String(score);
     goBestEl.textContent = String(best);
     goBadgeEl.hidden = !newBest;
+    awardRunCoins();
     goOverlay.hidden = false;
     recordRank();
     try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+  }
+
+  // 한 판이 끝나면 코인을 한 번만 지급합니다 (같은 판에서 gameOver 가 다시 불려도 중복 없음)
+  function awardRunCoins() {
+    if (runCoinsGiven) return 0;
+    runCoinsGiven = true;
+    var gain = coinsForRun(score, maxTierThisRun);
+    runCoinsEarned = gain;
+    addCoins(gain, { pop: $('shop-coins') });
+    var earnEl = $('go-earn');
+    if (earnEl) earnEl.textContent = String(gain);
+    var row = $('go-coins');
+    if (row) coinPop(row);
+    return gain;
   }
 
   function restart() {
     state = 'playing';
     score = 0; newBest = false; combo = 0; comboTimer = 0;
     maxTierThisRun = 0;
+    runCoinsGiven = false;
+    runCoinsEarned = 0;
     pendingRankId = '';
     if (rankNameTimer) { clearTimeout(rankNameTimer); rankNameTimer = 0; }
     if (goRankEl) goRankEl.hidden = true;
@@ -5193,7 +5402,9 @@
             vx: +o.vx.toFixed(2), vy: +o.vy.toFixed(2), r: o.r,
             asleep: o.asleep, age: +o.age.toFixed(2), aboveTime: +o.aboveTime.toFixed(2),
             mass: o.mass, angle: +o.angle.toFixed(2), spin: +o.spin.toFixed(2), sleepT: +o.sleepT.toFixed(2),
-            settleT: +o.settleT.toFixed(2), rotR: +rotR(o).toFixed(2)
+            settleT: +o.settleT.toFixed(2), rotR: +rotR(o).toFixed(2),
+            contact: !!o.contact, supN: o.supN, steepSup: !!o.steepSup,
+            touch: +o.touch.toFixed(3), hit: +o.hit.toFixed(2)
           };
         }),
         particleCount: particles.length, floaterCount: floaters.length, ringCount: rings.length,
@@ -5242,18 +5453,32 @@
     shop: function () {
       return {
         open: shopOpen, tab: shopTab, theme: activeTheme, skin: activeSkin,
-        unlocked: shop.unlocked.slice(),
+        unlocked: shop.unlocked.slice(), coins: coinBalance(),
         themes: Object.keys(THEMES), skins: Object.keys(SKINS),
         paymentProvider: SHOP_CONFIG.paymentProvider,
+        payReady: payReady(),
+        packs: (SHOP_CONFIG.coinPacks || []).map(function (p) { return { id: p.id, coins: p.coins, price: p.price, url: !!p.checkoutUrl }; }),
+        prices: (function () {
+          var o = {};
+          for (var t in THEMES) o[t] = THEMES[t].price || 0;
+          for (var s in SKINS) o[s] = SKINS[s].price || 0;
+          return o;
+        })(),
         equippedColors: PAL[activeSkin] ? { main: PAL[activeSkin][0].main, outline: PAL[activeSkin][0].outline } : null,
         stored: (function () { try { return localStorage.getItem(SHOP_STORAGE); } catch (e) { return null; } })()
       };
     },
-    unlockCode: function (code) { return applyShopCode(code, { quiet: true }); },
+    coins: coinBalance,
+    addCoins: function (n) { return addCoins(n); },
+    coinsForRun: coinsForRun,
+    runCoinsEarned: function () { return runCoinsEarned; },
     setTheme: function (id) { return equipShopItem('theme', id); },
     setSkin: function (id) { return equipShopItem('skin', id); },
-    shopTab: function (t) { shopTab = (t === 'skins') ? 'skins' : 'themes'; updateShopState(); },
-    clearShop: function () { try { localStorage.removeItem(SHOP_STORAGE); } catch (e) {} },
+    shopTab: function (t) { shopTab = (t === 'skins' || t === 'coins') ? t : 'themes'; updateShopState(); },
+    buy: function (kind, id) { requestShopUnlock(kind, id); },
+    clearShop: function () { try { localStorage.removeItem(SHOP_STORAGE); } catch (e) {}
+      shop = { theme: 'pastel', skin: 'classic', unlocked: [], coins: 0 };
+      activeTheme = 'pastel'; activeSkin = 'classic'; },
     rankings: readLocalRanks,
     forceGameOver: gameOver
   };
@@ -5315,16 +5540,29 @@
     if (shopModal) shopModal.addEventListener('click', function (e) { if (e.target === shopModal) closeShop(); });
     $('shop-tab-themes').addEventListener('click', function () { shopTab = 'themes'; updateShopState(); });
     $('shop-tab-skins').addEventListener('click', function () { shopTab = 'skins'; updateShopState(); });
+    var shopTabCoins = $('shop-tab-coins');
+    if (shopTabCoins) shopTabCoins.addEventListener('click', function () { shopTab = 'coins'; updateShopState(); });
     var shopGridT = $('shop-themes'), shopGridS = $('shop-skins');
     if (shopGridT) shopGridT.addEventListener('click', onShopGridClick);
     if (shopGridS) shopGridS.addEventListener('click', onShopGridClick);
-    var shopCodeInput = $('shop-code');
-    if (shopCodeInput) {
-      shopCodeInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); onShopCodeSubmit(); }
+    var shopPacks = $('shop-packs');
+    if (shopPacks) {
+      shopPacks.addEventListener('click', function (e) {
+        var el = e.target;
+        while (el && el !== shopPacks && !(el.getAttribute && el.getAttribute('data-pack'))) el = el.parentNode;
+        if (!el || el === shopPacks) return;
+        onCoinPackClick(el.getAttribute('data-pack'));
       });
     }
-    $('btn-shop-code').addEventListener('click', onShopCodeSubmit);
+    var btnCharge = $('btn-shop-charge');
+    if (btnCharge) {
+      btnCharge.addEventListener('click', function () {
+        shopTab = 'coins';
+        updateShopState();
+        var note = $('shop-pay-note');
+        if (note && note.scrollIntoView) { try { note.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+      });
+    }
     $('btn-rank').addEventListener('click', function (e) { unlockAudio(); openRank(); e.currentTarget.blur(); });
     $('btn-retry').addEventListener('click', function () { applyRankName(); unlockAudio(); restart(); });
     $('btn-dex-close').addEventListener('click', closeDex);
