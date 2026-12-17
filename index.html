@@ -789,7 +789,7 @@
       <li><b>자리를 정하고 떨어뜨리기</b> 보드 아래를 좌우로 드래그하면 냥이가 따라 움직입니다. 손을 떼는 순간 떨어지고, 마우스는 움직인 뒤 클릭하면 됩니다. 상단 <b>NEXT</b> 칩으로 다음에 나올 냥이를 미리 볼 수 있어요.</li>
       <li><b>같은 냥이끼리 붙이기</b> 같은 단계의 냥이 두 마리가 닿으면 그 자리에서 한 단계 위 냥이로 합쳐지고 점수가 올라갑니다. 다른 냥이끼리는 합쳐지지 않고 그냥 부딪혀 굴러다닐 뿐입니다.</li>
       <li><b>굴러간 냥이는 잠이 들어요</b> 합쳐져 새로 태어난 냥이는 통통 굴러서 제자리를 잡고, 움직임이 멈추면 스르르 잠이 듭니다. 잠든 냥이도 다시 합칠 수 있으니, 잠든 냥이를 발판 삼아 위층을 쌓아 보세요.</li>
-      <li><b>점선을 넘기지 않기</b> 보드 위쪽의 점선보다 높은 곳에 냥이가 1.75초 넘게 머물면 쿠션이 가득 찬 것으로 보고 판이 끝납니다. 잠깐 스쳐 지나가는 것은 괜찮지만, 쌓아 올린 냥이가 점선을 계속 넘고 있다면 서둘러 아래쪽을 정리해야 합니다.</li>
+      <li><b>점선을 넘기지 않기</b> 보드 위쪽의 점선보다 높은 곳에 냥이가 5초 넘게 머물면 쿠션이 가득 찬 것으로 보고 판이 끝납니다. 잠깐 스쳐 지나가는 것은 괜찮지만, 쌓아 올린 냥이가 점선을 계속 넘고 있다면 서둘러 아래쪽을 정리해야 합니다.</li>
     </ol>
     <div class="table-wrap">
       <table class="gtable">
@@ -933,7 +933,7 @@
   var FIXED_DT = 1 / 120;
   var MAX_STEPS = 6;
   var DROP_COOLDOWN = 0.42;
-  var DANGER_LIMIT = 1.75;        // settled cat above line for this long -> game over
+  var DANGER_LIMIT = 5.0;         // settled cat above line for this long -> game over
   var COMBO_WINDOW = 2.6;
   var STORAGE_BEST = 'nyangNapCushion.best.v1';
   var STORAGE_MUTED = 'nyangMake.muted.v2';   // fresh key: sound starts ON after this update
