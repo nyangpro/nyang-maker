@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff2e6">
+<title>페이지를 찾을 수 없어요 — 냥이 만들기</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root{ --ink:#4a3355; --accent:#b0447b; --font-display:'Jua','Pretendard',system-ui,sans-serif;
+         --font-body:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif; }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:24px; color:#5b4568; font-family:var(--font-body); line-height:1.8; word-break:keep-all;
+    background-color:#fff2e6;
+    background-image:
+      radial-gradient(60% 42% at 12% 6%, #ffe0ea 0%, rgba(255,224,234,0) 60%),
+      radial-gradient(52% 40% at 92% 14%, #e4dcff 0%, rgba(228,220,255,0) 62%),
+      linear-gradient(180deg,#fff8ee 0%,#ffeedd 48%,#ece2ff 100%);
+  }
+  .box{
+    max-width:440px; width:100%; text-align:center; padding:30px 24px 26px;
+    background:rgba(255,255,255,.88); border:1px solid #fff; border-radius:24px;
+    box-shadow:0 14px 34px rgba(160,115,135,.18);
+  }
+  .cat{ width:76px; height:76px; margin:0 auto 6px; display:block; }
+  h1{ margin:6px 0 8px; font-family:var(--font-display); font-weight:400; font-size:24px; color:var(--ink); }
+  p{ margin:0 0 18px; font-size:14px; }
+  a.btn{
+    display:inline-block; padding:12px 22px; border-radius:999px; color:#fff; font-weight:700; font-size:15px;
+    text-decoration:none; background:linear-gradient(135deg,#ff8aa5 0%,#ff7d9c 35%,#a586ff 100%);
+    box-shadow:0 8px 18px rgba(232,90,128,.32);
+  }
+  a.link{ display:inline-block; margin-top:12px; font-size:12.5px; color:#7a5f80; text-decoration:none; border-bottom:1px solid rgba(122,95,128,.3); }
+</style>
+</head>
+<body>
+  <div class="box">
+    <img class="cat" src="/favicon.svg" alt="">
+    <h1>쿠션에서 굴러떨어졌어요</h1>
+    <p>찾으시는 페이지가 없거나 주소가 바뀌었어요.<br>게임으로 돌아가서 다시 한 판 해 보시겠어요?</p>
+    <a class="btn" href="/">냥이 만들기 하러 가기</a><br>
+    <a class="link" href="/about.html">사이트 소개</a>
+  </div>
+</body>
+</html>

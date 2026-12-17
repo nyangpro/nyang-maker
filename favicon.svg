@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="냥이 만들기 아이콘">
+  <rect width="64" height="64" rx="14" fill="#fff2e6"/>
+  <path d="M15 26 L13.5 9 L27.5 19 Z" fill="#f0a65a" stroke="#b86f2e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M49 26 L50.5 9 L36.5 19 Z" fill="#f0a65a" stroke="#b86f2e" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32" cy="36" r="19" fill="#ffd9a0" stroke="#b86f2e" stroke-width="3"/>
+  <path d="M23.5 34.5 q4 4.6 8 0 M32.5 34.5 q4 4.6 8 0" fill="none" stroke="#4a3355" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M28.5 43 q3.5 3.2 7 0" fill="none" stroke="#4a3355" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="19" cy="41" rx="3.6" ry="2.2" fill="#ff9db4" opacity=".65"/>
+  <ellipse cx="45" cy="41" rx="3.6" ry="2.2" fill="#ff9db4" opacity=".65"/>
+</svg>

@@ -1,0 +1,3272 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#fff2e6">
+
+<!-- ============================================================
+     SEO / 공유 메타데이터
+     · 지금 배포 주소: https://ghghdfff-netizen.github.io/nyang-maker/
+       (canonical · og:url · og:image · twitter:image 가 이 주소로 맞춰져 있습니다)
+     · 나중에 커스텀 도메인으로 옮기면,
+       handoffs/🌐-github-pages용-사이트-패키지-준비/finalize-url.sh 새주소
+       한 번으로 index/about/privacy/robots/sitemap 을 일괄 변경할 수 있습니다.
+     · 문의 이메일(지금은 contact@example.com)도 같은 스크립트의 두 번째 인자로
+       바꿉니다: finalize-url.sh <주소> <이메일>
+     ============================================================ -->
+<title>냥이 만들기 — 무료 고양이 머지 퍼즐 게임</title>
+<meta name="description" content="냥이 만들기를 설치 없이 브라우저에서 바로 즐기세요. 같은 고양이를 합쳐 몽글에서 냥왕까지 10단계로 키우는 무료 머지 퍼즐 게임입니다. 모바일과 PC 모두 지원하고, 최고 점수는 기기에만 저장됩니다.">
+<meta name="keywords" content="냥이 만들기, 고양이 게임, 머지 퍼즐, 합치기 게임, 무료 웹게임, HTML5 게임, 캐주얼 게임, 고양이 퍼즐, 수리카 게임">
+<meta name="robots" content="index,follow">
+<meta name="author" content="냥이 만들기">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<link rel="canonical" href="https://ghghdfff-netizen.github.io/nyang-maker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="냥이 만들기">
+<meta property="og:title" content="냥이 만들기 — 무료 고양이 머지 퍼즐 게임">
+<meta property="og:description" content="같은 고양이를 합쳐 몽글에서 냥왕까지! 설치 없이 바로 즐기는 무료 고양이 머지 퍼즐 게임.">
+<meta property="og:url" content="https://ghghdfff-netizen.github.io/nyang-maker/">
+<meta property="og:image" content="https://ghghdfff-netizen.github.io/nyang-maker/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="냥이 만들기 — 무료 고양이 머지 퍼즐 게임">
+<meta name="twitter:description" content="같은 고양이를 합쳐 몽글에서 냥왕까지! 설치 없이 바로 즐기는 무료 고양이 머지 퍼즐 게임.">
+<meta name="twitter:image" content="https://ghghdfff-netizen.github.io/nyang-maker/og-image.png">
+<!-- Google Search Console / AdSense 소유 확인 값이 나오면 아래 주석을 풀고 넣으세요.
+<meta name="google-site-verification" content="YOUR-VERIFICATION-CODE">
+<meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX">
+-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "냥이 만들기",
+  "alternateName": "Nyang Make — Cat Merge Puzzle",
+  "url": "https://ghghdfff-netizen.github.io/nyang-maker/",
+  "description": "같은 고양이를 합쳐 더 큰 고양이를 만드는 무료 머지 퍼즐 게임. 몽글에서 냥왕까지 10단계 진화.",
+  "genre": ["Puzzle", "Casual"],
+  "gamePlatform": ["Web browser", "Mobile web"],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any (HTML5 Canvas)",
+  "inLanguage": "ko",
+  "isAccessibleForFree": true,
+  "playMode": "SinglePlayer",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "publisher": { "@type": "Organization", "name": "냥이 만들기", "url": "https://ghghdfff-netizen.github.io/nyang-maker/about.html" }
+}
+</script>
+
+<!-- Early error collector (used for sanity checks; harmless in production) -->
+<script>
+  window.__nyangErrors = [];
+  window.addEventListener('error', function (e) { window.__nyangErrors.push(String(e.message || e.error || e)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__nyangErrors.push('rejection: ' + String(e.reason)); });
+</script>
+
+<style>
+  :root{
+    --ink:#4a3355;
+    --ink-soft:#8e7a99;
+    --ink-faint:#b3a2bd;
+    --card:rgba(255,255,255,.74);
+    --card-line:rgba(255,255,255,.95);
+    --accent:#ff7d9c;
+    --accent-deep:#e85a80;
+    --lav:#9a7bff;
+    --gold:#e28a00;
+    --shadow:0 8px 22px rgba(150,105,125,.16);
+    --font-display:'Jua','Pretendard',system-ui,sans-serif;
+    --font-body:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  /* 페이지 자체는 스크롤됩니다 — 게임 아래로 게임 안내 · 진화 도감 · FAQ ·
+     개인정보처리방침 링크가 이어지기 때문입니다. 스크롤/확대 제스처 차단은
+     게임 프레임(#game-shell) 안에만 걸어 두어, 보드 위에서 손가락을 끌어도
+     페이지가 끌려가지 않고 게임 아래 글은 평소처럼 스크롤됩니다. */
+  html{ height:100%; -webkit-text-size-adjust:100%; }
+  body{ margin:0; min-height:100%; overflow-x:hidden; }
+  body{
+    font-family:var(--font-body);
+    color:var(--ink);
+    background-color:#fff2e6;
+    background-image:
+      radial-gradient(60% 42% at 12% 8%, #ffe0ea 0%, rgba(255,224,234,0) 60%),
+      radial-gradient(52% 40% at 92% 16%, #e4dcff 0%, rgba(228,220,255,0) 62%),
+      radial-gradient(70% 46% at 50% 102%, #ffe9c4 0%, rgba(255,233,196,0) 62%),
+      linear-gradient(180deg,#fff8ee 0%,#ffeedd 48%,#ece2ff 100%);
+    background-attachment:fixed;
+    -webkit-tap-highlight-color:transparent;
+  }
+  /* 게임이 차지하는 첫 화면.
+     100svh 라서 모바일 주소창이 접히고 펴져도 보드 크기가 흔들리지 않습니다
+     (100svh 미지원 브라우저는 100vh). 이 상자 안에서만 터치 스크롤을 막습니다. */
+  #game-shell{
+    position:relative;
+    height:100vh;
+    height:100svh;
+    overflow:hidden;
+    /* overscroll-behavior:contain 을 걸면 안쪽 상자가 스크롤 컨테이너로 잡혀
+       페이지 스크롤로 이어지지 않습니다(모바일에서 안내로 내려갈 수 없게 됨).
+       스크롤 차단은 보드(canvas)의 touch-action:none 만으로 충분합니다. */
+    overscroll-behavior:auto;
+    -webkit-user-select:none; user-select:none;
+    /* 보드(#board-wrap, #game)만 touch-action:none 이고, 헤더·여백·배너 쪽에서
+       위아래로 쓸어내리면 아래의 게임 안내로 보통처럼 스크롤됩니다.
+       (보드 위에서 끌면 오직 게임 조작으로만 쓰입니다) */
+    touch-action:pan-y;
+    isolation:isolate;
+  }
+  /* 게임 안내로 부드럽게 내려가기 (움직임 최소화 설정을 쓰는 분은 끔) */
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
+  button{ font-family:inherit; }
+  [hidden]{ display:none !important; }
+
+  #app{
+    position:relative;
+    height:100%;
+    display:flex; flex-direction:column;
+    padding-top:env(safe-area-inset-top);
+  }
+
+  /* ---------------- HUD ---------------- */
+  #hud{
+    flex:none; width:100%; max-width:1060px; margin:0 auto;
+    padding:8px 12px 4px;
+    display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"brand btns" "stats stats";
+    gap:6px 8px; align-items:center;
+  }
+  .brand{ grid-area:brand; display:flex; align-items:center; gap:8px; min-width:0; }
+  .logo-cat{ width:34px; height:34px; flex:none; display:block; filter:drop-shadow(0 3px 4px rgba(190,120,120,.28)); }
+  .brand-text{ min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .brand h1{
+    margin:0; font-family:var(--font-display); font-weight:400; font-size:21px; line-height:1.05;
+    letter-spacing:-0.2px; white-space:nowrap;
+    background:linear-gradient(92deg,#ff6a92 0%,#c06bd8 52%,#7f7bff 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .brand .tag{ display:none; font-size:10.5px; color:var(--ink-soft); white-space:nowrap; line-height:1.1; }
+  .hud-btns{ grid-area:btns; display:flex; gap:6px; }
+  .icon-btn{
+    width:36px; height:36px; padding:0; border-radius:13px;
+    border:1px solid var(--card-line); background:var(--card); color:var(--ink);
+    font-size:16px; line-height:1; display:grid; place-items:center; cursor:pointer;
+    box-shadow:0 3px 10px rgba(160,115,135,.16);
+    transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+  }
+  .icon-btn:active{ transform:scale(.9); }
+  .icon-btn:focus-visible{ outline:2px solid var(--lav); outline-offset:2px; }
+  .icon-btn.off{ opacity:.55; }
+
+  .hud-stats{ grid-area:stats; display:flex; gap:8px; align-items:stretch; min-width:0; }
+  .stat, .next-chip{
+    background:var(--card); border:1px solid var(--card-line); border-radius:16px; box-shadow:var(--shadow);
+  }
+  .stat{ flex:1 1 0; min-width:0; padding:5px 12px 6px; display:flex; flex-direction:column; justify-content:center; gap:1px; }
+  .label{ font-size:9.5px; font-weight:800; letter-spacing:1.6px; color:var(--ink-soft); line-height:1.3; }
+  .stat b{
+    display:block; font-family:var(--font-display); font-weight:400; font-size:23px; line-height:1.05;
+    letter-spacing:.2px; font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .stat.main b{ color:var(--ink); }
+  .stat.best b{ color:var(--gold); }
+  .stat b.pop{ animation:scorePop .3s ease-out; }
+  .stat b.pop2{ animation:scorePop .3s ease-out; }
+  @keyframes scorePop{ 0%{transform:scale(1)} 40%{transform:scale(1.2);color:#ff5f88} 100%{transform:scale(1)} }
+
+  .next-chip{ flex:0 0 auto; display:flex; flex-direction:column; justify-content:center; padding:5px 12px 5px 9px; min-width:118px; }
+  .next-row{ display:flex; align-items:center; gap:3px; }
+  #next-canvas{ width:34px; height:34px; flex:none; display:block; }
+  #next-name{ font-style:normal; font-family:var(--font-display); font-size:13px; color:var(--ink); white-space:nowrap; line-height:1.1; }
+
+  /* ---------------- STAGE ---------------- */
+  #stage{
+    flex:1 1 auto; min-height:0; width:100%;
+    display:flex; justify-content:center; align-items:stretch;
+    gap:18px; padding:4px 10px 8px;
+  }
+  #board-wrap{
+    position:relative; flex:1 1 auto; max-width:480px; min-width:0; min-height:0;
+    border-radius:26px; overflow:hidden; background:#fff6ec;
+    box-shadow:0 0 0 3px rgba(255,255,255,.92), 0 14px 34px rgba(160,110,120,.24), 0 3px 10px rgba(160,110,120,.12);
+    touch-action:none;
+  }
+  #game{ display:block; width:100%; height:100%; touch-action:none; cursor:pointer; outline:none; }
+
+  #hint{
+    position:absolute; left:50%; bottom:20px; transform:translateX(-50%); z-index:3; pointer-events:none;
+    font-family:var(--font-display); font-size:13px; color:#7a5372; white-space:nowrap;
+    background:rgba(255,255,255,.86); border:1px solid #fff; border-radius:999px; padding:8px 16px;
+    box-shadow:0 8px 20px rgba(160,110,130,.22);
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  #hint.hide{ opacity:0; transform:translateX(-50%) translateY(10px); }
+
+  /* ---------------- GAME OVER ---------------- */
+  .overlay{
+    position:absolute; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; padding:18px;
+    background:radial-gradient(circle at 50% 42%, rgba(255,246,238,.86), rgba(236,222,255,.92));
+  }
+  .go-card{
+    width:100%; max-width:300px; text-align:center; padding:22px 20px 20px; border-radius:26px;
+    background:linear-gradient(168deg,#fffdf9 0%,#fff1e6 52%,#f0e8ff 100%);
+    border:2px solid #fff;
+    box-shadow:0 22px 50px rgba(140,95,115,.34), inset 0 0 0 1px rgba(230,200,215,.4);
+    animation:cardIn .42s cubic-bezier(.2,1.5,.4,1);
+  }
+  @keyframes cardIn{ from{ transform:scale(.82) translateY(14px); opacity:0; } to{ transform:none; opacity:1; } }
+  .go-paw{ font-size:30px; line-height:1; margin-bottom:4px; }
+  .go-title{ font-family:var(--font-display); font-weight:400; font-size:24px; color:var(--accent-deep); margin:0; line-height:1.15; }
+  .go-sub{ font-size:12.5px; color:var(--ink-soft); margin-top:4px; }
+  .go-badge{
+    display:inline-block; margin-top:8px; padding:4px 12px; border-radius:999px;
+    background:linear-gradient(90deg,#ffe9a8,#ffd1e0); color:#a85c06;
+    font-family:var(--font-display); font-size:13px; line-height:1.3;
+  }
+  .go-score{ margin-top:12px; padding:10px 8px 8px; border-radius:16px; background:rgba(255,255,255,.72); border:1px solid #fff; }
+  .go-score span{ display:block; font-size:10px; font-weight:800; letter-spacing:1.4px; color:var(--ink-soft); }
+  .go-score strong{
+    display:block; font-family:var(--font-display); font-weight:400; font-size:42px; line-height:1.1;
+    color:var(--ink); font-variant-numeric:tabular-nums;
+  }
+  .go-best{ margin-top:8px; font-size:12px; color:var(--ink-soft); }
+  .go-best b{ color:var(--gold); font-family:var(--font-display); font-weight:400; font-size:15px; }
+  .btn-primary{
+    margin-top:14px; width:100%; padding:12px 18px; border:none; border-radius:999px; cursor:pointer;
+    font-family:var(--font-display); font-weight:400; font-size:19px; color:#fff; letter-spacing:.3px;
+    background:linear-gradient(135deg,#ff8aa5 0%,#ff7d9c 35%,#a586ff 100%);
+    box-shadow:0 8px 18px rgba(232,90,128,.35), inset 0 1px 0 rgba(255,255,255,.4);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn-primary:active{ transform:scale(.96); }
+  .btn-primary:focus-visible{ outline:2px solid var(--lav); outline-offset:3px; }
+
+  /* ---------------- SIDE PANELS (wide) ---------------- */
+  .side-panel{ display:none; flex-direction:column; gap:12px; width:232px; flex:0 0 232px; min-height:0; overflow:hidden; padding:2px 0; }
+  .panel-card{ background:var(--card); border:1px solid var(--card-line); border-radius:20px; box-shadow:var(--shadow); padding:13px 14px; }
+  .panel-card h2{ margin:0 0 8px; font-family:var(--font-display); font-weight:400; font-size:15px; color:var(--ink); display:flex; align-items:center; gap:6px; }
+  .panel-card p{ margin:0; font-size:12px; line-height:1.62; color:#6b5877; word-break:keep-all; }
+  .panel-card b{ color:var(--ink); }
+  .howto{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; font-size:12px; line-height:1.5; color:#6b5877; }
+  .howto li{ display:flex; align-items:flex-start; gap:7px; word-break:keep-all; }
+  .key{
+    display:inline-block; flex:none; font-size:10px; font-weight:700; color:#5b4568; background:#fff;
+    border:1px solid #ead9e3; border-bottom-width:2px; border-radius:6px; padding:1px 6px; margin-top:1px; white-space:nowrap;
+  }
+  .legend-row{ display:flex; align-items:flex-start; gap:7px; font-size:11.5px; line-height:1.45; color:#6b5877; margin-top:7px; word-break:keep-all; }
+  .legend-row:first-of-type{ margin-top:0; }
+  .legend-row b{ display:block; font-size:12px; color:var(--ink); line-height:1.3; }
+  .dot{ width:12px; height:12px; border-radius:50%; flex:none; margin-top:2px; }
+  .dot.awake{ background:radial-gradient(circle at 35% 30%,#fff,#ffd27a 60%,#f0a12e); box-shadow:0 0 0 2px #fff3c9; }
+  .dot.asleep{ background:radial-gradient(circle at 35% 30%,#fff,#c9b8ff 60%,#8f7ae0); box-shadow:0 0 0 2px #ebe4ff; }
+  .dex-side{ display:flex; flex-direction:column; gap:5px; }
+  .dex-side-row{ display:flex; align-items:center; gap:6px; min-width:0; }
+  .dex-side-row canvas{ width:34px; height:34px; flex:none; display:block; }
+  .dex-side-row div{ min-width:0; }
+  .dex-side-row b{ display:block; font-family:var(--font-display); font-weight:400; font-size:12.5px; line-height:1.15; color:var(--ink); white-space:nowrap; }
+  .dex-side-row span{ display:block; font-size:10px; line-height:1.3; color:var(--ink-soft); word-break:keep-all; }
+
+  @media (min-width:1080px){
+    .side-panel{ display:flex; }
+    #hud{
+      grid-template-columns:auto 1fr auto; grid-template-areas:"brand stats btns";
+      max-width:1120px; padding:10px 16px 4px; gap:14px;
+    }
+    .brand .tag{ display:block; }
+    .brand h1{ font-size:23px; }
+    .hud-stats{ justify-content:flex-end; width:100%; max-width:560px; margin-left:auto; }
+    .stat{ flex:0 1 130px; }
+    .next-chip{ min-width:140px; }
+  }
+
+  /* ---------------- FOOTER / BANNER AD ---------------- */
+  #footer{
+    flex:none; display:flex; flex-direction:column; align-items:center; gap:5px;
+    padding:4px 10px calc(6px + env(safe-area-inset-bottom));
+  }
+  /* 광고 바로 아래, 화면 맨 끝에 붙는 작은 정책 링크 (게임 조작과 겹치지 않음) */
+  #foot-links{
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    font-size:10.5px; line-height:1.2; color:#9b859b;
+  }
+  #foot-links a{ color:inherit; text-decoration:none; border-bottom:1px solid transparent; }
+  #foot-links a:hover{ color:#7a5f80; border-bottom-color:rgba(122,95,128,.45); }
+  #foot-links .sep{ opacity:.55; }
+  #banner-ad-slot{
+    position:relative; flex:none; width:320px; max-width:100%; height:50px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:12px; border:1.5px dashed rgba(150,110,130,.28); background:rgba(255,255,255,.35);
+    color:rgba(110,85,105,.56); font-size:11px; font-weight:600; letter-spacing:.2px;
+  }
+  .banner-placeholder{ line-height:1; white-space:nowrap; }
+  .banner-placeholder.ph-wide{ display:none; }
+  #banner-ad-slot > ins{ display:block !important; }
+  @media (min-width:900px){
+    #banner-ad-slot{ width:728px; height:90px; }
+    .banner-placeholder.ph-narrow{ display:none; }
+    .banner-placeholder.ph-wide{ display:inline; }
+  }
+
+  /* compact layout for short / landscape screens */
+  @media (max-height:520px){
+    #hud{
+      grid-template-columns:auto 1fr auto; grid-template-areas:"brand stats btns";
+      gap:8px; padding:5px 10px 2px; max-width:1000px;
+    }
+    .brand .tag{ display:none; }
+    .brand h1{ font-size:17px; }
+    .logo-cat{ width:26px; height:26px; }
+    .icon-btn{ width:32px; height:32px; font-size:14px; border-radius:11px; }
+    .hud-stats{ justify-content:flex-end; margin-left:auto; max-width:480px; }
+    .stat{ flex:0 1 100px; padding:3px 10px 4px; border-radius:13px; }
+    .stat b{ font-size:18px; }
+    .next-chip{ min-width:100px; padding:3px 10px 3px 7px; border-radius:13px; }
+    #next-canvas{ width:26px; height:26px; }
+    #next-name{ font-size:12px; }
+    .label{ font-size:8.5px; }
+    #stage{ padding:2px 8px 4px; }
+    #footer{ padding:2px 8px calc(4px + env(safe-area-inset-bottom)); }
+    #foot-links{ display:none; }   /* 짧은 가로 화면에서는 보드 공간을 우선 */
+    #hint{ font-size:11px; padding:5px 12px; bottom:10px; }
+  }
+
+  /* ---------------- DEX MODAL ---------------- */
+  .modal{
+    position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; padding:18px;
+    background:rgba(80,55,90,.42);
+  }
+  .modal-card{
+    width:min(100%,440px); max-height:82dvh; overflow:auto; border-radius:24px; padding:16px 16px 18px;
+    background:linear-gradient(170deg,#fffaf3,#fff0e6 55%,#efe7ff);
+    border:2px solid #fff; box-shadow:0 24px 60px rgba(120,80,110,.4);
+    -webkit-overflow-scrolling:touch;
+  }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .modal-head h2{ margin:0; font-family:var(--font-display); font-weight:400; font-size:19px; color:var(--ink); }
+  .modal-sub{ margin:6px 0 0; font-size:11.5px; line-height:1.55; color:var(--ink-soft); word-break:keep-all; }
+  .dex-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+  .dex-cell{
+    display:flex; align-items:center; gap:6px; padding:6px 8px 6px 4px; min-width:0;
+    border-radius:16px; background:rgba(255,255,255,.72); border:1px solid #fff;
+    box-shadow:0 3px 8px rgba(160,120,135,.1);
+  }
+  .dex-cell canvas{ width:48px; height:48px; flex:none; display:block; }
+  .dex-cell .dex-txt{ min-width:0; }
+  .dex-cell b{ display:block; font-family:var(--font-display); font-weight:400; font-size:12.5px; color:var(--ink); white-space:nowrap; }
+  .dex-cell span{ display:block; font-size:10px; line-height:1.35; color:var(--ink-soft); word-break:keep-all; }
+  @media (max-width:359px){ .dex-grid{ grid-template-columns:1fr; } }
+</style>
+
+<!-- ============================================================
+     SITE CONTENT STYLES — 게임 아래로 이어지는 안내/도감/FAQ 영역
+     (게임 캔버스 스타일과 분리해 둔 두 번째 스타일 블록입니다)
+     ============================================================ -->
+<style>
+  .page{
+    max-width:900px; margin:0 auto; padding:30px 18px 8px;
+    font-size:15px; line-height:1.8; color:#5b4568; word-break:keep-all;
+    -webkit-user-select:text; user-select:text;
+  }
+  .page a{ color:#b0447b; text-decoration:none; border-bottom:1px solid rgba(176,68,123,.28); }
+  .page a:hover{ border-bottom-color:currentColor; }
+  .page section{ margin:0 0 16px; }
+  .page h2{
+    margin:0 0 12px; font-family:var(--font-display); font-weight:400;
+    font-size:clamp(21px,4.6vw,27px); line-height:1.32; letter-spacing:-.2px; color:var(--ink);
+  }
+  .page h3{ margin:18px 0 6px; font-family:var(--font-display); font-weight:400; font-size:17px; color:var(--ink); }
+  .page p{ margin:0 0 12px; }
+  .page p:last-child{ margin-bottom:0; }
+  .page strong{ color:var(--ink); }
+  .card{
+    background:rgba(255,255,255,.84); border:1px solid #fff; border-radius:22px;
+    padding:24px 22px; box-shadow:0 10px 26px rgba(160,115,135,.12);
+  }
+  .eyebrow{
+    display:inline-block; margin:0 0 12px; padding:4px 12px; border-radius:999px;
+    background:linear-gradient(90deg,#ffe6ef,#ece5ff); color:#9a5b84;
+    font-size:11.5px; font-weight:800; letter-spacing:.2px;
+  }
+  .page-nav{ display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:0 0 20px; }
+  .page-nav a{
+    font-size:12.5px; font-weight:700; padding:7px 13px; border-radius:999px; color:#6b4f74;
+    background:rgba(255,255,255,.78); border:1px solid #fff; box-shadow:0 4px 12px rgba(160,115,135,.13);
+  }
+  .feature-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px;
+    margin:16px 0 0; padding:0; list-style:none;
+  }
+  .feature-grid li{
+    background:rgba(255,255,255,.72); border:1px solid #fff; border-radius:16px;
+    padding:12px 14px; font-size:13px; line-height:1.62;
+  }
+  .feature-grid b{ display:block; margin-bottom:3px; font-family:var(--font-display); font-weight:400; font-size:15.5px; color:var(--ink); }
+  .steps{ counter-reset:step; display:grid; gap:9px; margin:14px 0 0; padding:0; list-style:none; }
+  .steps li{
+    counter-increment:step; position:relative; padding:11px 15px 11px 45px;
+    background:rgba(255,255,255,.72); border:1px solid #fff; border-radius:16px;
+    font-size:13.5px; line-height:1.62;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:12px; top:11px; width:22px; height:22px;
+    display:grid; place-items:center; border-radius:50%; color:#fff; font-size:12px; font-weight:800;
+    background:linear-gradient(135deg,#ff9db4,#a586ff);
+  }
+  .table-wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; margin:14px -8px 0; padding:0 8px 4px; }
+  table.gtable{ width:100%; min-width:520px; border-collapse:separate; border-spacing:0 5px; font-size:13.5px; }
+  table.gtable th{
+    text-align:left; padding:0 10px 3px; font-size:11px; font-weight:800;
+    letter-spacing:.8px; color:#a08aa4;
+  }
+  table.gtable td{ padding:9px 10px; background:rgba(255,255,255,.74); vertical-align:middle; line-height:1.55; }
+  table.gtable tr td:first-child{ border-radius:12px 0 0 12px; }
+  table.gtable tr td:last-child{ border-radius:0 12px 12px 0; }
+  table.gtable td.num{ white-space:nowrap; font-weight:800; color:#9a5b84; }
+  table.gtable td.tier-name{ white-space:nowrap; }
+  table.gtable td.tier-name b{ display:block; font-family:var(--font-display); font-weight:400; font-size:14.5px; color:var(--ink); }
+  table.gtable td.tier-name span{ display:block; font-size:10.5px; color:#a08aa4; letter-spacing:.4px; }
+  .tier-dot{
+    display:inline-block; width:13px; height:13px; border-radius:50%; margin-right:7px;
+    vertical-align:-2px; box-shadow:inset 0 0 0 2px rgba(122,95,128,.28);
+  }
+  .note{
+    margin:14px 0 0; padding:12px 14px; border-radius:14px; font-size:13px; line-height:1.65;
+    background:rgba(255,241,226,.8); border:1px solid rgba(255,214,178,.9); color:#8a5a33;
+  }
+  .tip-list{ margin:12px 0 0; padding:0 0 0 4px; list-style:none; display:grid; gap:8px; }
+  .tip-list li{ position:relative; padding-left:20px; font-size:13.5px; line-height:1.68; }
+  .tip-list li::before{ content:'🐾'; position:absolute; left:0; top:0; font-size:12px; opacity:.85; }
+  details.faq{
+    background:rgba(255,255,255,.74); border:1px solid #fff; border-radius:16px;
+    padding:12px 15px; margin-top:9px; box-shadow:0 4px 12px rgba(160,115,135,.08);
+  }
+  details.faq summary{
+    cursor:pointer; list-style:none; position:relative; padding-right:24px;
+    font-weight:700; font-size:14px; line-height:1.55; color:var(--ink);
+  }
+  details.faq summary::-webkit-details-marker{ display:none; }
+  details.faq summary::after{
+    content:'▾'; position:absolute; right:2px; top:-1px; font-size:13px; color:#a08aa4;
+    transition:transform .18s ease;
+  }
+  details.faq[open] summary::after{ transform:rotate(180deg); }
+  details.faq p{ margin:10px 0 2px; font-size:13.5px; line-height:1.75; color:#6b5877; }
+  .back-top{ margin:22px 0 0; text-align:right; font-size:13px; }
+  .site-footer{
+    max-width:900px; margin:0 auto; padding:6px 18px calc(34px + env(safe-area-inset-bottom));
+    text-align:center; font-size:12px; line-height:1.9; color:#9b859b;
+  }
+  .site-footer nav{ display:flex; flex-wrap:wrap; gap:6px 10px; justify-content:center; margin-bottom:6px; }
+  .site-footer a{ color:#7a5f80; text-decoration:none; border-bottom:1px solid rgba(122,95,128,.28); }
+  .site-footer a:hover{ border-bottom-color:currentColor; }
+  .site-footer p{ margin:0; }
+  @media (max-width:420px){
+    .page{ padding:24px 14px 6px; font-size:14.5px; }
+    .card{ padding:20px 17px; border-radius:18px; }
+  }
+</style>
+</head>
+<body>
+<!-- sound bank: tiny generated WAV clips played through <audio> (sound on iPhone too) -->
+<div id="sfx-bank" aria-hidden="true" style="position:absolute;top:0;left:0;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none"></div>
+<div id="game-shell">
+<div id="app">
+
+  <header id="hud">
+    <div class="brand">
+      <!-- cozy sleeping-cat logo (inline SVG, no external assets) -->
+      <svg class="logo-cat" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <radialGradient id="lgBody" cx="35%" cy="30%" r="80%">
+            <stop offset="0" stop-color="#fffdf8"/><stop offset=".55" stop-color="#ffd9a0"/><stop offset="1" stop-color="#f0a65a"/>
+          </radialGradient>
+        </defs>
+        <path d="M13 27 L12 8 L26 18 Z" fill="#f0a65a" stroke="#b86f2e" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M51 27 L52 8 L38 18 Z" fill="#f0a65a" stroke="#b86f2e" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="32" cy="36" r="24" fill="url(#lgBody)" stroke="#b86f2e" stroke-width="2.6"/>
+        <path d="M20 35 q4 5 8 0 M36 35 q4 5 8 0" fill="none" stroke="#4a3355" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M28 43 q4 3.5 8 0" fill="none" stroke="#4a3355" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="18" cy="42" rx="4" ry="2.4" fill="#ff9db4" opacity=".6"/>
+        <ellipse cx="46" cy="42" rx="4" ry="2.4" fill="#ff9db4" opacity=".6"/>
+        <text x="47" y="20" font-size="15" font-weight="700" fill="#9a7bff" font-family="Arial, sans-serif">z</text>
+      </svg>
+      <div class="brand-text">
+        <h1>냥이 만들기</h1>
+        <span class="tag">같은 냥이를 합쳐 더 큰 냥이를 만들어요</span>
+      </div>
+    </div>
+
+    <div class="hud-btns">
+      <button id="btn-dex" class="icon-btn" type="button" aria-label="냥이 도감" title="냥이 도감">📖</button>
+      <button id="btn-mute" class="icon-btn" type="button" aria-label="소리 끄기" aria-pressed="false" title="소리 켜기/끄기">🔊</button>
+      <button id="btn-restart" class="icon-btn" type="button" aria-label="다시 시작" title="다시 시작">↻</button>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat main">
+        <span class="label">SCORE</span>
+        <b id="score">0</b>
+      </div>
+      <div class="stat best">
+        <span class="label">BEST</span>
+        <b id="best">0</b>
+      </div>
+      <div class="next-chip" aria-label="다음에 떨어질 고양이">
+        <span class="label">NEXT</span>
+        <div class="next-row">
+          <canvas id="next-canvas" width="112" height="112" aria-hidden="true"></canvas>
+          <em id="next-name">몽글</em>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="stage">
+    <!-- left side panel: visible on wide screens only -->
+    <aside class="side-panel left">
+      <div class="panel-card">
+        <h2>🐾 노는 법</h2>
+        <ul class="howto">
+          <li><span class="key">드래그</span><span>좌우로 조준한 뒤 손을 떼면 냥이 드롭!</span></li>
+          <li><span class="key">클릭</span><span>마우스로 조준하고 클릭해서 드롭</span></li>
+          <li><span class="key">← →</span><span>조준 이동 · <span class="key">Space</span> 드롭</span></li>
+          <li><span class="key">M</span><span>소리 켜기/끄기</span></li>
+        </ul>
+      </div>
+      <div class="panel-card">
+        <h2>💤 낮잠 팁</h2>
+        <p>같은 냥이가 만나면 한 단계 커져요. 새로 태어난 냥이는 <b>통통 굴러다니다가</b>, 멈추면 스르르 잠들어요. 잠든 냥이도 다시 합칠 수 있어요!</p>
+      </div>
+      <div class="panel-card">
+        <h2>🔎 냥이 상태</h2>
+        <div class="legend-row"><span class="dot awake"></span><span><b>깨어있는 냥이</b>떨어지거나 굴러다닐 땐 눈을 뜨고 있어요</span></div>
+        <div class="legend-row"><span class="dot asleep"></span><span><b>잠든 냥이</b>“− ◡ −” 눈으로 쿨쿨, 멈춰서 자고 있어요</span></div>
+      </div>
+    </aside>
+
+    <section id="board-wrap">
+      <canvas id="game" role="img" aria-label="냥이 만들기 게임 보드"></canvas>
+
+      <div id="hint">👆 드래그해서 조준하고 놓으면 냥이 드롭!</div>
+
+      <div id="gameover" class="overlay" hidden>
+        <div class="go-card" role="dialog" aria-modal="true" aria-labelledby="go-title">
+          <div class="go-paw" aria-hidden="true">🐾</div>
+          <h2 class="go-title" id="go-title">쿠션이 가득 찼어요!</h2>
+          <div class="go-sub">냥이들이 낮잠 자리에 꽉 찼어요</div>
+          <div class="go-badge" id="go-newbest" hidden>🏆 신기록 냥!</div>
+          <div class="go-score">
+            <span>이번 점수</span>
+            <strong id="go-score">0</strong>
+          </div>
+          <div class="go-best">최고 기록 <b id="go-best">0</b>점</div>
+          <button id="btn-retry" class="btn-primary" type="button">한 번 더 냥!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- right side panel: visible on wide screens only -->
+    <aside class="side-panel right">
+      <div class="panel-card">
+        <h2>🐱 냥이 도감</h2>
+        <div id="dex-side" class="dex-side"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="footer">
+    <!--
+      ============================================================
+      BANNER AD SLOT — the ONLY ad format in this game.
+      ※ NO rewarded ads · NO interstitials · NO "watch ad to continue"
+      ============================================================
+      This container sits BELOW the game board and never overlaps
+      gameplay or touch/mouse controls.
+
+      현장 상태 — 광고 OFF (심사 전)
+      window.AD_CONFIG.enabled 가 false 라서 이 슬롯에는 자리 표시 라벨만 보이고
+      외부 요청은 전혀 나가지 않습니다. 애드센스 승인 전에는 이대로 두세요.
+
+      애드센스 승인 뒤 켜는 방법 (둘 중 하나)
+      (A) 이 HTML 을 직접 고치기 — 아래 <ins> 를 #banner-ad-slot 안에 붙이고
+          발급받은 ca-pub-... / data-ad-slot 값을 채웁니다.
+
+          <ins class="adsbygoogle"
+               style="display:inline-block;width:320px;height:50px"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="1234567890"></ins>
+          <script async
+               src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+               crossorigin="anonymous"></script>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+      (B) 스크립트의 window.AD_CONFIG 만 고치기 (권장 — 아래 BANNER AD 절 참고)
+          enabled: true, provider: 'adsense',
+          adsense: { client: 'ca-pub-...', slot: '...' }
+          이러면 initBannerAd() 가 <ins> 요소와 로더 스크립트를 직접 만듭니다.
+
+      (C) 다른 광고망 / 직접 판매 배너는 customHtml 에 스니펫을 넣고
+          enabled: true, provider: 'custom' — 또는 스니펫을 슬롯 안에 직접 붙입니다.
+
+      광고 크기: 휴대폰 320×50, 900px 이상 화면 728×90.
+      위치: 보드 아래. 게임 화면과 터치/마우스 조작을 절대 가리지 않습니다.
+      참고: 승인 후 사이트 루트에 ads.txt 한 줄을 넣어 두면 수익이 누락되지 않습니다.
+            google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+    -->
+    <div id="banner-ad-slot" role="complementary" aria-label="광고 배너">
+      <span class="banner-placeholder ph-narrow">배너 광고 영역 · 320×50</span>
+      <span class="banner-placeholder ph-wide">배너 광고 영역 · 728×90</span>
+    </div>
+    <!-- 광고 바로 아래 정책 링크 — AdSense 심사에서 보는 사이트 하단 고지입니다 -->
+    <nav id="foot-links" aria-label="사이트 정보">
+      <a href="privacy.html">개인정보처리방침</a>
+      <span class="sep">·</span>
+      <a href="about.html">사이트 소개</a>
+      <span class="sep">·</span>
+      <a href="#guide">게임 안내 ▾</a>
+    </nav>
+  </footer>
+</div>
+</div><!-- /#game-shell -->
+
+<!-- Evolution dex modal -->
+<div id="dex-modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dex-title">
+    <div class="modal-head">
+      <h2 id="dex-title">🧬 냥이 진화 도감</h2>
+      <button id="btn-dex-close" class="icon-btn" type="button" aria-label="도감 닫기">✕</button>
+    </div>
+    <p class="modal-sub">같은 냥이끼리 만나면 한 단계 위 냥이로 합쳐져요. 새로 태어난 냥이는 통통 굴러다니다가, 멈추면 스르르 잠들어요. 잠든 냥이도 다시 합쳐질 수 있어요! 두 마리 ‘냥왕’이 만나면 특별한 일이?!</p>
+    <div id="dex-grid" class="dex-grid"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SITE CONTENT — 게임 아래로 이어지는 안내 / 노는 법 / 진화 도감 /
+     공략 팁 / FAQ / 사이트 정보 영역입니다.
+     · Google AdSense 심사에서 요구하는 "독자 콘텐츠 · 내비게이션 ·
+       개인정보처리방침 링크"를 갖춘 정상 웹사이트 형태를 만들기 위한 부분입니다.
+     · 이 영역에는 광고가 없습니다. 광고는 위 게임 프레임 하단의 배너 한 곳뿐입니다.
+     · 사이트 주소는 https://ghghdfff-netizen.github.io/nyang-maker/ 로 반영되어 있습니다.
+       아직 실제 문의 주소가 없어 문의 이메일만 contact@example.com 자리표시자입니다
+       (finalize-url.sh <주소> <이메일> 로 교체).
+     ============================================================ -->
+<main id="guide" class="page">
+  <nav class="page-nav" aria-label="사이트 메뉴">
+    <a href="#guide">게임 안내</a>
+    <a href="#howto">노는 법</a>
+    <a href="#evolution">진화 도감</a>
+    <a href="#tips">공략 팁</a>
+    <a href="#faq">자주 묻는 질문</a>
+    <a href="about.html">사이트 소개</a>
+    <a href="privacy.html">개인정보처리방침</a>
+  </nav>
+
+  <section class="card">
+    <p class="eyebrow">무료 브라우저 게임 · 설치 없음 · 회원가입 없음</p>
+    <h2>같은 냥이를 합쳐, 몽글에서 냥왕까지</h2>
+    <p>「냥이 만들기」는 푹신한 쿠션 위에 고양이를 떨어뜨리고, 같은 고양이끼리 만나게 해서 한 단계 더 큰 고양이로 합치는 캐주얼 퍼즐 게임입니다. 가장 작은 <strong>몽글</strong>부터 황금 왕관을 쓴 <strong>냥왕</strong>까지 열 단계의 고양이가 있고, 합쳐질 때마다 털색과 무늬, 표정이 조금씩 달라집니다.</p>
+    <p>규칙은 단순하지만 쿠션 위의 고양이는 공처럼 동그랗게 굴러다닙니다. 그래서 같은 고양이를 만들었다고 끝이 아니라, <strong>어디에 떨어뜨려 굴릴지</strong>가 점수를 가릅니다. 잠든 고양이는 말랑한 발판이 되어 주고, 무너지기 직전의 아슬아슬한 순간에 큰 고양이를 만들면 한 판이 단번에 뒤집힙니다.</p>
+    <ul class="feature-grid">
+      <li><b>설치 없이 바로</b>앱스토어도 로그인도 필요 없습니다. 브라우저만 있으면 PC·아이폰·안드로이드 어디서든 같은 게임을 즐길 수 있습니다.</li>
+      <li><b>한 손으로 짧게</b>좌우로 조준하고 손을 떼면 한 수가 끝납니다. 잠깐 기다리는 시간에도 한 판 하기 좋습니다.</li>
+      <li><b>열 단계 진화</b>몽글 · 밀크냥 · 치즈냥 · 회색냥 · 삼색냥 · 턱시도냥 · 복숭아냥 · 하늘냥 · 별냥 · 냥왕까지 숨은 그림 없이 모두 만날 수 있습니다.</li>
+      <li><b>기록은 기기에만</b>이름도 이메일도 묻지 않습니다. 최고 점수만 내 브라우저에 조용히 저장됩니다.</li>
+    </ul>
+  </section>
+
+  <section id="howto" class="card">
+    <h2>노는 법 — 한 수는 세 초면 충분해요</h2>
+    <p>위쪽 보드에서 고양이가 떨어질 자리를 정하고 손을 떼면, 고양이가 쿠션 위로 통 하고 떨어집니다. 그게 전부입니다. 아래 순서대로 한 판만 해 보시면 바로 감이 잡힙니다.</p>
+    <ol class="steps">
+      <li><b>자리를 정하고 떨어뜨리기</b> 보드 아래를 좌우로 드래그하면 냥이가 따라 움직입니다. 손을 떼는 순간 떨어지고, 마우스는 움직인 뒤 클릭하면 됩니다. 상단 <b>NEXT</b> 칩으로 다음에 나올 냥이를 미리 볼 수 있어요.</li>
+      <li><b>같은 냥이끼리 붙이기</b> 같은 단계의 냥이 두 마리가 닿으면 그 자리에서 한 단계 위 냥이로 합쳐지고 점수가 올라갑니다. 다른 냥이끼리는 합쳐지지 않고 그냥 부딪혀 굴러다닐 뿐입니다.</li>
+      <li><b>굴러간 냥이는 잠이 들어요</b> 합쳐져 새로 태어난 냥이는 통통 굴러서 제자리를 잡고, 움직임이 멈추면 스르르 잠이 듭니다. 잠든 냥이도 다시 합칠 수 있으니, 잠든 냥이를 발판 삼아 위층을 쌓아 보세요.</li>
+      <li><b>점선을 넘기지 않기</b> 보드 위쪽의 점선보다 높은 곳에 냥이가 1.75초 넘게 머물면 쿠션이 가득 찬 것으로 보고 판이 끝납니다. 잠깐 스쳐 지나가는 것은 괜찮지만, 쌓아 올린 냥이가 점선을 계속 넘고 있다면 서둘러 아래쪽을 정리해야 합니다.</li>
+    </ol>
+    <div class="table-wrap">
+      <table class="gtable">
+        <thead><tr><th>동작</th><th>모바일</th><th>PC</th></tr></thead>
+        <tbody>
+          <tr><td class="num">조준</td><td>보드 위에서 좌우로 드래그</td><td>마우스 이동, 또는 ← → 키</td></tr>
+          <tr><td class="num">드롭</td><td>손가락 떼기</td><td>클릭, 또는 Space / Enter / ↓</td></tr>
+          <tr><td class="num">다시 시작</td><td>상단 ↻ 버튼</td><td>상단 ↻ 버튼 또는 R 키</td></tr>
+          <tr><td class="num">소리 끄기</td><td>상단 🔊 버튼</td><td>상단 🔊 버튼 또는 M 키</td></tr>
+          <tr><td class="num">냥이 도감</td><td>상단 📖 버튼</td><td>상단 📖 버튼 (Esc 로 닫기)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="evolution" class="card">
+    <h2>냥이 진화 도감 — 열 단계</h2>
+    <p>같은 냥이 두 마리가 만나면 바로 위 단계의 냥이가 태어납니다. 아래 표의 점수는 <strong>그 냥이가 새로 만들어질 때</strong> 얻는 기본 점수이고, 짧은 시간 안에 연속으로 합치면 콤보 배수가 곱해져 최대 세 배까지 오릅니다.</p>
+    <div class="table-wrap">
+      <table class="gtable">
+        <thead><tr><th>단계</th><th>이름</th><th>모습</th><th>합칠 때 점수</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td class="tier-name"><span class="tier-dot" style="background:#ffe8cc;box-shadow:inset 0 0 0 2px #d09263"></span><b>몽글</b><span>MONGLE</span></td><td>갓 태어난 몽글몽글 아기냥. 가장 많이 떨어지는 기본 냥이입니다.</td><td class="num">—</td></tr>
+          <tr><td class="num">2</td><td class="tier-name"><span class="tier-dot" style="background:#fdf7ef;box-shadow:inset 0 0 0 2px #b3a0c8"></span><b>밀크냥</b><span>MILK</span></td><td>따뜻한 우유빛 솜털냥. 몽글 두 마리로 만납니다.</td><td class="num">10</td></tr>
+          <tr><td class="num">3</td><td class="tier-name"><span class="tier-dot" style="background:#ffcb80;box-shadow:inset 0 0 0 2px #b06a26"></span><b>치즈냥</b><span>CHEESE</span></td><td>알록달록 치즈빛 줄무늬냥. 작은 이빨이 살짝 보입니다.</td><td class="num">25</td></tr>
+          <tr><td class="num">4</td><td class="tier-name"><span class="tier-dot" style="background:#cbc7e0;box-shadow:inset 0 0 0 2px #6c678d"></span><b>회색냥</b><span>GRAY</span></td><td>포근한 회색 줄무늬냥. 무게가 붙기 시작하는 단계입니다.</td><td class="num">45</td></tr>
+          <tr><td class="num">5</td><td class="tier-name"><span class="tier-dot" style="background:#ffead4;box-shadow:inset 0 0 0 2px #c58a63"></span><b>삼색냥</b><span>CALICO</span></td><td>행운을 부르는 삼색냥. 이쯤부터 보드가 빨리 차오릅니다.</td><td class="num">75</td></tr>
+          <tr><td class="num">6</td><td class="tier-name"><span class="tier-dot" style="background:#453d65;box-shadow:inset 0 0 0 2px #17122b"></span><b>턱시도냥</b><span>TUXEDO</span></td><td>까만 털에 하얀 셔츠를 입은 냥. 밤에도 눈이 반짝입니다.</td><td class="num">120</td></tr>
+          <tr><td class="num">7</td><td class="tier-name"><span class="tier-dot" style="background:#ffc6d3;box-shadow:inset 0 0 0 2px #cc5f7d"></span><b>복숭아냥</b><span>PEACH</span></td><td>복숭아처럼 말랑한 장모냥. 굴러가면 폭신한 소리가 납니다.</td><td class="num">180</td></tr>
+          <tr><td class="num">8</td><td class="tier-name"><span class="tier-dot" style="background:#a5dcff;box-shadow:inset 0 0 0 2px #3f82b0"></span><b>하늘냥</b><span>SKY</span></td><td>구름 위를 걷는 하늘빛 냥. 한 마리만 있어도 보드의 절반을 차지합니다.</td><td class="num">260</td></tr>
+          <tr><td class="num">9</td><td class="tier-name"><span class="tier-dot" style="background:#303780;box-shadow:inset 0 0 0 2px #0b0e2a"></span><b>별냥</b><span>STAR</span></td><td>밤하늘을 품은 별무늬 냥. 별이 천천히 반짝입니다.</td><td class="num">380</td></tr>
+          <tr><td class="num">10</td><td class="tier-name"><span class="tier-dot" style="background:#ffd45e;box-shadow:inset 0 0 0 2px #a35d12"></span><b>냥왕</b><span>KING</span></td><td>모든 냥이의 왕, 황금 왕관 냥. 별냥 두 마리로만 만들 수 있습니다.</td><td class="num">550</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">👑 <strong>냥왕 두 마리가 만나면?</strong> 보드에서 가장 놀라운 일이 일어납니다. 두 냥왕이 부딪히는 순간 큰 꽃가루가 터지고 <strong>기본 2,500점</strong>(콤보 배수 포함)이 한꺼번에 들어옵니다. 냥왕을 한 번 더 만들 수 있는지가 고득점의 갈림길입니다.</p>
+  </section>
+
+  <section id="tips" class="card">
+    <h2>조금 더 높은 점수를 위한 여섯 가지</h2>
+    <p>같은 게임을 여러 번 해 보면 점수가 어느 순간 멈추는 구간이 옵니다. 그때 아래 순서를 하나씩 점검해 보세요.</p>
+    <ul class="tip-list">
+      <li><strong>보드를 위아래로 나눠 생각하세요.</strong> 아래쪽은 큰 냥이, 위쪽은 작은 냥이가 사는 층으로 쓰면 같은 냥이를 찾기 쉬워집니다.</li>
+      <li><strong>한쪽 구석을 비워 두세요.</strong> 보드 절반이 비어 있으면 위험한 순간에 급하게 떨어뜨릴 자리가 생깁니다.</li>
+      <li><strong>굴러가는 방향을 미리 보세요.</strong> 새 냥이는 옆으로 굴러가기 때문에, 벽을 등지고 떨어뜨리면 원하는 자리에 멈추기 쉽습니다.</li>
+      <li><strong>잠든 냥이를 발판으로 쓰세요.</strong> 잠든 냥이는 움직이지 않으니 그 위에 같은 냥이를 얹으면 정확히 합칠 수 있습니다.</li>
+      <li><strong>콤보는 시간과의 싸움입니다.</strong> 합쳐진 뒤 2.6초 안에 또 합치면 배수가 오르고, 최대 세 배까지 붙습니다. 위쪽에 미리 짝을 만들어 두면 한 번에 크게 터뜨릴 수 있습니다.</li>
+      <li><strong>위험할수록 작은 냥이부터 정리하세요.</strong> 큰 냥이는 점선 근처에서도 버티지만, 작은 냥이가 점선을 넘고 있으면 판이 금방 끝납니다.</li>
+    </ul>
+  </section>
+
+  <section id="faq" class="card">
+    <h2>자주 묻는 질문</h2>
+    <details class="faq"><summary>설치나 회원가입이 필요한가요?</summary>
+      <p>아니요. 「냥이 만들기」는 웹브라우저에서 바로 실행되는 게임이라 설치 파일도, 앱스토어도, 계정도 필요 없습니다. 이름이나 이메일을 묻는 화면 자체가 없습니다.</p></details>
+    <details class="faq"><summary>최고 점수는 어디에 저장되나요?</summary>
+      <p>최고 점수와 소리 설정만 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 서버로는 아무것도 보내지 않습니다. 그래서 브라우저나 기기를 바꾸면 점수는 이어지지 않고, 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다.</p></details>
+    <details class="faq"><summary>소리가 들리지 않아요.</summary>
+      <p>브라우저는 사용자의 첫 터치 전까지 소리를 막아 두는 경우가 많습니다. 게임 화면을 한 번 누르거나 드롭을 한 번 하면 소리가 켜집니다. 상단 🔊 버튼(PC는 M 키)으로 음소거 상태가 아닌지도 확인해 주세요. 아이폰은 옆면의 무음 모드에서도 소리가 나지 않을 수 있습니다.</p></details>
+    <details class="faq"><summary>게임 중에 화면이 따라 스크롤되지 않나요?</summary>
+      <p>보드에서 손가락을 좌우로 끄는 동안에는 게임 조작으로만 쓰이고 페이지는 움직이지 않습니다. 게임 아래의 안내·도감·질문 영역에서는 평소처럼 위아래로 스크롤할 수 있습니다.</p></details>
+    <details class="faq"><summary>광고는 어떤 형태로 표시되나요?</summary>
+      <p>게임 화면 맨 아래의 배너 한 곳뿐입니다. 게임을 가로막는 전면 광고나 보상을 주는 광고는 넣지 않으며, 배너도 보드와 조작 영역을 가리지 않습니다. 광고는 사이트가 광고 심사를 통과한 뒤에 표시됩니다.</p></details>
+    <details class="faq"><summary>게임이 느리게 느껴져요.</summary>
+      <p>고양이들이 부딪히며 굴러가는 것을 매 순간 계산하는 게임이라, 오래된 기기에서는 다른 탭을 닫고 브라우저를 최신 버전으로 두면 훨씬 부드럽게 돌아갑니다. 아이폰의 저전력 모드도 화면 갱신을 늦출 수 있습니다.</p></details>
+    <details class="faq"><summary>다른 기기에서 이어서 할 수 있나요?</summary>
+      <p>계정 기능이 없어서 최고 점수는 기기별로 따로 쌓입니다. 같은 주소를 열면 어느 기기에서든 처음부터 다시 즐길 수 있습니다.</p></details>
+  </section>
+
+  <section id="contact" class="card">
+    <h2>사이트 정보와 문의</h2>
+    <p>「냥이 만들기」는 고양이를 좋아하는 개인이 직접 그림과 소리를 만들고 코드를 작성해 만든 무료 게임 사이트입니다. 외부 게임 엔진이나 라이브러리 없이 HTML5 Canvas와 자바스크립트만으로 동작하며, 게임에 쓰이는 소리는 모두 이 사이트 안의 파일로 들어 있습니다.</p>
+    <p>버그 제보, 번역 제안, 게임에 대한 의견, 광고·제휴 문의는 아래 주소로 보내 주시면 확인하는 대로 답장드립니다. 아이디어 하나로 더 좋아지는 게임이니 편하게 말씀해 주세요.</p>
+    <p>문의 이메일: <a href="mailto:contact@example.com">contact@example.com</a><br>개인정보 처리에 관한 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>에, 사이트를 만든 이유와 소개는 <a href="about.html">사이트 소개</a>에 정리해 두었습니다.</p>
+  </section>
+
+  <p class="back-top"><a href="#game-shell">게임으로 돌아가기 ↑</a></p>
+</main>
+
+<footer class="site-footer">
+  <nav aria-label="바닥글 메뉴">
+    <a href="#game-shell">게임</a>
+    <a href="#howto">노는 법</a>
+    <a href="#evolution">진화 도감</a>
+    <a href="#faq">자주 묻는 질문</a>
+    <a href="about.html">사이트 소개</a>
+    <a href="privacy.html">개인정보처리방침</a>
+  </nav>
+  <p>© 2026 냥이 만들기 · 무료로 즐기는 HTML5 Canvas 머지 퍼즐 게임</p>
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "설치나 회원가입이 필요한가요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "아니요. 「냥이 만들기」는 웹브라우저에서 바로 실행되는 게임이라 설치 파일도, 앱스토어도, 계정도 필요 없습니다. 이름이나 이메일을 묻는 화면 자체가 없습니다." } },
+    { "@type": "Question", "name": "최고 점수는 어디에 저장되나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "최고 점수와 소리 설정만 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 서버로는 아무것도 보내지 않습니다. 그래서 브라우저나 기기를 바꾸면 점수는 이어지지 않고, 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다." } },
+    { "@type": "Question", "name": "소리가 들리지 않아요.",
+      "acceptedAnswer": { "@type": "Answer", "text": "브라우저는 사용자의 첫 터치 전까지 소리를 막아 두는 경우가 많습니다. 게임 화면을 한 번 누르거나 드롭을 한 번 하면 소리가 켜집니다. 상단 🔊 버튼(PC는 M 키)으로 음소거 상태가 아닌지도 확인해 주세요." } },
+    { "@type": "Question", "name": "게임 중에 화면이 따라 스크롤되지 않나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "보드에서 손가락을 좌우로 끄는 동안에는 게임 조작으로만 쓰이고 페이지는 움직이지 않습니다. 게임 아래의 안내·도감·질문 영역에서는 평소처럼 위아래로 스크롤할 수 있습니다." } },
+    { "@type": "Question", "name": "광고는 어떤 형태로 표시되나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "게임 화면 맨 아래의 배너 한 곳뿐입니다. 게임을 가로막는 전면 광고나 보상을 주는 광고는 넣지 않으며, 배너도 보드와 조작 영역을 가리지 않습니다. 광고는 사이트가 광고 심사를 통과한 뒤에 표시됩니다." } }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     CONSTANTS & TIERS
+     ============================================================ */
+  var TAU = Math.PI * 2;
+  var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+  var rand = function (a, b) { return a + Math.random() * (b - a); };
+  var $ = function (id) { return document.getElementById(id); };
+
+  var WORLD_W = 360;
+  var WORLD_H = 620;              // updated on resize from canvas aspect
+  var DROP_Y = 74;                // where the held cat floats
+  var DANGER_Y = 110;             // danger line (world units from top)
+  var GRAVITY = 2100;
+  var FIXED_DT = 1 / 120;
+  var MAX_STEPS = 6;
+  var DROP_COOLDOWN = 0.42;
+  var DANGER_LIMIT = 1.75;        // settled cat above line for this long -> game over
+  var COMBO_WINDOW = 2.6;
+  var STORAGE_BEST = 'nyangNapCushion.best.v1';
+  var STORAGE_MUTED = 'nyangMake.muted.v2';   // fresh key: sound starts ON after this update
+
+  // ONE physics rule set for every cat — sleeping or awake (the face is the only
+  // difference). A cat is a round, soft body: shoved sideways it ROLLS, and the only
+  // thing that ever stops it is the light rolling resistance of the cushion.
+  var REST_CAT = 0.38;          // cat ↔ cat bounce
+  var REST_WALL = 0.28;         // side walls
+  var REST_CEIL = 0.18;         // ceiling
+  var REST_FLOOR = 0.27;        // cushion floor
+  var BOUNCE_MIN_V = 130;       // slower contact than this just settles
+  var BOING_MIN_V = 520;        // impact speed that earns a soft "boing"
+  var MICRO_UP_V = 32;          // leftover upward speed killed so cats sit still
+  var FRICTION_CAT = 0.045;     // fur-on-fur grip — nearly round, so a cat slides off a shoulder
+  var ROLL_RES_C = 14;          // cushion rolling resistance, constant part (units/s²)
+  var ROLL_RES_K = 0.55;        // cushion rolling resistance, speed part (1/s)
+  var ROLL_GRIP = 0.22;         // share of the contact slip turned into roll each step
+  var REST_CUT_V = 1.5;         // only a truly still cat is snapped to zero
+  var REST_GIVE_T = 0.12;       // ...and only after it has been still this long
+  var SUP_COS = 0.35;           // contact with the normal this vertical carries a cat
+  var SUP_STEEP_X = 0.50;       // ...and this slanted is a shoulder, not a cradle
+  var DEEP_PEN = 2.0;           // overlap this deep means something shoved the cat
+
+  // spinning: the roll is visual, and the effective roll radius grows much slower
+  // than the body, so a tier-8 cat turns as plainly as a tier-0 one
+  var ROT_REF = 14;             // tier-0 radius = the reference roll radius
+  var ROT_EXP = 0.24;           // roll radius ~ r^0.24 (was r: big cats barely turned)
+  var SPIN_CAT = 0.68;          // how much a cat–cat rub spins a cat
+  var SPIN_AIR = 0.42;          // share of a full roll a cat keeps tumbling in the air
+  var SPIN_MAX = 16;            // rad/s cap so faces never whirl wildly (~2.5 turns/s)
+
+  // motion-driven nap state — the cat is awake whenever it is moving, rolling or
+  // spinning, and only dozes off once it has really stopped
+  var WAKE_SPEED = 30;          // speed that keeps a cat awake / wakes it up
+  var WAKE_SPIN = 1.5;          // |spin| that keeps a cat awake / wakes it up
+  var SLEEP_DELAY = 0.45;       // still for this long -> 쿨쿨
+  var STILL_DISP = 0.08;        // per step: a cat that moves less than this is standing still
+  var STILL_TURN = 0.36;        // |spin| below this counts as not turning (rad/s)
+  var WAKE_SPEED2 = WAKE_SPEED * WAKE_SPEED;
+  var AIR_VX2 = 400;            // below |vx| = 20 nothing tumbles in the air
+  var TOUCH_HOLD = 0.10;        // "still supported" for this long after the last contact
+
+  // 10 cute cats, small -> big
+  var TIERS = [
+    { name: '몽글',     desc: '갓 태어난 몽글몽글 아기냥', r: 14,
+      light: '#fffaf0', main: '#ffe8cc', dark: '#f2ba8c', outline: '#d09263', inner: '#ffc0c8',
+      pattern: 'none', look: 'o', whisker: 'rgba(120,80,60,.38)', glow: '#ffe0b8' },
+    { name: '밀크냥',   desc: '따뜻한 우유빛 솜털냥', r: 19,
+      light: '#ffffff', main: '#fdf7ef', dark: '#ded2e6', outline: '#b3a0c8', inner: '#ffc0d0',
+      pattern: 'none', look: 'w', whisker: 'rgba(130,95,140,.42)', glow: '#fff0dc' },
+    { name: '치즈냥',   desc: '알록달록 치즈빛 줄무늬냥', r: 25,
+      light: '#fff3cf', main: '#ffcb80', dark: '#e8933c', outline: '#b06a26', inner: '#ffc6ba',
+      pattern: 'stripes', stripe: 'rgba(150,82,28,.42)', look: 'fang', whisker: 'rgba(120,70,40,.42)', glow: '#ffd58a' },
+    { name: '회색냥',   desc: '포근한 회색 줄무늬냥', r: 32,
+      light: '#f4f2fb', main: '#cbc7e0', dark: '#918bb3', outline: '#6c678d', inner: '#ffc6d3',
+      pattern: 'stripes', stripe: 'rgba(80,74,120,.34)', look: 'w', whisker: 'rgba(75,70,110,.42)', glow: '#dcd7f2' },
+    { name: '삼색냥',   desc: '행운을 부르는 삼색냥', r: 40,
+      light: '#fffbf4', main: '#ffead4', dark: '#f0c09b', outline: '#c58a63', inner: '#ffc2ce',
+      pattern: 'calico', look: 'smile', whisker: 'rgba(120,80,60,.4)', glow: '#ffe3c4' },
+    { name: '턱시도냥', desc: '까만 털에 하얀 셔츠를 입은 냥', r: 49,
+      light: '#6e6590', main: '#453d65', dark: '#251e3e', outline: '#17122b', inner: '#ffb6c8',
+      pattern: 'tuxedo', look: 'w', whisker: 'rgba(255,244,234,.55)', glow: '#9c8fd8' },
+    { name: '복숭아냥', desc: '복숭아처럼 말랑한 장모냥', r: 59,
+      light: '#fff4f7', main: '#ffc6d3', dark: '#f28fa8', outline: '#cc5f7d', inner: '#fff2f5',
+      pattern: 'peach', look: 'smile', whisker: 'rgba(170,80,105,.4)', glow: '#ffcfdc' },
+    { name: '하늘냥',   desc: '구름 위를 걷는 하늘빛 냥', r: 70,
+      light: '#e9f9ff', main: '#a5dcff', dark: '#62abd9', outline: '#3f82b0', inner: '#ffe2ed',
+      pattern: 'sky', look: 'w', whisker: 'rgba(50,110,150,.4)', glow: '#bfeaff' },
+    { name: '별냥',     desc: '밤하늘을 품은 별무늬 냥', r: 83,
+      light: '#5d67c0', main: '#303780', dark: '#161a44', outline: '#0b0e2a', inner: '#ffc0d4',
+      pattern: 'star', look: 'w', ink: '#fff4d6', shine: 'rgba(130,150,255,.95)',
+      whisker: 'rgba(255,240,205,.5)', glow: '#9aa5ff' },
+    { name: '냥왕',     desc: '모든 냥이의 왕, 황금 왕관 냥', r: 98,
+      light: '#fff8d2', main: '#ffd45e', dark: '#e8962c', outline: '#a35d12', inner: '#ffc2ca',
+      pattern: 'royal', look: 'open', whisker: 'rgba(120,70,20,.42)', glow: '#ffe27a' }
+  ];
+  TIERS.forEach(function (T) { T.pad = Math.max(6, Math.ceil(T.r * 0.46)); });
+  var MAX_TIER = TIERS.length - 1;
+  var POINTS = [0, 10, 25, 45, 75, 120, 180, 260, 380, 550]; // idx = merged result tier
+  var DROP_POOL = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 4];
+
+  /* ============================================================
+     DOM / RUNTIME STATE
+     ============================================================ */
+  var canvas, ctx, boardWrap, stageEl;
+  var scoreEl, bestEl, nextCanvas, nextNameEl, hintEl, muteBtn, dexModal;
+  var goOverlay, goScoreEl, goBestEl, goBadgeEl;
+
+  var state = 'playing';          // 'playing' | 'over'
+  var score = 0, best = 0, newBest = false, scorePopAlt = false;
+  var combo = 0, comboTimer = 0;
+  var orbs = [], particles = [], floaters = [], rings = [];
+  var physTime = 0, orbSeq = 0;
+  var aimX = WORLD_W / 2;
+  var curTier = 0, nextTier = 1;
+  var dropCooldown = 0;
+  var shake = 0;
+  var dangerLevel = 0, maxAboveTime = 0;
+  var muted = false, actx = null;
+  var lastFrameT = 0, acc = 0, timeSec = 0;
+  var hintHidden = false, hintTimer = 0;
+  var activePointerId = null;
+  var dexOpen = false;
+  var autoWidthTried = '';
+
+  // canvas metrics
+  var cssW = 0, cssH = 0, dpr = 1, scale = 1;
+  var bgSprite = null;
+
+  // baked effect sprites (built on resize / first use, never inside the frame loop)
+  var dangerStrip = null, warnStrip = null;
+  var dangerLabelOn = null, dangerLabelOff = null;
+  var labelSprites = {}, glyphSprites = {}, textSpriteCache = {};
+  var textSpriteCacheN = 0;
+  var measureCtx = null;
+
+  /* ============================================================
+     STORAGE (best score is written ONLY when beaten)
+     ============================================================ */
+  function loadBest() {
+    try {
+      var v = parseInt(localStorage.getItem(STORAGE_BEST) || '0', 10);
+      return (isFinite(v) && v > 0) ? v : 0;
+    } catch (e) { return 0; }
+  }
+  function loadMuted() {
+    try { return localStorage.getItem(STORAGE_MUTED) === '1'; } catch (e) { return false; }
+  }
+  function saveBest() {
+    try { localStorage.setItem(STORAGE_BEST, String(best)); } catch (e) {}
+  }
+
+  /* ============================================================
+     CAT SPRITE BUILDERS (pre-rendered body + live face)
+     ============================================================ */
+  var bodySprites = {};
+  var napSprites = {};
+  var haloSprites = {};
+
+  // Sprite super-sampling: enough to look sharp at 2x dpr without paying for
+  // oversized textures (two sprite sets — awake and napping — are kept).
+  function bodyScale(tier) { return TIERS[tier].r >= 65 ? 2.6 : 3; }
+
+  function softPatch(g, x, y, r, color) {
+    var rg = g.createRadialGradient(x, y, r * 0.55, x, y, r * 1.08);
+    rg.addColorStop(0, color);
+    rg.addColorStop(0.78, color);
+    rg.addColorStop(1, color.replace(/rgba\(([^)]+),[^,]+\)$/, 'rgba($1,0)'));
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(x, y, r * 1.08, 0, TAU); g.fill();
+  }
+
+  function cloudShape(g, x, y, r) {
+    g.beginPath();
+    g.arc(x, y, r, 0, TAU);
+    g.arc(x + r * 0.8, y + r * 0.15, r * 0.75, 0, TAU);
+    g.arc(x - r * 0.8, y + r * 0.2, r * 0.65, 0, TAU);
+    g.fill();
+  }
+
+  function heartPath(g, x, y, s) {
+    g.beginPath();
+    g.moveTo(x, y + s * 0.9);
+    g.bezierCurveTo(x - s * 1.4, y - s * 0.1, x - s * 0.75, y - s * 1.15, x, y - s * 0.35);
+    g.bezierCurveTo(x + s * 0.75, y - s * 1.15, x + s * 1.4, y - s * 0.1, x, y + s * 0.9);
+    g.closePath();
+  }
+
+  function dotStar(g, x, y, s) {
+    g.beginPath();
+    for (var i = 0; i < 8; i++) {
+      var a = i * Math.PI / 4 - Math.PI / 2;
+      var rr = (i % 2 === 0) ? s : s * 0.38;
+      var px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.closePath(); g.fill();
+  }
+
+  function drawEar(g, s, R, T) {
+    g.save();
+    g.beginPath();
+    g.moveTo(s * R * 0.20, -R * 0.90);
+    g.quadraticCurveTo(s * R * 0.50, -R * 1.30, s * R * 0.74, -R * 1.24);
+    g.quadraticCurveTo(s * R * 0.90, -R * 0.92, s * R * 0.78, -R * 0.52);
+    g.closePath();
+    var eg = g.createLinearGradient(0, -R * 1.25, 0, -R * 0.5);
+    eg.addColorStop(0, T.main); eg.addColorStop(1, T.dark);
+    g.fillStyle = eg; g.fill();
+    g.strokeStyle = T.outline; g.lineWidth = Math.max(1.1, R * 0.048); g.stroke();
+    // inner ear
+    g.beginPath();
+    g.moveTo(s * R * 0.40, -R * 0.86);
+    g.quadraticCurveTo(s * R * 0.56, -R * 1.09, s * R * 0.66, -R * 1.07);
+    g.quadraticCurveTo(s * R * 0.75, -R * 0.86, s * R * 0.69, -R * 0.64);
+    g.closePath();
+    g.fillStyle = T.inner; g.fill();
+    g.restore();
+  }
+
+  function drawCrown(g, R) {
+    var w = R * 0.46, y = -R * 0.86, h = R * 0.42;
+    g.save();
+    g.beginPath();
+    g.moveTo(-w, y); g.lineTo(-w, y - h * 0.5); g.lineTo(-w * 0.5, y - h * 0.1);
+    g.lineTo(0, y - h); g.lineTo(w * 0.5, y - h * 0.1); g.lineTo(w, y - h * 0.5); g.lineTo(w, y);
+    g.closePath();
+    var cg = g.createLinearGradient(0, y - h, 0, y);
+    cg.addColorStop(0, '#ffe98a'); cg.addColorStop(1, '#ffc02e');
+    g.fillStyle = cg; g.fill();
+    g.strokeStyle = '#b0700f'; g.lineWidth = Math.max(1.3, R * 0.045); g.lineJoin = 'round'; g.stroke();
+    g.fillStyle = '#ff6f91'; g.beginPath(); g.arc(0, y - h * 0.34, R * 0.065, 0, TAU); g.fill();
+    g.fillStyle = '#7ec6ff'; g.beginPath(); g.arc(-w * 0.55, y - h * 0.12, R * 0.048, 0, TAU); g.fill();
+    g.fillStyle = '#9fe8c0'; g.beginPath(); g.arc(w * 0.55, y - h * 0.12, R * 0.048, 0, TAU); g.fill();
+    g.restore();
+  }
+
+  function drawCatPattern(g, tier, R, T) {
+    var p = T.pattern;
+    if (p === 'stripes') {
+      g.save();
+      g.strokeStyle = T.stripe; g.lineWidth = Math.max(2.2, R * 0.085); g.lineCap = 'round';
+      var dxs = [-0.24, 0, 0.24];
+      for (var k = 0; k < 3; k++) {
+        var dx = dxs[k];
+        g.beginPath(); g.moveTo(R * dx, -R * 0.74); g.lineTo(R * dx * 0.82, -R * 0.40); g.stroke();
+      }
+      var sides = [-1, 1];
+      for (var si = 0; si < 2; si++) {
+        var s = sides[si];
+        g.beginPath(); g.moveTo(s * R * 0.62, 0); g.lineTo(s * R * 0.88, -R * 0.06); g.stroke();
+        g.beginPath(); g.moveTo(s * R * 0.60, R * 0.22); g.lineTo(s * R * 0.90, R * 0.22); g.stroke();
+      }
+      g.restore();
+    } else if (p === 'calico') {
+      softPatch(g, -R * 0.52, -R * 0.52, R * 0.56, 'rgba(255,176,88,0.95)');
+      softPatch(g, -R * 0.74, R * 0.34, R * 0.34, 'rgba(255,176,88,0.95)');
+      softPatch(g, R * 0.52, -R * 0.42, R * 0.46, 'rgba(104,86,110,0.9)');
+      softPatch(g, R * 0.40, R * 0.74, R * 0.32, 'rgba(104,86,110,0.9)');
+    } else if (p === 'tuxedo') {
+      g.fillStyle = '#fff7ec';
+      g.beginPath(); g.ellipse(0, R * 0.16, R * 0.68, R * 0.64, 0, 0, TAU); g.fill();
+      g.beginPath(); g.moveTo(0, -R * 0.56); g.lineTo(R * 0.17, -R * 0.02); g.lineTo(-R * 0.17, -R * 0.02); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,182,200,0.7)';
+      g.beginPath(); g.ellipse(0, R * 0.47, R * 0.15, R * 0.095, 0, 0, TAU); g.fill();
+    } else if (p === 'peach') {
+      var cg = g.createRadialGradient(0, R * 0.5, R * 0.1, 0, R * 0.5, R * 0.7);
+      cg.addColorStop(0, 'rgba(255,255,255,0.5)'); cg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = cg; g.beginPath(); g.ellipse(0, R * 0.6, R * 0.65, R * 0.42, 0, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.88)'; heartPath(g, 0, -R * 0.64, R * 0.12); g.fill();
+    } else if (p === 'sky') {
+      g.fillStyle = 'rgba(255,255,255,0.8)';
+      cloudShape(g, -R * 0.44, -R * 0.55, R * 0.26);
+      cloudShape(g, R * 0.52, R * 0.40, R * 0.22);
+      cloudShape(g, -R * 0.42, R * 0.64, R * 0.20);
+      g.fillStyle = 'rgba(255,238,158,0.95)';
+      dotStar(g, R * 0.44, -R * 0.52, R * 0.075);
+      dotStar(g, -R * 0.64, R * 0.12, R * 0.055);
+      dotStar(g, R * 0.68, R * 0.04, R * 0.05);
+    } else if (p === 'star') {
+      var pts = [[-0.5, -0.44], [0.44, -0.58], [0.64, 0.16], [-0.62, 0.28], [-0.12, 0.76], [0.28, 0.7], [-0.8, -0.06], [0.74, -0.32], [0.5, 0.62], [-0.34, -0.76]];
+      for (var i = 0; i < pts.length; i++) {
+        g.fillStyle = (i % 2) ? 'rgba(255,238,164,0.95)' : 'rgba(196,208,255,0.85)';
+        dotStar(g, R * pts[i][0], R * pts[i][1], R * (0.04 + (i % 3) * 0.018));
+      }
+      // crescent moon
+      g.fillStyle = '#ffe27a';
+      g.beginPath(); g.arc(-R * 0.30, -R * 0.64, R * 0.17, 0, TAU); g.fill();
+      g.fillStyle = T.main;
+      g.beginPath(); g.arc(-R * 0.24, -R * 0.68, R * 0.14, 0, TAU); g.fill();
+    } else if (p === 'royal') {
+      g.save();
+      g.strokeStyle = 'rgba(255,255,255,0.42)'; g.lineWidth = Math.max(2, R * 0.04); g.lineCap = 'round';
+      for (var j = 0; j < 12; j++) {
+        var a = j * Math.PI / 6;
+        g.beginPath();
+        g.moveTo(Math.cos(a) * R * 0.74, Math.sin(a) * R * 0.74);
+        g.lineTo(Math.cos(a) * R * 0.96, Math.sin(a) * R * 0.96);
+        g.stroke();
+      }
+      var rg = g.createRadialGradient(0, 0, R * 0.1, 0, 0, R * 0.72);
+      rg.addColorStop(0, 'rgba(255,255,255,0.35)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(0, 0, R * 0.72, 0, TAU); g.fill();
+      g.restore();
+    }
+  }
+
+  function getBodySprite(tier, asleep) {
+    var store = asleep ? napSprites : bodySprites;
+    if (store[tier]) return store[tier];
+    var T = TIERS[tier], R = T.r, pad = T.pad, S = bodyScale(tier);
+    var c = document.createElement('canvas');
+    var size = Math.ceil((R + pad) * 2 * S);
+    c.width = size; c.height = size;
+    var g = c.getContext('2d');
+    g.translate(size / 2, size / 2); g.scale(S, S);
+
+    // ears behind body
+    drawEar(g, -1, R, T);
+    drawEar(g, 1, R, T);
+
+    // plush body
+    var grd = g.createRadialGradient(-R * 0.34, -R * 0.40, R * 0.08, 0, 0, R * 1.04);
+    grd.addColorStop(0, T.light); grd.addColorStop(0.5, T.main); grd.addColorStop(1, T.dark);
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fillStyle = grd; g.fill();
+
+    // clipped patterns + bottom shading
+    g.save(); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
+    drawCatPattern(g, tier, R, T);
+    var sh = g.createLinearGradient(0, R * 0.05, 0, R);
+    sh.addColorStop(0, 'rgba(130,80,100,0)'); sh.addColorStop(1, 'rgba(130,80,100,0.16)');
+    g.fillStyle = sh; g.fillRect(-R, 0, R * 2, R);
+    g.restore();
+
+    // outline
+    var lw = Math.max(1.3, R * 0.05);
+    g.lineWidth = lw; g.strokeStyle = T.outline;
+    g.beginPath(); g.arc(0, 0, R - lw / 2, 0, TAU); g.stroke();
+
+    // plush stitch ring
+    if (R >= 30) {
+      g.save();
+      g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = Math.max(1, R * 0.026);
+      g.setLineDash([R * 0.14, R * 0.11]);
+      g.beginPath(); g.arc(0, 0, R * 0.86, 0, TAU); g.stroke();
+      g.restore();
+    }
+
+    // gloss highlight
+    g.beginPath(); g.ellipse(-R * 0.38, -R * 0.46, R * 0.24, R * 0.12, -0.65, 0, TAU);
+    g.fillStyle = 'rgba(255,255,255,0.5)'; g.fill();
+
+    // king crown
+    if (tier === MAX_TIER) drawCrown(g, R);
+
+    // a napping cushion never blinks, so its face is baked in with the body:
+    // the whole board of sleeping cats then costs one drawImage each
+    if (asleep) drawCatFace(g, tier, R, true, false, 0);
+
+    store[tier] = c;
+    return c;
+  }
+
+  function getSleepHalo(tier) {
+    if (haloSprites[tier]) return haloSprites[tier];
+    var size = 128;
+    var c = document.createElement('canvas'); c.width = size; c.height = size;
+    var g = c.getContext('2d');
+    var grd = g.createRadialGradient(size / 2, size / 2, size * 0.16, size / 2, size / 2, size / 2);
+    grd.addColorStop(0, 'rgba(255,222,158,0.62)');
+    grd.addColorStop(0.55, 'rgba(255,205,150,0.28)');
+    grd.addColorStop(1, 'rgba(255,205,150,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, size, size);
+    haloSprites[tier] = c;
+    return c;
+  }
+
+  /* ---------- cat face (awake = bright round eyes / asleep = − ◡ −) ---------- */
+  function drawCatFace(g, tier, R, asleep, blink, t) {
+    var T = TIERS[tier];
+    var ink = T.ink || '#3d2a4e';
+    var shine = T.shine || 'rgba(255,255,255,0.95)';
+    var ex = R * 0.30;
+    var ey = asleep ? -R * 0.03 : -R * 0.05;
+    var er = R * 0.135;
+    g.save();
+    g.lineCap = 'round'; g.lineJoin = 'round';
+
+    // cheek blush (stronger while napping)
+    g.fillStyle = asleep ? 'rgba(255,118,148,0.38)' : 'rgba(255,135,165,0.25)';
+    for (var si = 0; si < 2; si++) {
+      var s = si === 0 ? -1 : 1;
+      g.beginPath(); g.ellipse(s * R * 0.47, ey + er * 2.05, er * 0.95, er * 0.58, 0, 0, TAU); g.fill();
+    }
+
+    // whiskers
+    if (R >= 22) {
+      g.strokeStyle = T.whisker || 'rgba(110,80,100,0.42)';
+      g.lineWidth = Math.max(1, R * 0.03);
+      for (var wi = 0; wi < 2; wi++) {
+        var ws = wi === 0 ? -1 : 1;
+        g.beginPath(); g.moveTo(ws * R * 0.65, R * 0.06); g.lineTo(ws * R * 0.88, R * 0.0); g.stroke();
+        g.beginPath(); g.moveTo(ws * R * 0.65, R * 0.20); g.lineTo(ws * R * 0.88, R * 0.25); g.stroke();
+      }
+    }
+
+    if (asleep) {
+      // closed happy sleepy eyes  ‿  ‿  with lashes
+      g.strokeStyle = ink; g.lineWidth = Math.max(1.6, R * 0.068);
+      for (var ai = 0; ai < 2; ai++) {
+        var as = ai === 0 ? -1 : 1;
+        g.beginPath(); g.arc(as * ex, ey - er * 0.12, er * 1.02, Math.PI * 0.14, Math.PI * 0.86); g.stroke();
+        g.beginPath();
+        g.moveTo(as * (ex + er * 0.95), ey + er * 0.06);
+        g.lineTo(as * (ex + er * 1.28), ey + er * 0.02);
+        g.stroke();
+      }
+      // sleepy ω mouth
+      g.lineWidth = Math.max(1.4, R * 0.052);
+      var smy = ey + er * 1.45;
+      g.beginPath();
+      g.moveTo(-er * 0.8, smy);
+      g.quadraticCurveTo(-er * 0.4, smy + er * 0.6, 0, smy);
+      g.quadraticCurveTo(er * 0.4, smy + er * 0.6, er * 0.8, smy);
+      g.stroke();
+    } else {
+      // bright round awake eyes
+      if (blink) {
+        g.strokeStyle = ink; g.lineWidth = Math.max(1.6, R * 0.07);
+        for (var bi = 0; bi < 2; bi++) {
+          var bs = bi === 0 ? -1 : 1;
+          g.beginPath(); g.moveTo(bs * ex - er, ey); g.lineTo(bs * ex + er, ey); g.stroke();
+        }
+      } else {
+        for (var ei = 0; ei < 2; ei++) {
+          var es = ei === 0 ? -1 : 1;
+          g.fillStyle = ink;
+          g.beginPath(); g.arc(es * ex, ey, er * 1.16, 0, TAU); g.fill();
+          g.fillStyle = shine;
+          g.beginPath(); g.arc(es * ex - er * 0.36, ey - er * 0.42, er * 0.42, 0, TAU); g.fill();
+          g.beginPath(); g.arc(es * ex + er * 0.4, ey + er * 0.42, er * 0.19, 0, TAU); g.fill();
+        }
+      }
+      // awake mouth variants
+      var look = T.look || 'w';
+      var my = ey + er * 1.42;
+      g.strokeStyle = ink; g.fillStyle = ink; g.lineWidth = Math.max(1.4, R * 0.052);
+      if (look === 'o') {
+        g.beginPath(); g.ellipse(0, my + er * 0.16, er * 0.4, er * 0.48, 0, 0, TAU); g.fill();
+      } else if (look === 'w') {
+        g.beginPath(); g.moveTo(-er * 0.82, my);
+        g.quadraticCurveTo(-er * 0.4, my + er * 0.6, 0, my);
+        g.quadraticCurveTo(er * 0.4, my + er * 0.6, er * 0.82, my);
+        g.stroke();
+      } else if (look === 'smile') {
+        g.beginPath(); g.arc(0, my - er * 0.5, er * 0.78, Math.PI * 0.16, Math.PI * 0.84); g.stroke();
+      } else if (look === 'fang') {
+        g.beginPath(); g.arc(0, my - er * 0.5, er * 0.82, Math.PI * 0.12, Math.PI * 0.88); g.stroke();
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.moveTo(-er * 0.26, my + er * 0.42); g.lineTo(0, my + er * 0.95); g.lineTo(er * 0.26, my + er * 0.42);
+        g.closePath(); g.fill();
+        g.strokeStyle = ink; g.lineWidth = Math.max(1, R * 0.036); g.stroke();
+      } else if (look === 'open') {
+        g.fillStyle = ink;
+        g.beginPath(); g.ellipse(0, my + er * 0.22, er * 0.66, er * 0.6, 0, 0, TAU); g.fill();
+        g.fillStyle = '#ff8fa5';
+        g.beginPath(); g.ellipse(0, my + er * 0.52, er * 0.38, er * 0.27, 0, 0, TAU); g.fill();
+      }
+    }
+    g.restore();
+  }
+
+  function isBlink(t, seed) {
+    var cyc = 2.9 + (seed % 2.0);
+    var p = ((t + seed * 1.37) % cyc + cyc) % cyc;
+    return p < 0.1;
+  }
+
+  function drawZzz(g, x, y, R, t, sleepT, seed, angle) {
+    var gz = glyphSprite('z', 'rgba(126,102,178,1)'), gZ = glyphSprite('Z', 'rgba(126,102,178,1)');
+    if (!gz) return;
+    // anchor on the head, wherever the cat flopped over, so a rolled cat still drifts Zzz
+    var ox = R * 0.62, oy = -R * 0.92;
+    if (angle) {
+      var ca = Math.cos(angle), sa = Math.sin(angle);
+      var rx = ox * ca - oy * sa; oy = ox * sa + oy * ca; ox = rx;
+    }
+    for (var k = 0; k < 2; k++) {
+      var ph = ((t * 0.55 + k * 0.5 + (seed || 0) * 0.13 + sleepT * 0.08) % 1 + 1) % 1;
+      if (ph > 0.9) continue;
+      var a = Math.sin(Math.PI * Math.min(1, ph / 0.9)) * 0.85;
+      var px = x + ox + Math.sin(ph * 5 + k * 2 + (seed || 0)) * R * 0.10 + ph * R * 0.24;
+      var py = y + oy - ph * R * 0.72;
+      var fs = R * (0.22 + ph * 0.16) + 6;
+      drawTextSpriteK(g, k === 0 ? gz : gZ, px, py, fs / 96, a);
+    }
+  }
+
+  /* Draws a cat. opt: { asleep, sleepT, time, seed, blink, alpha } */
+  function drawCat(g, tier, x, y, angle, opt) {
+    opt = opt || {};
+    var T = TIERS[tier];
+    var asleep = !!opt.asleep;
+    var t = opt.time || 0;
+    var sleepT = opt.sleepT || 0;
+    var half = T.r + T.pad;
+
+    if (asleep) {
+      // warm soft glow around napping cushions
+      var halo = getSleepHalo(tier);
+      var hs = half * 2 * 1.28;
+      g.save();
+      g.globalAlpha *= 0.78 + 0.2 * Math.sin(t * 2.4 + (opt.seed || 0));
+      g.drawImage(halo, x - hs / 2, y - hs / 2, hs, hs);
+      g.restore();
+    }
+
+    // sleeping cats squish like a pillow: puffed squish on falling asleep, then 1.05 x 0.94
+    var sx = 1, sy = 1;
+    if (asleep) {
+      var st = Math.exp(-sleepT * 8);
+      sx = 1.05 + 0.16 * st;
+      sy = 0.94 - 0.11 * st;
+    } else {
+      // a little squash-and-stretch right after a bounce
+      var hit = Math.min(1, opt.hit || 0);
+      if (hit > 0.01) { sx = 1 + 0.11 * hit; sy = 1 - 0.11 * hit; }
+      else if (opt.wakeT > 0) { var wk = Math.min(1, opt.wakeT / 0.24); sx = 1 + 0.06 * wk; sy = 1 - 0.06 * wk; }
+    }
+
+    g.save();
+    g.translate(x, y);
+    if (angle) g.rotate(angle);
+    g.scale(sx, sy);
+    if (opt.alpha != null) g.globalAlpha *= opt.alpha;
+    g.drawImage(getBodySprite(tier, asleep), -half, -half, half * 2, half * 2);
+    if (!asleep) drawCatFace(g, tier, T.r, false, !!opt.blink, t);
+    g.restore();
+
+    if (asleep) drawZzz(g, x, y, T.r, t, sleepT, opt.seed || 0, angle);
+  }
+
+  /* ============================================================
+     BACKGROUND (pastel quilted cushion box) — pre-rendered on resize
+     ============================================================ */
+  function softBlob(g, x, y, r, color) {
+    var rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, color);
+    rg.addColorStop(1, color.replace(/rgba\(([^)]+),[^,]+\)$/, 'rgba($1,0)'));
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+
+  function drawPaw(g, x, y, s, rot, color) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = color;
+    g.beginPath(); g.ellipse(0, s * 0.24, s * 0.44, s * 0.34, 0, 0, TAU); g.fill();
+    var toes = [[-0.46, -0.16, 0.16, 0.2], [-0.17, -0.42, 0.17, 0.22], [0.17, -0.42, 0.17, 0.22], [0.46, -0.16, 0.16, 0.2]];
+    for (var i = 0; i < toes.length; i++) {
+      g.beginPath(); g.ellipse(toes[i][0] * s, toes[i][1] * s, toes[i][2] * s, toes[i][3] * s, 0, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+
+  function roundRect(g, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  /* ---------- baked text (labels are drawn once, then blitted) ----------
+     fillText/strokeText + a new font string for every cat on every frame is
+     the most expensive thing a 2D canvas can be asked to do on a phone, so
+     every repeating label is rendered into a tiny canvas once and then drawn
+     with drawImage. The anchor returned lets callers place it exactly where
+     the old fillText sat (align left|center|right, base bottom|middle). */
+  function textMetricsOf(font, text) {
+    if (!measureCtx) {
+      var cc = document.createElement('canvas');
+      cc.width = 8; cc.height = 8;
+      measureCtx = cc.getContext('2d');
+    }
+    measureCtx.font = font;
+    var m = measureCtx.measureText(text);
+    var asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
+    if (!(asc >= 0)) asc = 9;
+    if (!(desc >= 0)) desc = 3;
+    return { w: Math.max(1, m.width), asc: asc, desc: desc };
+  }
+
+  function bakeText(text, font, px, fill, stroke, strokeW, align, base) {
+    var mt = textMetricsOf(font, text);
+    var sw = strokeW || 0;
+    var pad = Math.ceil(sw / 2) + 2;
+    var innerW = mt.w, innerH = mt.asc + mt.desc;
+    var w = innerW + pad * 2, h = innerH + pad * 2;
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.ceil(w * px));
+    c.height = Math.max(1, Math.ceil(h * px));
+    var g2 = c.getContext('2d');
+    if (!g2) return null;
+    g2.setTransform(px, 0, 0, px, 0, 0);
+    g2.font = font;
+    g2.textAlign = 'left';
+    g2.textBaseline = 'alphabetic';
+    var bx = pad, by = pad + mt.asc;
+    if (stroke && sw > 0) {
+      g2.lineWidth = sw; g2.lineJoin = 'round'; g2.lineCap = 'round';
+      g2.strokeStyle = stroke; g2.strokeText(text, bx, by);
+    }
+    g2.fillStyle = fill;
+    g2.fillText(text, bx, by);
+    var ax = align === 'center' ? bx + innerW / 2 : (align === 'right' ? bx + innerW : bx);
+    var ay = base === 'middle' ? by - innerH / 2 : by + mt.desc;
+    return { c: c, w: w, h: h, ax: ax, ay: ay, tw: innerW, th: innerH };
+  }
+
+  function drawTextSprite(g, sp, x, y, alpha) {
+    if (!sp) return;
+    if (alpha != null && alpha < 1) {
+      g.save(); g.globalAlpha *= alpha;
+      g.drawImage(sp.c, x - sp.ax, y - sp.ay, sp.w, sp.h);
+      g.restore();
+      return;
+    }
+    g.drawImage(sp.c, x - sp.ax, y - sp.ay, sp.w, sp.h);
+  }
+
+  function drawTextSpriteK(g, sp, x, y, k, alpha) {
+    if (!sp || !(k > 0)) return;
+    g.save();
+    if (alpha != null && alpha < 1) g.globalAlpha *= alpha;
+    g.drawImage(sp.c, x - sp.ax * k, y - sp.ay * k, sp.w * k, sp.h * k);
+    g.restore();
+  }
+
+  // one glyph (z / Z) baked at 96px and scaled down at draw time
+  function glyphSprite(text, color) {
+    var key = text + '|' + color;
+    var sp = glyphSprites[key];
+    if (sp === undefined) {
+      sp = bakeText(text, '700 96px Jua, Pretendard, sans-serif', Math.max(1, dpr * scale), color, null, 0, 'center', 'middle');
+      glyphSprites[key] = sp;
+    }
+    return sp;
+  }
+
+  function floaterSprite(f) {
+    var size = Math.round(f.size * 2) / 2;
+    var key = 'f' + size + '|' + f.color + '|' + f.text;
+    var sp = textSpriteCache[key];
+    if (sp === undefined) {
+      sp = bakeText(f.text, '700 ' + size + 'px Jua, Pretendard, sans-serif', Math.max(1, dpr * scale),
+        f.color, 'rgba(255,255,255,0.95)', Math.max(3, size * 0.26), 'center', 'middle');
+      if (textSpriteCacheN > 120) { textSpriteCache = {}; textSpriteCacheN = 0; }
+      textSpriteCache[key] = sp; textSpriteCacheN++;
+    }
+    return sp;
+  }
+
+  function buildBgSprite() {
+    var c = document.createElement('canvas');
+    c.width = canvas.width; c.height = canvas.height;
+    var g = c.getContext('2d');
+    if (!g) return;
+    g.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    var W = WORLD_W, H = WORLD_H;
+
+    var bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#fff3e5'); bg.addColorStop(0.45, '#ffeadf'); bg.addColorStop(1, '#eee3ff');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+    // pastel washes
+    softBlob(g, W * 0.12, H * 0.12, W * 0.62, 'rgba(255,205,222,0.5)');
+    softBlob(g, W * 0.92, H * 0.22, W * 0.55, 'rgba(213,204,255,0.45)');
+    softBlob(g, W * 0.5, H * 0.98, W * 0.78, 'rgba(255,232,188,0.55)');
+
+    // quilted diamond stitching
+    var step = 48;
+    g.save();
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1.2;
+    for (var i = -H; i < W + H; i += step) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i + H, H); g.stroke();
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i - H, H); g.stroke();
+    }
+    g.strokeStyle = 'rgba(200,155,175,0.11)'; g.lineWidth = 1;
+    for (var j = -H + step / 2; j < W + H; j += step) {
+      g.beginPath(); g.moveTo(j, 0); g.lineTo(j + H, H); g.stroke();
+      g.beginPath(); g.moveTo(j, 0); g.lineTo(j - H, H); g.stroke();
+    }
+    g.restore();
+
+    // tuft dots at quilt intersections
+    g.fillStyle = 'rgba(255,255,255,0.8)';
+    for (var tx = step / 2; tx < W; tx += step) {
+      for (var ty = step / 2; ty < H; ty += step) {
+        g.beginPath(); g.arc(tx, ty, 1.3, 0, TAU); g.fill();
+      }
+    }
+
+    // faint paw prints
+    var paws = [[0.13, 0.30, 0.95, -0.35], [0.84, 0.46, 0.8, 0.35], [0.26, 0.76, 0.9, -0.2], [0.74, 0.15, 0.7, 0.25], [0.56, 0.60, 0.62, 0.15], [0.08, 0.62, 0.55, 0.3]];
+    for (var p = 0; p < paws.length; p++) {
+      drawPaw(g, W * paws[p][0], H * paws[p][1], 24 * paws[p][2], paws[p][3], 'rgba(185,140,165,0.10)');
+    }
+
+    // puffy cushion seam along the floor
+    g.save();
+    g.fillStyle = 'rgba(255,252,247,0.92)';
+    g.beginPath(); g.moveTo(0, H);
+    var seg = 26;
+    for (var sx2 = 0; sx2 < W; sx2 += seg) {
+      g.quadraticCurveTo(sx2 + seg / 2, H - 13, sx2 + seg, H - 2);
+    }
+    g.lineTo(W, H); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(210,165,175,0.4)'; g.lineWidth = 1.4; g.setLineDash([4, 5]);
+    g.beginPath(); g.moveTo(0, H - 4); g.lineTo(W, H - 4); g.stroke();
+    g.restore();
+
+    // inner stitched frame of the cushion box
+    g.save();
+    g.strokeStyle = 'rgba(205,150,170,0.32)'; g.lineWidth = 2; g.setLineDash([8, 7]);
+    roundRect(g, 8, 8, W - 16, H - 16, 18); g.stroke();
+    g.restore();
+
+    bgSprite = c;
+  }
+
+  /* danger-line wash + top warning wash: a fixed vertical gradient, so it is
+     baked once per resize instead of rebuilt (with its colour strings) every
+     frame. globalAlpha at draw time reproduces the level/pulse. */
+  function buildDangerSprites() {
+    var px = Math.max(1, dpr * scale);
+
+    var hz = Math.max(2, Math.ceil(DANGER_Y * px));
+    var c = document.createElement('canvas');
+    c.width = 4; c.height = hz;
+    var g2 = c.getContext('2d');
+    if (g2) {
+      var grad = g2.createLinearGradient(0, 0, 0, hz);
+      grad.addColorStop(0, 'rgba(255,130,160,1)');
+      grad.addColorStop(0.72, 'rgba(255,130,160,0.467)');
+      grad.addColorStop(1, 'rgba(255,130,160,0.067)');
+      g2.fillStyle = grad; g2.fillRect(0, 0, 4, hz);
+    }
+    dangerStrip = c;
+
+    var hw = Math.max(2, Math.ceil(70 * px));
+    var c2 = document.createElement('canvas');
+    c2.width = 4; c2.height = hw;
+    var g3 = c2.getContext('2d');
+    if (g3) {
+      var grad2 = g3.createLinearGradient(0, 0, 0, hw);
+      grad2.addColorStop(0, 'rgba(255,80,120,1)');
+      grad2.addColorStop(1, 'rgba(255,80,120,0)');
+      g3.fillStyle = grad2; g3.fillRect(0, 0, 4, hw);
+    }
+    warnStrip = c2;
+
+    // text sprites are baked at the current pixel scale
+    dangerLabelOn = null; dangerLabelOff = null;
+    labelSprites = {}; glyphSprites = {}; textSpriteCache = {}; textSpriteCacheN = 0;
+  }
+
+  /* ============================================================
+     SIZING
+     ============================================================ */
+  function resizeCanvas() {
+    var rect = boardWrap.getBoundingClientRect();
+    var w = Math.max(120, Math.round(rect.width));
+    var h = Math.max(160, Math.round(rect.height));
+    var ndpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (w === cssW && h === cssH && ndpr === dpr && bgSprite) return;
+
+    var prevH = WORLD_H;
+    cssW = w; cssH = h; dpr = ndpr;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    scale = cssW / WORLD_W;
+    WORLD_H = cssH / scale;
+
+    if (prevH > 0 && Math.abs(prevH - WORLD_H) > 0.5) {
+      var k = WORLD_H / prevH;
+      for (var i = 0; i < orbs.length; i++) {
+        var o = orbs[i];
+        o.y *= k;
+        o.x = clamp(o.x, o.r, WORLD_W - o.r);
+        o.y = Math.min(o.y, WORLD_H - o.r);
+      }
+      for (var p = 0; p < particles.length; p++) particles[p].y *= k;
+      for (var f = 0; f < floaters.length; f++) floaters[f].y *= k;
+      for (var r = 0; r < rings.length; r++) rings[r].y *= k;
+    }
+    buildBgSprite();
+    buildDangerSprites();
+  }
+
+  function layoutBoard() {
+    if (!stageEl || !boardWrap) return;
+    var wide = window.matchMedia('(min-width: 1080px)').matches;
+    var sr = stageEl.getBoundingClientRect();
+    if (!wide && sr.height > 0) {
+      var available = Math.max(120, sr.width - 20);
+      var natural = Math.min(480, available);
+      var w = natural;
+      // keep a healthy portrait-ish playfield on short / landscape viewports
+      if (sr.height / (w / WORLD_W) < 430) w = Math.min(natural, Math.max(230, sr.height * WORLD_W / 430));
+      var t = Math.round(w) + 'px';
+      if (autoWidthTried !== t) {
+        autoWidthTried = t;
+        boardWrap.style.width = t;
+        boardWrap.style.flex = '0 0 auto';
+        boardWrap.style.maxWidth = 'none';
+        return; // ResizeObserver will call us again once layout applied
+      }
+    } else if (autoWidthTried) {
+      autoWidthTried = '';
+      boardWrap.style.width = '';
+      boardWrap.style.flex = '';
+      boardWrap.style.maxWidth = '';
+      return;
+    }
+    resizeCanvas();
+  }
+
+  /* ============================================================
+     PHYSICS — sub-stepped circles, one rule set for every cat
+     ============================================================ */
+  // Effective roll radius: the length the body is treated as rolling over. It grows
+  // far slower than the real radius, so a big cat visibly turns at a comparable rate
+  // instead of looking glued down (r 98 -> roll radius 21.9 instead of 98).
+  function rotR(o) { return o.rotR; }
+
+  // A round cat rolls: its travel and its turn are one motion. Fur friction eats the
+  // slip between the two (vx - spin·rollRadius), and what it eats turns travel into
+  // turn — so a cat that lands with spin starts moving, and a cat that slides keeps
+  // rolling like a ball instead of skating flat on its cushion.
+  function rollCouple(o, grip) {
+    var RR = rotR(o);
+    var slip = o.vx - o.spin * RR;
+    if (slip > -1 && slip < 1) return;
+    var dv = slip * grip * 0.5;
+    var ns = o.spin + dv / RR;
+    if (ns > SPIN_MAX || ns < -SPIN_MAX) {
+      // the turn is already at its cap: a cat this fast just slides, it cannot roll
+      var room = (SPIN_MAX - Math.abs(o.spin)) * RR;
+      if (room <= 0) return;
+      if (dv > room) dv = room; else if (dv < -room) dv = -room;
+    }
+    o.vx -= dv;
+    o.spin += dv / RR;
+  }
+
+  function makeCat(tier, x, y, vx, vy, asleep) {
+    var T = TIERS[tier];
+    return {
+      id: ++orbSeq, tier: tier, x: x, y: y, vx: vx || 0, vy: vy || 0, r: T.r,
+      mass: T.r * T.r,                 // one mass rule: no awake/sleeping split
+      rotR: ROT_REF * Math.pow(T.r / ROT_REF, ROT_EXP),   // roll radius, cached
+      asleep: !!asleep, sleepT: 0, settleT: 0, wakeT: 0,
+      hit: 0, contact: false, touch: 1, mergeMark: false,   // touch=1: starts in the air
+      supN: 0, steepSup: false,                            // supporting contacts this step
+      perchTries: 0,                                       // how often a perch woke it up
+      lx: x, ly: y,                                       // where it stood at the last step
+      angle: 0, spin: 0,
+      age: 0, aboveTime: 0, born: physTime, seed: Math.random() * 10, dead: false
+    };
+  }
+
+  // The cat wakes the moment it really moves; a tiny hysteresis keeps a resting
+  // neighbour's micro-contact from flickering it awake every frame.
+  function wakeCat(o) {
+    if (!o.asleep) return;
+    o.asleep = false;
+    o.sleepT = 0;
+    o.settleT = 0;
+    o.wakeT = 0.24;
+  }
+
+  function fallAsleep(o) {
+    o.asleep = true;
+    o.sleepT = 0;
+    o.settleT = 0;
+    o.spin = 0;
+    o.vx = 0;
+    o.vy = 0;
+    spawnZzzBurst(o.x, o.y, o.r);
+  }
+
+  function resolvePair(a, b) {
+    var dx = b.x - a.x, dy = b.y - a.y;
+    // a 0.3u skin: a resting cat is treated as touching slightly before contact, so
+    // it never free-falls a fraction of a unit each step and creeps down its support
+    var minD = a.r + b.r + 0.3;
+    var d2 = dx * dx + dy * dy;
+    if (d2 >= minD * minD) return;
+    var d = Math.sqrt(d2);
+    var nx, ny;
+    if (d < 1e-4) { nx = 0; ny = -1; d = 1e-4; } else { nx = dx / d; ny = dy / d; }
+
+    a.contact = true; b.contact = true;
+    var invA = 1 / a.mass, invB = 1 / b.mass, invS = invA + invB;
+    var pen = minD - d;
+
+    // who is carrying whom: the normal a→b points down onto b when ny < 0
+    if (ny > SUP_COS) {
+      a.supN++;
+      if (Math.abs(nx) > SUP_STEEP_X) a.steepSup = true;
+    } else if (ny < -SUP_COS) {
+      b.supN++;
+      if (Math.abs(nx) > SUP_STEEP_X) b.steepSup = true;
+    }
+
+    // a sleeping cat that is pressed in this hard was pushed: wake it so it rolls
+    if (pen > DEEP_PEN) {
+      if (a.asleep) wakeCat(a);
+      if (b.asleep) wakeCat(b);
+    }
+
+    // positional correction (Baumgarte-style split by inverse mass)
+    var corr = Math.max(pen - 0.12, 0) * 0.48 / invS;
+    a.x -= nx * corr * invA; a.y -= ny * corr * invA;
+    b.x += nx * corr * invB; b.y += ny * corr * invB;
+
+    var rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+    var vn = rvx * nx + rvy * ny;
+    if (vn < 0) {
+      // restitution: the same spring for every cat — a sleeping one bounces too
+      var e = (vn < -BOUNCE_MIN_V) ? REST_CAT : 0;
+
+      var jn = -(1 + e) * vn / invS;
+      a.vx -= nx * jn * invA; a.vy -= ny * jn * invA;
+      b.vx += nx * jn * invB; b.vy += ny * jn * invB;
+      if (e > 0) {
+        var impact = Math.min(1, -vn / 900);
+        a.hit = Math.max(a.hit, impact);
+        b.hit = Math.max(b.hit, impact);
+      }
+
+      // friction (one mu for every pair)
+      var tx = -ny, ty = nx;
+      var vt = (b.vx - a.vx) * tx + (b.vy - a.vy) * ty;
+      var jt = -vt / invS;
+      var maxF = Math.abs(jn) * FRICTION_CAT;
+      if (jt > maxF) jt = maxF; else if (jt < -maxF) jt = -maxF;
+      a.vx -= tx * jt * invA; a.vy -= ty * jt * invA;
+      b.vx += tx * jt * invB; b.vy += ty * jt * invB;
+
+      // an impact wakes a napping cat on this very step, so it never shows closed
+      // eyes while it is being shoved away
+      if (a.asleep && (a.vx * a.vx + a.vy * a.vy) > WAKE_SPEED2) wakeCat(a);
+      if (b.asleep && (b.vx * b.vx + b.vy * b.vy) > WAKE_SPEED2) wakeCat(b);
+
+      // rolling spin from the rub: the tangential speed each cat actually loses or
+      // gains, divided by its own roll radius, so small and big cats turn alike
+      var dva = -jt * invA, dvb = jt * invB;   // along t (+ = a sped up, b slowed)
+      if (dva > 1.5 || dva < -1.5) {
+        a.spin = clamp(a.spin + (dva / rotR(a)) * SPIN_CAT, -SPIN_MAX, SPIN_MAX);
+        b.spin = clamp(b.spin + (dvb / rotR(b)) * SPIN_CAT, -SPIN_MAX, SPIN_MAX);
+      }
+    }
+  }
+
+  function resolveWalls(o) {
+    if (o.x - o.r < 0) {
+      o.x = o.r; o.contact = true;
+      if (o.vx < 0) o.vx = -o.vx * REST_WALL;
+    }
+    if (o.x + o.r > WORLD_W) {
+      o.x = WORLD_W - o.r; o.contact = true;
+      if (o.vx > 0) o.vx = -o.vx * REST_WALL;
+    }
+    if (o.y - o.r < 0) {
+      o.y = o.r; o.contact = true;
+      if (o.vy < 0) o.vy = -o.vy * REST_CEIL;
+    }
+    if (o.y + o.r > WORLD_H - 0.3) {
+      o.y = WORLD_H - o.r; o.contact = true;
+      if (o.vy > 0) {
+        var v = o.vy;
+        if (v > BOUNCE_MIN_V) {
+          o.vy = -v * REST_FLOOR;
+          o.hit = Math.max(o.hit, Math.min(1, v / 900));
+          if (v > BOING_MIN_V) bounceSfx();
+        } else o.vy = 0;
+      }
+    }
+    // a napping cat knocked into motion by a wall or the floor wakes on this step too
+    if (o.asleep && (o.vx * o.vx + o.vy * o.vy) > WAKE_SPEED2) wakeCat(o);
+  }
+
+  var lastBounceSfx = -1;
+  function bounceSfx() {
+    if (physTime - lastBounceSfx < 0.16) return;
+    lastBounceSfx = physTime;
+    sfx('boing');
+  }
+
+  function stepPhysics(dt, allowMerge) {
+    physTime += dt;
+
+    // integrate
+    var n = orbs.length;
+    for (var i = 0; i < n; i++) {
+      var o = orbs[i];
+      if (o.dead) continue;
+      o.age += dt;
+      o.contact = false;
+      o.supN = 0;
+      o.steepSup = false;
+
+      // nap state, step 1: a cat that is really moving or turning is awake
+      if (o.asleep) {
+        o.sleepT += dt;
+        if (o.vx * o.vx + o.vy * o.vy > WAKE_SPEED2 || Math.abs(o.spin) > WAKE_SPIN) wakeCat(o);
+      } else if (o.wakeT > 0) {
+        o.wakeT = Math.max(0, o.wakeT - dt);
+      }
+
+      // a napping cat lying on something stays put: gravity is already answered by
+      // its support, and keeping it out of the fall is what makes stacks sit still
+      if (!(o.asleep && o.touch < TOUCH_HOLD)) {
+        o.vy += GRAVITY * dt;
+        if (o.vy > 2600) o.vy = 2600;
+      }
+      // one air rule for every cat: only a whisper of air drag and spin decay
+      o.vx *= 0.9994;
+      o.spin *= 0.996;
+      if (o.hit > 0) {
+        o.hit *= Math.exp(-dt * 6.5);
+        if (o.hit < 0.01) o.hit = 0;
+      }
+      o.spin = clamp(o.spin, -SPIN_MAX, SPIN_MAX);
+      o.x += o.vx * dt;
+      o.y += o.vy * dt;
+      o.angle += o.spin * dt;
+      if (Math.abs(o.spin) < 0.04) o.spin = 0;
+    }
+
+    // iterative constraint solve
+    for (var iter = 0; iter < 3; iter++) {
+      for (var a = 0; a < n; a++) {
+        var oa = orbs[a];
+        if (oa.dead) continue;
+        for (var b = a + 1; b < n; b++) {
+          var ob = orbs[b];
+          if (ob.dead) continue;
+          resolvePair(oa, ob);
+        }
+      }
+      for (var w = 0; w < n; w++) {
+        if (!orbs[w].dead) resolveWalls(orbs[w]);
+      }
+    }
+
+    // post-solve pass, once per step: rolling, rest settling and nap state, all from
+    // motion alone (no awake/sleeping branches)
+    for (var s = 0; s < n; s++) {
+      var os = orbs[s];
+      if (os.dead) continue;
+      // "touching something" with a short memory: a cat resting on a neighbour can sit
+      // a fraction of a unit above it for a step now and then, and must still count as
+      // supported instead of free-falling a hair and creeping down its support
+      var resting = os.touch < TOUCH_HOLD;
+
+      if (resting) {
+        // the cushion rolls a cat: light rolling resistance only, so a shoved cat keeps
+        // rolling across the rug instead of stopping dead
+        rollCouple(os, ROLL_GRIP);
+        var csp = Math.abs(os.vx);
+        if (csp > 0) {
+          var cdec = (ROLL_RES_C + ROLL_RES_K * csp) * dt;
+          os.vx -= (os.vx > 0 ? 1 : -1) * Math.min(csp, cdec);
+        }
+      } else if (os.vx * os.vx > AIR_VX2) {
+        // a cat thrown sideways tumbles a little on the way down (visual only)
+        var air = (os.vx / rotR(os)) * SPIN_AIR;
+        os.spin += (air - os.spin) * Math.min(0.35, dt * 2.0);
+      }
+
+      os.spin = clamp(os.spin, -SPIN_MAX, SPIN_MAX);
+
+      if (resting) {
+        // clean rest: kill leftover micro-hops so stacks sit at 0.00px
+        if (os.vy < 0 && os.vy > -MICRO_UP_V) os.vy = 0;
+        // gravity adds ~17 u/s per step; a cat that is touching something keeps none
+        // of it, so a resting cat never free-falls a hair and blocks its own nap
+        if (os.vy > -MICRO_UP_V && os.vy < 24) os.vy = 0;
+        // only a cat that has really stopped lets go of the last sliver of speed
+        if (os.vx > -REST_CUT_V && os.vx < REST_CUT_V && os.settleT > REST_GIVE_T) {
+          os.vx = 0; os.spin = 0;
+        }
+      }
+
+      // a napping cat perched on one steep shoulder has nothing holding it there:
+      // wake it so it rolls down into the gap instead of freezing on its side. It gets
+      // a couple of tries only, so a cat that is truly wedged can still fall asleep.
+      if (os.asleep && os.supN === 1 && os.steepSup && os.perchTries < 2) {
+        os.perchTries++;
+        wakeCat(os);
+      }
+
+      // nap state, step 2: it really is not moving any more (a cat squeezed between
+      // two others may have velocity on paper while its body cannot go anywhere, so
+      // the step it actually took is what decides) -> settle timer
+      if (!os.asleep) {
+        var mx = os.x - os.lx, my = os.y - os.ly;
+        var still = resting && os.age > 0.30 &&
+          (mx * mx + my * my) < STILL_DISP * STILL_DISP && Math.abs(os.spin) < STILL_TURN;
+        if (still) {
+          os.settleT += dt;
+          if (os.settleT >= SLEEP_DELAY) fallAsleep(os);
+        } else os.settleT = 0;
+      }
+      // (a cat that naps keeps the tilt it came to rest at — the drawings follow its head)
+      os.touch = os.contact ? 0 : os.touch + dt;
+      os.lx = os.x; os.ly = os.y;
+    }
+
+    if (allowMerge) processMerges();
+  }
+
+  function processMerges() {
+    var list = orbs, i, j, merged = false;
+    for (i = 0; i < list.length; i++) list[i].mergeMark = false;
+    for (i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (a.dead || a.mergeMark) continue;
+      for (j = i + 1; j < list.length; j++) {
+        var b = list[j];
+        if (b.dead || b.mergeMark) continue;
+        if (a.tier !== b.tier) continue;
+        if (physTime - a.born < 0.045 || physTime - b.born < 0.045) continue;
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var rr = a.r + b.r + 0.9;
+        if (dx * dx + dy * dy <= rr * rr) {
+          a.mergeMark = true; b.mergeMark = true; merged = true;
+          mergeCats(a, b);
+          break;
+        }
+      }
+    }
+    if (merged) {
+      // compact in place: no temporary array in the physics loop
+      var w = 0;
+      for (i = 0; i < orbs.length; i++) if (!orbs[i].dead) orbs[w++] = orbs[i];
+      orbs.length = w;
+    }
+  }
+
+  function comboMult() { return 1 + Math.min(Math.max(combo - 1, 0), 8) * 0.25; }
+
+  function mergeCats(a, b) {
+    a.dead = true; b.dead = true;
+    var t = a.tier;
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    var tm = a.mass + b.mass;
+    var mvx = (a.vx * a.mass + b.vx * b.mass) / tm;
+    var mvy = (a.vy * a.mass + b.vy * b.mass) / tm;
+
+    // combo
+    if (comboTimer > 0) combo++; else combo = 1;
+    comboTimer = COMBO_WINDOW;
+    var mult = comboMult();
+
+    if (t < MAX_TIER) {
+      var nt = t + 1;
+      var gain = Math.round(POINTS[nt] * mult);
+      sfx('merge', nt, combo);   // first: the sound lands on the touching frame
+      addScore(gain);
+
+      // the merged cat pops out awake with the pair's momentum, rolls a little,
+      // then dozes off on its own once it has come to rest (see stepPhysics)
+      var nc = makeCat(nt, mx, my, mvx, Math.min(mvy, 200), false);
+      nc.age = 0.72;          // counts as settled shortly after merging (danger check)
+      nc.born = physTime;     // merge-grace timer
+      nc.angle = 0;
+      nc.spin = clamp((mvx / rotR(nc)) * 0.6, -6, 6);
+      if (mvx > 12 || mvx < -12) nc.spin = clamp(nc.spin + rand(-1.5, 1.5), -6, 6);
+      orbs.push(nc);
+
+      spawnMergeBurst(mx, my, nt);
+      floaters.push({
+        x: mx, y: my - TIERS[nt].r * 0.72, text: '+' + gain,
+        life: 0.9, maxLife: 0.9, size: 15 + nt * 1.8,
+        color: mult >= 1.5 ? '#ff4f80' : '#5a3b6e', vy: 46
+      });
+      if (combo >= 2) {
+        floaters.push({
+          x: mx, y: my - TIERS[nt].r * 0.72 - 22, text: combo + ' COMBO!',
+          life: 1.05, maxLife: 1.05, size: 13 + Math.min(combo, 6) * 1.8,
+          color: '#e8467a', vy: 40
+        });
+      }
+      addShake(2 + nt * 0.7);
+    } else {
+      // two Nyang Kings → grand pop + bonus
+      var bonus = Math.round(2500 * mult);
+      sfx('max');
+      addScore(bonus);
+      spawnBigBurst(mx, my);
+      floaters.push({
+        x: mx, y: my - 26, text: '👑 냥왕 탄생! +' + bonus,
+        life: 1.6, maxLife: 1.6, size: 21, color: '#c97800', vy: 30
+      });
+      addShake(14);
+    }
+  }
+
+  /* ============================================================
+     EFFECTS
+     ============================================================ */
+  function spawnMergeBurst(x, y, tier) {
+    var T = TIERS[tier];
+    var cols = [T.light, T.main, T.light, '#ffffff', '#ffd9a8'];
+    var cnt = 10 + tier * 3;
+    for (var i = 0; i < cnt; i++) {
+      var ang = Math.random() * TAU;
+      var sp = rand(60, 150 + tier * 26);
+      particles.push({
+        type: Math.random() < 0.3 ? 'star' : 'dot',
+        x: x, y: y,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 60,
+        r: rand(1.8, 3.6 + tier * 0.45),
+        color: cols[(Math.random() * cols.length) | 0],
+        life: rand(0.45, 0.85), maxLife: 0.85,
+        rot: Math.random() * TAU, vr: rand(-5, 5), grav: 620
+      });
+    }
+    rings.push({ x: x, y: y, r0: T.r * 0.55, r1: T.r * 1.75, life: 0.34, maxLife: 0.34, color: T.main });
+    rings.push({ x: x, y: y, r0: T.r * 0.3, r1: T.r * 1.25, life: 0.5, maxLife: 0.5, color: '#fff3d9' });
+  }
+
+  function spawnBigBurst(x, y) {
+    var cols = ['#ffd34d', '#ff8aa5', '#a586ff', '#8fe0ff', '#fff6c2', '#ffffff'];
+    for (var i = 0; i < 70; i++) {
+      var ang = Math.random() * TAU, sp = rand(100, 480);
+      particles.push({
+        type: Math.random() < 0.45 ? 'star' : 'dot',
+        x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 100,
+        r: rand(2.5, 7), color: cols[(Math.random() * cols.length) | 0],
+        life: rand(0.7, 1.5), maxLife: 1.5,
+        rot: Math.random() * TAU, vr: rand(-8, 8), grav: 500
+      });
+    }
+    rings.push({ x: x, y: y, r0: 20, r1: 300, life: 0.6, maxLife: 0.6, color: '#ffe27a' });
+    rings.push({ x: x, y: y, r0: 10, r1: 210, life: 0.8, maxLife: 0.8, color: '#ffd1e0' });
+  }
+
+  function spawnZzzBurst(x, y, R) {
+    for (var i = 0; i < 4; i++) {
+      particles.push({
+        type: 'zzz',
+        x: x + rand(-0.2, 0.2) * R, y: y - R * 0.6,
+        vx: rand(-14, 26), vy: rand(-58, -30),
+        r: rand(9, 13) + R * 0.05, color: '#8a72c8',
+        life: rand(0.9, 1.4), maxLife: 1.4, rot: 0, vr: 0, grav: -8, sway: rand(0, TAU)
+      });
+    }
+  }
+
+  function addShake(v) { shake = Math.min(16, shake + v); }
+
+  function updateEffects(dt) {
+    var i, w;
+    for (i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.life -= dt;
+      p.vy += (p.grav || 0) * dt;
+      p.x += p.vx * dt + (p.type === 'zzz' ? Math.sin(p.life * 7 + (p.sway || 0)) * 16 * dt : 0);
+      p.y += p.vy * dt;
+      p.rot += (p.vr || 0) * dt;
+      if (p.type !== 'zzz') p.vx *= 0.985;
+    }
+    w = 0;
+    for (i = 0; i < particles.length; i++) if (particles[i].life > 0) particles[w++] = particles[i];
+    particles.length = w;
+
+    for (i = 0; i < floaters.length; i++) {
+      var fl = floaters[i];
+      fl.life -= dt;
+      fl.y -= (fl.vy || 42) * dt;
+    }
+    w = 0;
+    for (i = 0; i < floaters.length; i++) if (floaters[i].life > 0) floaters[w++] = floaters[i];
+    floaters.length = w;
+
+    for (i = 0; i < rings.length; i++) rings[i].life -= dt;
+    w = 0;
+    for (i = 0; i < rings.length; i++) if (rings[i].life > 0) rings[w++] = rings[i];
+    rings.length = w;
+
+    if (shake > 0) {
+      shake *= Math.exp(-dt * 9);
+      if (shake < 0.05) shake = 0;
+    }
+  }
+
+  /* ============================================================
+     GAME FLOW
+     ============================================================ */
+  function randDropTier() { return DROP_POOL[(Math.random() * DROP_POOL.length) | 0]; }
+
+  function addScore(n) {
+    score += n;
+    scoreEl.textContent = String(score);
+    // alternate two identical animations: restarts the pop without the forced
+    // layout (void offsetWidth) that used to stall the merge frame
+    scorePopAlt = !scorePopAlt;
+    scoreEl.classList.remove(scorePopAlt ? 'pop2' : 'pop');
+    scoreEl.classList.add(scorePopAlt ? 'pop' : 'pop2');
+    if (score > best) {
+      best = score;
+      newBest = true;
+      bestEl.textContent = String(best);
+      saveBest(); // only ever written when the best is beaten
+    }
+  }
+
+  function dropAt(x, quiet) {
+    if (state !== 'playing' || dropCooldown > 0) return false;
+    var T = TIERS[curTier];
+    var px = clamp(x, T.r + 2, WORLD_W - T.r - 2);
+    var nc = makeCat(curTier, px, DROP_Y, 0, 60, false); // freshly dropped cats are AWAKE
+    // a small tumble on the way down: every size turns by the same amount while it
+    // falls, so a big cat no longer just drops straight like a stone — and the tumble
+    // turns into a short roll when it touches down
+    nc.spin = rand(-1.5, 1.5);
+    orbs.push(nc);
+    if (!quiet) sfx('drop');
+    dropCooldown = DROP_COOLDOWN;
+    curTier = nextTier;
+    nextTier = randDropTier();
+    renderNextPreview();
+    if (!hintHidden) hideHint();
+    return true;
+  }
+
+  function updateDanger(dt) {
+    var worst = 0;
+    var speedLimit2 = 170 * 170;
+    for (var i = 0; i < orbs.length; i++) {
+      var o = orbs[i];
+      if (o.dead) continue;
+      var above = (o.y - o.r) < DANGER_Y;
+      var settled = o.age > 0.8 && (o.asleep || (o.vx * o.vx + o.vy * o.vy) < speedLimit2);
+      if (above && settled) o.aboveTime += dt;
+      else o.aboveTime = Math.max(0, o.aboveTime - dt * 1.8);
+      if (o.aboveTime > worst) worst = o.aboveTime;
+    }
+    maxAboveTime = worst;
+    dangerLevel = Math.min(1, worst / DANGER_LIMIT);
+    if (worst >= DANGER_LIMIT) gameOver();
+  }
+
+  function gameOver() {
+    if (state !== 'playing') return;
+    state = 'over';
+    dropCooldown = 0;
+    sfx('over');
+    addShake(10);
+    goScoreEl.textContent = String(score);
+    goBestEl.textContent = String(best);
+    goBadgeEl.hidden = !newBest;
+    goOverlay.hidden = false;
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+  }
+
+  function restart() {
+    state = 'playing';
+    score = 0; newBest = false; combo = 0; comboTimer = 0;
+    orbs = []; particles = []; floaters = []; rings = [];
+    dropCooldown = 0; dangerLevel = 0; maxAboveTime = 0; shake = 0; acc = 0;
+    curTier = randDropTier();
+    nextTier = randDropTier();
+    aimX = WORLD_W / 2;
+    scoreEl.textContent = '0';
+    scoreEl.classList.remove('pop', 'pop2');
+    goOverlay.hidden = true;
+    renderNextPreview();
+    hideHint();
+    sfx('start');
+  }
+
+  function showHint() {
+    if (!hintEl) return;
+    if (hintTimer) clearTimeout(hintTimer);
+    hintEl.classList.remove('hide');
+    hintHidden = false;
+    hintTimer = setTimeout(function () { hintEl.classList.add('hide'); hintHidden = true; hintTimer = 0; }, 5200);
+  }
+  function hideHint() {
+    if (!hintEl) return;
+    hintEl.classList.add('hide');
+    hintHidden = true;
+    if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
+  }
+
+  function update(dt) {
+    if (dropCooldown > 0) dropCooldown = Math.max(0, dropCooldown - dt);
+    if (state === 'playing') {
+      if (comboTimer > 0) {
+        comboTimer -= dt;
+        if (comboTimer <= 0) { comboTimer = 0; combo = 0; }
+      }
+    }
+    // fixed-step physics with sub-stepping
+    acc += dt;
+    var steps = 0;
+    while (acc >= FIXED_DT && steps < MAX_STEPS) {
+      stepPhysics(FIXED_DT, state === 'playing');
+      acc -= FIXED_DT;
+      steps++;
+    }
+    if (acc > FIXED_DT * MAX_STEPS) acc = 0;
+
+    updateEffects(dt);
+
+    if (state === 'playing') updateDanger(dt);
+    else { maxAboveTime = 0; dangerLevel = Math.max(0, dangerLevel - dt * 3); }
+  }
+
+  /* ============================================================
+     RENDERING
+     ============================================================ */
+  var TWINKLES = [[0.1, 0.18], [0.9, 0.12], [0.25, 0.08], [0.72, 0.3], [0.08, 0.55], [0.93, 0.62], [0.5, 0.2], [0.16, 0.86], [0.86, 0.88], [0.63, 0.05]];
+
+  function drawTwinkles(g, t) {
+    g.save();
+    for (var i = 0; i < TWINKLES.length; i++) {
+      var fx = TWINKLES[i][0], fy = TWINKLES[i][1];
+      var w = 0.5 + 0.5 * Math.sin(t * (1.2 + (i % 3) * 0.5) + i * 1.7);
+      g.globalAlpha = 0.22 + 0.55 * w * w;
+      g.fillStyle = (i % 2) ? '#fff3c0' : '#ffffff';
+      dotStar(g, fx * WORLD_W, fy * WORLD_H, 2.4 + (i % 3) * 0.9);
+    }
+    g.restore();
+  }
+
+  function drawDangerZone(g, t) {
+    var pulse = 0.5 + 0.5 * Math.sin(t * 8);
+    var lv = dangerLevel;
+    var a = 0.07 + lv * (0.15 + 0.07 * pulse);
+    if (dangerStrip) {
+      g.save();
+      g.globalAlpha = Math.min(1, a * 1.5);
+      g.drawImage(dangerStrip, 0, 0, WORLD_W, DANGER_Y);
+      g.restore();
+    } else {
+      g.fillStyle = 'rgba(255,130,160,' + (a * 1.5).toFixed(3) + ')';
+      g.fillRect(0, 0, WORLD_W, DANGER_Y);
+    }
+
+    g.save();
+    g.strokeStyle = lv > 0.02
+      ? 'rgba(232,80,120,' + (0.6 + 0.35 * pulse).toFixed(3) + ')'
+      : 'rgba(232,100,135,0.42)';
+    g.lineWidth = lv > 0.02 ? 2.4 : 1.6;
+    g.setLineDash([9, 7]); g.lineDashOffset = -t * 16; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(10, DANGER_Y); g.lineTo(WORLD_W - 10, DANGER_Y); g.stroke();
+    g.setLineDash([]);
+
+    var hot = lv > 0.02;
+    var lbl = hot ? dangerLabelOn : dangerLabelOff;
+    if (lbl === null) {
+      lbl = bakeText('위험선 · DANGER', '800 10px Pretendard, sans-serif', Math.max(1, dpr * scale),
+        hot ? 'rgba(214,72,112,0.95)' : 'rgba(206,105,132,0.62)', null, 0, 'left', 'bottom');
+      if (hot) dangerLabelOn = lbl; else dangerLabelOff = lbl;
+    }
+    drawTextSprite(g, lbl, 14, DANGER_Y - 5, null);
+    g.restore();
+  }
+
+  function drawDangerOverlay(g, t) {
+    if (dangerLevel <= 0.03) return;
+    var pulse = 0.5 + 0.5 * Math.sin(t * 9);
+    var a = dangerLevel * (0.14 + 0.10 * pulse);
+    if (warnStrip) {
+      g.save();
+      g.globalAlpha = Math.min(1, a);
+      g.drawImage(warnStrip, 0, 0, WORLD_W, 70);
+      g.restore();
+    } else {
+      g.fillStyle = 'rgba(255,80,120,' + a.toFixed(3) + ')';
+      g.fillRect(0, 0, WORLD_W, 70);
+    }
+    g.save();
+    g.strokeStyle = 'rgba(255,90,130,' + (dangerLevel * (0.35 + 0.3 * pulse)).toFixed(3) + ')';
+    g.lineWidth = 5;
+    g.strokeRect(2.5, 2.5, WORLD_W - 5, WORLD_H - 5);
+    // live countdown warning is drawn on top of the cats so it stays readable
+    var remain = Math.max(0, DANGER_LIMIT - maxAboveTime).toFixed(1);
+    var label = '⚠ 쿠션이 가득 차요! ' + remain + 's';
+    var sp = labelSprites[label];
+    if (sp === undefined) {
+      sp = bakeText(label, '700 14px Jua, Pretendard, sans-serif', Math.max(1, dpr * scale),
+        'rgba(214,64,104,1)', 'rgba(255,255,255,0.9)', 4, 'right', 'bottom');
+      labelSprites[label] = sp;
+    }
+    drawTextSprite(g, sp, WORLD_W - 14, DANGER_Y - 5, 0.75 + 0.25 * pulse);
+    g.restore();
+  }
+
+  function drawAimGuide(g) {
+    if (state !== 'playing') return;
+    var T = TIERS[curTier];
+    var x = clamp(aimX, T.r + 2, WORLD_W - T.r - 2);
+    var hitY = WORLD_H;
+    for (var i = 0; i < orbs.length; i++) {
+      var o = orbs[i];
+      if (o.dead) continue;
+      var dx = x - o.x;
+      var rr = o.r + T.r * 0.5;
+      if (Math.abs(dx) < rr) {
+        var top = o.y - Math.sqrt(rr * rr - dx * dx);
+        if (top > DROP_Y && top < hitY) hitY = top;
+      }
+    }
+    var ready = dropCooldown <= 0;
+    var startY = DROP_Y + T.r + 4;
+    if (hitY - startY < 6) return;
+    g.save();
+    g.strokeStyle = ready ? 'rgba(232,120,150,0.5)' : 'rgba(232,120,150,0.22)';
+    g.lineWidth = 2; g.setLineDash([3, 8]); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x, startY); g.lineTo(x, hitY - 2); g.stroke();
+    g.setLineDash([]);
+    if (ready) {
+      g.strokeStyle = 'rgba(232,120,150,0.65)'; g.lineWidth = 1.6;
+      g.beginPath(); g.ellipse(x, hitY - 1, T.r * 0.7, Math.max(2.5, T.r * 0.2), 0, 0, TAU); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.55)';
+      g.beginPath(); g.ellipse(x, hitY - 1, T.r * 0.32, Math.max(1.4, T.r * 0.09), 0, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+
+  function drawHeld(g, t) {
+    var T = TIERS[curTier];
+    var x = clamp(aimX, T.r + 2, WORLD_W - T.r - 2);
+    var sc = 1, alpha = 1;
+    if (dropCooldown > 0) {
+      var p = 1 - dropCooldown / DROP_COOLDOWN;
+      sc = 0.55 + 0.45 * p;
+      alpha = Math.min(1, p * 1.8);
+    }
+    var bob = Math.sin(t * 3.2) * 2.2;
+    var tilt = Math.sin(t * 1.8) * 0.045 + (x / WORLD_W - 0.5) * 0.1;
+    g.save();
+    g.translate(x, DROP_Y + bob);
+    g.scale(sc, sc);
+    drawCat(g, curTier, 0, 0, tilt, { asleep: false, blink: isBlink(t, 2), time: t, alpha: alpha });
+    g.restore();
+  }
+
+  function drawParticles(g) {
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      var a = clamp(p.life / (p.maxLife || 1), 0, 1);
+      if (p.type === 'zzz') {
+        var gs = glyphSprite('z', p.color);
+        if (gs) drawTextSpriteK(g, gs, p.x, p.y, p.r / 96, Math.min(1, a * 1.6));
+        continue;
+      }
+      g.save();
+      g.globalAlpha = Math.min(1, a * 1.5);
+      g.translate(p.x, p.y); g.rotate(p.rot || 0);
+      g.fillStyle = p.color;
+      if (p.type === 'star') dotStar(g, 0, 0, p.r * 1.5);
+      else { g.beginPath(); g.arc(0, 0, p.r, 0, TAU); g.fill(); }
+      g.restore();
+    }
+    for (var r = 0; r < rings.length; r++) {
+      var rg = rings[r];
+      var k = 1 - rg.life / rg.maxLife;
+      var rad = lerp(rg.r0, rg.r1, 1 - Math.pow(1 - k, 2.2));
+      g.save();
+      g.globalAlpha = Math.max(0, (1 - k)) * 0.75;
+      g.strokeStyle = rg.color; g.lineWidth = Math.max(1.5, 6 * (1 - k));
+      g.beginPath(); g.arc(rg.x, rg.y, rad, 0, TAU); g.stroke();
+      g.restore();
+    }
+  }
+
+  function drawFloaters(g) {
+    for (var i = 0; i < floaters.length; i++) {
+      var f = floaters[i];
+      var k = f.life / f.maxLife;
+      var grow = Math.min(1, (1 - k) * 8);
+      var sc = 0.6 + 0.4 * grow + 0.12 * Math.sin((1 - k) * Math.PI);
+      var sp = floaterSprite(f);
+      if (!sp) continue;
+      g.save();
+      g.globalAlpha = Math.min(1, k * 2.2);
+      g.translate(f.x, f.y);
+      g.scale(sc, sc);
+      g.drawImage(sp.c, -sp.ax, -sp.ay, sp.w, sp.h);
+      g.restore();
+    }
+  }
+
+  function drawComboBadge(g, t) {
+    if (combo < 2 || state !== 'playing') return;
+    var mult = comboMult();
+    var label = '🔥 ' + combo + ' COMBO  ×' + (+mult.toFixed(2));
+    var sp = labelSprites[label];
+    if (sp === undefined) {
+      sp = bakeText(label, '400 15px Jua, Pretendard, sans-serif', Math.max(1, dpr * scale),
+        '#d9436e', null, 0, 'center', 'middle');
+      labelSprites[label] = sp;
+    }
+    var w = Math.max(132, (sp ? sp.tw : 120) + 28);
+    var x = WORLD_W / 2 - w / 2, y = 9, h = 27;
+    g.save();
+    roundRect(g, x, y, w, h, 13.5);
+    g.fillStyle = 'rgba(255,255,255,0.88)'; g.fill();
+    g.strokeStyle = 'rgba(255,130,160,' + (0.55 + 0.3 * Math.sin(t * 8)).toFixed(3) + ')';
+    g.lineWidth = 1.6; g.stroke();
+    drawTextSprite(g, sp, WORLD_W / 2, y + h / 2 + 0.5, null);
+    var p = clamp(comboTimer / COMBO_WINDOW, 0, 1);
+    if (p > 0.02) {
+      g.fillStyle = 'rgba(255,140,165,0.9)';
+      roundRect(g, x + 12, y + h + 4, (w - 24) * p, 3, 1.5);
+      g.fill();
+    }
+    g.restore();
+  }
+
+  function render(t) {
+    var g = ctx;
+    if (!g || !bgSprite) return;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(bgSprite, 0, 0);
+    g.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    if (shake > 0.05) g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+    drawTwinkles(g, t);
+    drawDangerZone(g, t);
+    drawAimGuide(g);
+
+    // sleeping cushions first, awake cats on top
+    var i;
+    for (i = 0; i < orbs.length; i++) {
+      var o = orbs[i];
+      if (o.dead || !o.asleep) continue;
+      drawCat(g, o.tier, o.x, o.y, o.angle, {
+        asleep: true, sleepT: o.sleepT, time: t, seed: o.seed
+      });
+    }
+    for (i = 0; i < orbs.length; i++) {
+      var oa = orbs[i];
+      if (oa.dead || oa.asleep) continue;
+      var worried = oa.aboveTime > 0.18;
+      drawCat(g, oa.tier, oa.x, oa.y, oa.angle, {
+        asleep: false, time: t, seed: oa.seed, blink: isBlink(t, oa.seed), hit: oa.hit,
+        wakeT: oa.wakeT,
+        alpha: worried ? (0.86 + 0.14 * Math.sin(t * 16)) : 1
+      });
+    }
+
+    drawParticles(g);
+    if (state === 'playing') drawHeld(g, t);
+    drawFloaters(g);
+    drawComboBadge(g, t);
+    drawDangerOverlay(g, t);
+  }
+
+  /* ============================================================
+     NEXT PREVIEW + DEX
+     ============================================================ */
+  function renderNextPreview() {
+    if (!nextCanvas) return;
+    var g = nextCanvas.getContext('2d');
+    if (!g) return;
+    var size = nextCanvas.width;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, size, size);
+    var T = TIERS[nextTier];
+    var half = T.r + T.pad;
+    var k = (size * 0.47) / half;
+    g.setTransform(k, 0, 0, k, size / 2, size / 2);
+    drawCat(g, nextTier, 0, 0, 0, { asleep: false, blink: false, time: 0 });
+    if (nextNameEl) nextNameEl.textContent = T.name;
+  }
+
+  /* The napping sprites are the big ones; build them one per tick after the
+     first screen so a merge never pays for the bake mid-game. */
+  function preBuildNapSprites(i) {
+    if (i >= TIERS.length) return;
+    try { getBodySprite(i, true); } catch (e) {}
+    setTimeout(function () { preBuildNapSprites(i + 1); }, 70);
+  }
+
+  function buildDex() {
+    var drawIcon = function (cv, tier) {
+      var g = cv.getContext('2d');
+      if (!g) return;
+      var size = cv.width;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, size, size);
+      var T = TIERS[tier];
+      var half = T.r + T.pad;
+      var k = (size * 0.47) / half;
+      g.setTransform(k, 0, 0, k, size / 2, size / 2 + size * 0.03);
+      drawCat(g, tier, 0, 0, 0, { asleep: false, blink: false, time: 0 });
+    };
+
+    var side = $('dex-side');
+    if (side) {
+      side.innerHTML = '';
+      TIERS.forEach(function (T, i) {
+        var row = document.createElement('div'); row.className = 'dex-side-row';
+        var cv = document.createElement('canvas'); cv.width = 112; cv.height = 112;
+        var txt = document.createElement('div');
+        var b = document.createElement('b'); b.textContent = (i + 1) + '. ' + T.name;
+        var s = document.createElement('span'); s.textContent = T.desc;
+        txt.appendChild(b); txt.appendChild(s);
+        row.appendChild(cv); row.appendChild(txt);
+        side.appendChild(row);
+        drawIcon(cv, i);
+      });
+    }
+
+    var grid = $('dex-grid');
+    if (grid) {
+      grid.innerHTML = '';
+      TIERS.forEach(function (T, i) {
+        var cell = document.createElement('div'); cell.className = 'dex-cell';
+        var cv = document.createElement('canvas'); cv.width = 132; cv.height = 132;
+        var txt = document.createElement('div'); txt.className = 'dex-txt';
+        var b = document.createElement('b'); b.textContent = (i + 1) + '. ' + T.name;
+        var s = document.createElement('span'); s.textContent = T.desc;
+        txt.appendChild(b); txt.appendChild(s);
+        cell.appendChild(cv); cell.appendChild(txt);
+        grid.appendChild(cell);
+        drawIcon(cv, i);
+      });
+    }
+  }
+
+  function openDex() { dexOpen = true; if (dexModal) dexModal.hidden = false; }
+  function closeDex() { dexOpen = false; if (dexModal) dexModal.hidden = true; }
+
+  /* ============================================================
+     AUDIO — two engines, picked at runtime
+       * Web Audio (AudioBufferSourceNode): sample-accurate, 0 ms start.
+         Used wherever the screen exposes a working AudioContext.
+       * <audio> elements: the engine the iPhone screen actually has.
+         Its start-up latency is what makes a sound land a beat late, so
+         the voices are pre-warmed on the first touch and kept apart (a
+         voice that is never interrupted restarts much faster).
+     Clips are synthesized here at load (no network) and also ship as
+     sfx/*.m4a; if a file cannot be loaded the same clip is rebuilt inline
+     as a data: URI so the page stays self-sufficient.
+     ============================================================ */
+  var SAMPLE_RATE = 22050;
+  var SFX_VOL = { drop: 0.72, merge: 0.85, max: 0.9, over: 0.68, start: 0.62, boing: 0.36 };
+  // voices per sound: enough that a new sound never cuts one still ringing
+  var SFX_VOICES = { drop: 4, merge: 4, boing: 4, max: 2, over: 2, start: 2, prime: 1 };
+  var sfxBank = null, sfxPrimed = false, sfxCount = {};
+  var pcmBank = null;        // name -> Float32Array (sample 0 is the attack)
+  var webBank = null;        // name -> AudioBuffer
+  var webPrimed = false;
+  var warmedVoices = 0, lastWarmAt = -1e9;
+
+  function ensureAudio() {
+    if (actx) {
+      if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+      return;
+    }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { actx = new AC(); } catch (e) { actx = null; }
+  }
+
+  /* ---------- tiny WAV synth: no files, no network ---------- */
+  function envAt(t, dur) {
+    var a = 0.006;
+    if (t < a) return t / a;
+    var x = (t - a) / Math.max(0.001, dur - a);
+    return Math.pow(Math.max(0, 1 - x), 2.4);
+  }
+
+  function synth(dur, voices) {
+    var n = Math.max(1, Math.ceil(SAMPLE_RATE * dur));
+    var buf = new Float32Array(n);
+    for (var v = 0; v < voices.length; v++) {
+      var o = voices[v];
+      var start = o.at || 0;
+      var len = Math.min(o.dur || dur, dur - start);
+      if (len <= 0) continue;
+      var f0 = Math.max(20, o.f), f1 = o.to ? Math.max(20, o.to) : 0;
+      var i0 = Math.floor(start * SAMPLE_RATE);
+      var i1 = Math.min(n, Math.ceil((start + len) * SAMPLE_RATE));
+      var ph = 0;
+      for (var i = i0; i < i1; i++) {
+        var tt = (i - i0) / SAMPLE_RATE;
+        var f = f1 ? f0 * Math.pow(f1 / f0, tt / len) : f0;
+        ph += TAU * f / SAMPLE_RATE;
+        var w;
+        if (o.wave === 'tri') w = (2 / Math.PI) * Math.asin(Math.sin(ph));
+        else if (o.wave === 'sq') w = (Math.sin(ph) >= 0 ? 0.5 : -0.5);
+        else w = Math.sin(ph) * 0.85 + Math.sin(ph * 2) * 0.15;
+        buf[i] += w * (o.vol || 0.5) * envAt(tt, len);
+      }
+    }
+    var fade = Math.max(1, Math.floor(SAMPLE_RATE * 0.008));
+    for (var k = 0; k < n; k++) {
+      var s = buf[k];
+      if (s > 1) s = 1; else if (s < -1) s = -1;
+      if (k >= n - fade) s *= (n - k) / fade;
+      buf[k] = s;
+    }
+    return buf;
+  }
+
+  function wavDataUri(samples) {
+    var n = samples.length;
+    var bytes = new Uint8Array(44 + n * 2);
+    var dv = new DataView(bytes.buffer);
+    var tag = function (off, str) { for (var q = 0; q < str.length; q++) bytes[off + q] = str.charCodeAt(q); };
+    tag(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); tag(8, 'WAVE');
+    tag(12, 'fmt '); dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, SAMPLE_RATE, true); dv.setUint32(28, SAMPLE_RATE * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    tag(36, 'data'); dv.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) {
+      var v = samples[i];
+      if (v > 1) v = 1; else if (v < -1) v = -1;
+      dv.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+    }
+    var out = '', CH = 0x2000;
+    for (var o = 0; o < bytes.length; o += CH) {
+      out += String.fromCharCode.apply(null, bytes.subarray(o, Math.min(o + CH, bytes.length)));
+    }
+    return 'data:audio/wav;base64,' + btoa(out);
+  }
+
+  function soundDefs() {
+    return {
+      // plop as a cat leaves your paw
+      drop: { dur: 0.17, n: 2, voices: [
+        { f: 330, to: 155, dur: 0.15, wave: 'sine', vol: 0.62 }
+      ] },
+      // happy blip; playbackRate lifts the pitch with the tier
+      merge: { dur: 0.22, n: 3, voices: [
+        { f: 440, dur: 0.2, wave: 'tri', vol: 0.55 },
+        { f: 880, at: 0.004, dur: 0.13, wave: 'sine', vol: 0.24 }
+      ] },
+      // two kings → little fanfare
+      max: { dur: 0.95, n: 1, voices: [
+        { f: 523, dur: 0.24, wave: 'tri', vol: 0.32 },
+        { f: 659, at: 0.09, dur: 0.24, wave: 'tri', vol: 0.32 },
+        { f: 784, at: 0.18, dur: 0.24, wave: 'tri', vol: 0.32 },
+        { f: 1047, at: 0.27, dur: 0.32, wave: 'tri', vol: 0.3 },
+        { f: 1319, at: 0.38, dur: 0.5, wave: 'tri', vol: 0.28 }
+      ] },
+      // game over sigh
+      over: { dur: 0.75, n: 1, voices: [
+        { f: 392, to: 294, dur: 0.28, wave: 'sine', vol: 0.5 },
+        { f: 294, to: 196, at: 0.24, dur: 0.45, wave: 'sine', vol: 0.45 }
+      ] },
+      // new round
+      start: { dur: 0.34, n: 1, voices: [
+        { f: 440, to: 587, dur: 0.14, wave: 'tri', vol: 0.4 },
+        { f: 660, at: 0.1, dur: 0.2, wave: 'tri', vol: 0.35 }
+      ] },
+      // soft springy land — the "탄성" you can hear
+      boing: { dur: 0.2, n: 2, voices: [
+        { f: 196, to: 330, dur: 0.17, wave: 'sine', vol: 0.42 }
+      ] },
+      // silent clip that unlocks playback on the first tap (iOS)
+      prime: { dur: 0.06, n: 1, voices: [] }
+    };
+  }
+
+  // Sounds ship as small audio files in ./sfx (m4a first: the iPhone's own
+  // hardware decoder, then mp3); if a file cannot be loaded (the .html
+  // opened on its own), the same clip is rebuilt inline as a data: URI so
+  // the page stays self-sufficient.
+  function useNextSrc(el) {
+    var alts = el && el.__alts;
+    if (!alts) return false;
+    var next = (el.__altI || 0) + 1;
+    if (next >= alts.length) return false;
+    el.__altI = next;
+    try { el.src = alts[next]; el.load(); } catch (e) {}
+    return true;
+  }
+
+  function buildSoundBank() {
+    if (sfxBank) return;
+    sfxBank = {};
+    pcmBank = {};
+    var host = document.getElementById('sfx-bank') || document.body;
+    var defs = soundDefs();
+    for (var name in defs) {
+      if (!Object.prototype.hasOwnProperty.call(defs, name)) continue;
+      var d = defs[name], uri = '';
+      try {
+        var pcm = synth(d.dur, d.voices);
+        pcmBank[name] = pcm;
+        uri = wavDataUri(pcm);
+      } catch (e) { uri = ''; }
+      var alts = ['sfx/' + name + '.m4a', 'sfx/' + name + '.mp3'];
+      if (uri) alts.push(uri);
+      var els = [];
+      var count = SFX_VOICES[name] || d.n || 2;
+      for (var c = 0; c < count; c++) {
+        try {
+          var el = document.createElement('audio');
+          el.preload = 'auto';
+          el.setAttribute('playsinline', '');
+          el.setAttribute('webkit-playsinline', '');
+          el.__alts = alts;
+          el.__altI = 0;
+          el.src = alts[0];
+          var onErr = function (ev) { useNextSrc(ev && ev.currentTarget ? ev.currentTarget : this); };
+          if (el.addEventListener) el.addEventListener('error', onErr);
+          if (host && host.appendChild) host.appendChild(el);
+          els.push(el);
+          try { el.load(); } catch (e) {}
+        } catch (e) {}
+      }
+      if (els.length) sfxBank[name] = { els: els, i: 0 };
+    }
+  }
+
+  function playSfxEl(name, rate, vol) {
+    var bank = sfxBank && sfxBank[name];
+    if (!bank || !bank.els.length) return false;
+    var els = bank.els, n = els.length, el = null, i, k;
+    // take an idle voice: a clip that is still ringing is never cut, and an
+    // uninterrupted voice is the fastest one to start again on iOS
+    for (i = 0; i < n; i++) {
+      k = (bank.i + i) % n;
+      if (els[k] && els[k].paused) { el = els[k]; bank.i = (k + 1) % n; break; }
+    }
+    if (!el) { el = els[bank.i]; bank.i = (bank.i + 1) % n; }
+    el.__warm = false;          // a real sound cancels a pending warm-up pause
+    try {
+      if (!el.paused) { try { el.pause(); } catch (e) {} }
+      // rewind unless the voice already sits at the very start; an explicit
+      // seek is kept for a finished clip because not every engine restarts
+      // an ended element on play() by itself
+      if (el.currentTime !== 0) el.currentTime = 0;
+      if (el.muted) el.muted = false;
+      var r = rate || 1;
+      if (Math.abs((el.playbackRate || 1) - r) > 0.001) {
+        try {
+          el.preservesPitch = false;
+          el.mozPreservesPitch = false;
+          el.webkitPreservesPitch = false;
+        } catch (e) {}
+        el.playbackRate = r;
+      }
+      el.volume = Math.max(0, Math.min(1, vol == null ? 1 : vol));
+      var p = el.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function (err) {
+          // unsupported source (CSP / missing file): move to the next clip
+          if (err && err.name === 'NotSupportedError') useNextSrc(el);
+        });
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ---------- pre-warm: the real fix for <audio> lag on the iPhone ----------
+     A voice that has never played pays the decoder/route start-up (often well
+     over 100 ms) on its first play(). Running every voice once, silently, on
+     the first gesture moves that cost out of gameplay. Cheap enough to repeat
+     whenever the app comes back to the foreground. */
+  function warmVoice(el) {
+    if (!el || el.__warm || !el.paused) return;
+    try {
+      el.__warm = true;
+      el.muted = true;
+      var p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.catch(function () { el.__warm = false; el.muted = false; });
+      }
+      warmedVoices++;
+      setTimeout(function () {
+        if (!el.__warm) { if (el.paused) el.muted = false; return; }
+        el.__warm = false;
+        if (!el.paused) { try { el.pause(); } catch (e) {} }
+        try { if (el.currentTime) el.currentTime = 0; } catch (e) {}
+        el.muted = false;
+      }, 160);
+    } catch (e) { el.__warm = false; el.muted = false; }
+  }
+
+  function warmVoices(force) {
+    if (!sfxBank) return;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (!force && now - lastWarmAt < 12000) return;
+    lastWarmAt = now;
+    for (var name in sfxBank) {
+      if (!Object.prototype.hasOwnProperty.call(sfxBank, name)) continue;
+      if (name === 'prime') continue;
+      var els = sfxBank[name].els;
+      for (var i = 0; i < els.length; i++) warmVoice(els[i]);
+    }
+  }
+
+  function silenceAll() {
+    if (!sfxBank) return;
+    for (var name in sfxBank) {
+      if (!Object.prototype.hasOwnProperty.call(sfxBank, name)) continue;
+      var els = sfxBank[name].els;
+      for (var i = 0; i < els.length; i++) {
+        try { if (!els[i].paused) els[i].pause(); } catch (e) {}
+      }
+    }
+  }
+
+  /* ---------- Web Audio path (sample-accurate, used when available) ---------- */
+  function buildWebBank() {
+    if (!actx || webBank) return;
+    webBank = {};
+    for (var name in pcmBank) {
+      if (!Object.prototype.hasOwnProperty.call(pcmBank, name)) continue;
+      var pcm = pcmBank[name];
+      if (!pcm || !pcm.length) continue;
+      try {
+        var buf = actx.createBuffer(1, pcm.length, SAMPLE_RATE);
+        if (buf.copyToChannel) buf.copyToChannel(pcm, 0);
+        else buf.getChannelData(0).set(pcm);
+        webBank[name] = buf;
+      } catch (e) {}
+    }
+  }
+
+  function webLive() {
+    if (!actx || !webBank) return false;
+    if (actx.state === 'running') return true;
+    try { actx.resume(); } catch (e) {}
+    return actx.state === 'running';
+  }
+
+  function playWeb(name, rate, vol) {
+    var buf = webBank && webBank[name];
+    if (!buf) return false;
+    try {
+      var src = actx.createBufferSource();
+      src.buffer = buf;
+      if (rate && Math.abs(rate - 1) > 0.001) src.playbackRate.value = clamp(rate, 0.4, 2.6);
+      var gain = actx.createGain();
+      gain.gain.value = clamp(vol == null ? 1 : vol, 0, 1);
+      src.connect(gain); gain.connect(actx.destination);
+      src.start(0);                 // sample 0 of the clip, no decode wait at all
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* Must run inside a real user gesture: resumes the AudioContext, primes the
+     element path and pre-warms every voice so the first real sound is tight. */
+  function unlockAudio() {
+    ensureAudio();
+    if (!sfxBank) buildSoundBank();
+    if (actx) {
+      if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+      buildWebBank();
+      if (!webPrimed && actx.state === 'running') {
+        webPrimed = true;
+        try {                             // one silent sample unlocks output
+          var s = actx.createBufferSource();
+          s.buffer = actx.createBuffer(1, 1, actx.sampleRate);
+          s.connect(actx.destination);
+          s.start(0);
+        } catch (e) {}
+      }
+    }
+    if (!sfxPrimed) {
+      sfxPrimed = true;
+      var bank = sfxBank && sfxBank.prime;
+      if (bank && bank.els.length) {
+        var el = bank.els[0];
+        try {
+          el.volume = 1;
+          el.currentTime = 0;
+          var p = el.play();
+          if (p && typeof p.then === 'function') p.then(function () {}).catch(function () {});
+        } catch (e) {}
+      }
+    }
+    warmVoices(false);
+  }
+
+  /* ---------- Web Audio fallback (only when elements cannot play) ---------- */
+  function tone(freq, dur, type, vol, delay, slideTo) {
+    if (!actx) ensureAudio();
+    if (!actx) return;
+    if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+    try {
+      var t0 = actx.currentTime + (delay || 0);
+      var osc = actx.createOscillator(), gain = actx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.06), t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain); gain.connect(actx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.04);
+    } catch (e) {}
+  }
+
+  function toneSfx(kind, tier, comboN) {
+    if (kind === 'drop') {
+      tone(300, 0.08, 'sine', 0.06, 0, 170);
+    } else if (kind === 'merge') {
+      var base = 320 + (tier || 0) * 38;
+      var boost = 1 + Math.min(((comboN || 1) - 1), 6) * 0.04;
+      tone(base * boost, 0.11, 'triangle', 0.08);
+      tone(base * boost * 1.26, 0.14, 'triangle', 0.055, 0.05);
+      if ((tier || 0) >= 6) tone(base * boost * 1.5, 0.2, 'sine', 0.04, 0.11);
+    } else if (kind === 'max') {
+      var notes = [523, 659, 784, 1047, 1319];
+      for (var i = 0; i < notes.length; i++) tone(notes[i], 0.22, 'triangle', 0.07, i * 0.07);
+    } else if (kind === 'over') {
+      tone(392, 0.22, 'sine', 0.06, 0, 294);
+      tone(294, 0.3, 'sine', 0.06, 0.16, 196);
+    } else if (kind === 'start') {
+      tone(440, 0.1, 'triangle', 0.06, 0, 660);
+      tone(660, 0.14, 'triangle', 0.05, 0.08);
+    } else if (kind === 'boing') {
+      tone(196, 0.16, 'sine', 0.06, 0, 330);
+    }
+  }
+
+  function mergeRate(tier, comboN) {
+    var semi = Math.min(11, (tier || 0) * 1.1 + Math.min(Math.max((comboN || 1) - 1, 0), 6) * 0.5);
+    return Math.pow(2, semi / 12);
+  }
+
+  function sfx(kind, tier, comboN) {
+    if (muted) return;
+    var rate = 1, vol = 1;
+    if (kind === 'merge') { rate = mergeRate(tier, comboN); vol = SFX_VOL.merge; }
+    else if (kind === 'drop') vol = SFX_VOL.drop;
+    else if (kind === 'max') vol = SFX_VOL.max;
+    else if (kind === 'over') vol = SFX_VOL.over;
+    else if (kind === 'start') vol = SFX_VOL.start;
+    else if (kind === 'boing') { rate = 0.9 + Math.random() * 0.25; vol = SFX_VOL.boing; }
+    if (!sfxBank) buildSoundBank();
+    // Web Audio when the screen has it (0 ms). Otherwise the warmed element
+    // voices; tone() only if neither engine can play.
+    var played = false;
+    if (webLive()) played = playWeb(kind, rate, vol);
+    if (!played) played = playSfxEl(kind, rate, vol);
+    if (played) { sfxCount[kind] = (sfxCount[kind] || 0) + 1; return; }
+    toneSfx(kind, tier, comboN);
+  }
+
+  function renderMuteBtn() {
+    if (!muteBtn) return;
+    muteBtn.textContent = muted ? '🔇' : '🔊';
+    muteBtn.classList.toggle('off', muted);
+    muteBtn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+    muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    muteBtn.title = muted ? '소리 켜기' : '소리 끄기';
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    try { localStorage.setItem(STORAGE_MUTED, muted ? '1' : '0'); } catch (e) {}
+    renderMuteBtn();
+    if (!muted) { unlockAudio(); sfx('merge', 3); }
+    else silenceAll();
+  }
+
+  /* ============================================================
+     BANNER AD — BANNER ONLY (see HTML comment above #banner-ad-slot)
+     ============================================================ */
+  window.AD_CONFIG = {
+    enabled: false,          // ★ 애드센스 승인 전에는 false — 자리 표시 라벨만 보입니다
+    provider: 'adsense',     // 'adsense' | 'custom'
+    adsense: {
+      client: '',            // 예: 'ca-pub-1234567890123456'
+      slot: ''               // 예: '1234567890'
+    },
+    customHtml: '',          // 다른 광고망 배너 스니펫
+    wideBreakpoint: 900      // 900px 이상이면 728×90, 아니면 320×50
+  };
+
+  function initBannerAd() {
+    var cfg = window.AD_CONFIG || {};
+    var slot = document.getElementById('banner-ad-slot');
+    if (!slot || !cfg.enabled) return false;
+    var wide = window.innerWidth >= (cfg.wideBreakpoint || 760);
+    var w = wide ? 728 : 320, h = wide ? 90 : 50;
+    try {
+      if (cfg.provider === 'custom') {
+        if (!cfg.customHtml) return false;
+        slot.innerHTML = cfg.customHtml;
+        return true;
+      }
+      if (cfg.provider === 'adsense') {
+        var client = cfg.adsense && cfg.adsense.client;
+        var adSlot = cfg.adsense && cfg.adsense.slot;
+        if (!client || !adSlot) return false;
+        slot.innerHTML = '';
+        var ins = document.createElement('ins');
+        ins.className = 'adsbygoogle';
+        ins.style.display = 'inline-block';
+        ins.style.width = w + 'px';
+        ins.style.height = h + 'px';
+        ins.setAttribute('data-ad-client', client);
+        ins.setAttribute('data-ad-slot', adSlot);
+        slot.appendChild(ins);
+        if (!document.querySelector('script[data-nyang-adsense]')) {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(client);
+          s.crossOrigin = 'anonymous';
+          s.setAttribute('data-nyang-adsense', '1');
+          document.head.appendChild(s);
+        }
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+        return true;
+      }
+    } catch (e) {
+      try { console.warn('banner ad init failed', e); } catch (e2) {}
+    }
+    return false;
+  }
+  window.initBannerAd = initBannerAd;
+
+  /* ============================================================
+     INPUT
+     ============================================================ */
+  function worldXFromEvent(e) {
+    var rect = canvas.getBoundingClientRect();
+    return clamp(((e.clientX - rect.left) / rect.width) * WORLD_W, 0, WORLD_W);
+  }
+
+  function onPointerDown(e) {
+    if (state !== 'playing') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    unlockAudio();
+    if (activePointerId !== null) return;
+    activePointerId = e.pointerId;
+    aimX = worldXFromEvent(e);
+    try { if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  }
+  function onPointerMove(e) {
+    if (state !== 'playing') return;
+    if (e.pointerType === 'mouse') { aimX = worldXFromEvent(e); return; }
+    if (e.pointerId === activePointerId) { aimX = worldXFromEvent(e); e.preventDefault(); }
+  }
+  function onPointerEnd(e, cancelled) {
+    if (e.pointerId !== activePointerId) return;
+    activePointerId = null;
+    if (state !== 'playing' || cancelled) return;
+    // the release sound goes out before the layout read below, so nothing
+    // between the finger lifting and the sound can push it late
+    var released = dropCooldown <= 0;
+    if (released) sfx('drop');
+    aimX = worldXFromEvent(e);
+    dropAt(aimX, released);
+  }
+
+  /* 게임 프레임이 화면에 보이는 동안에만 키보드 조작을 받습니다. 게임 아래
+     안내 글을 읽으려고 스크롤을 내린 뒤에는 방향키·Space 가 페이지 스크롤을
+     가로채지 않도록 합니다. */
+  function gameFrameInView() {
+    var shell = document.getElementById('game-shell');
+    if (!shell) return true;
+    var r = shell.getBoundingClientRect();
+    return r.bottom > 56 && r.top < window.innerHeight - 56;
+  }
+
+  function onKeyDown(e) {
+    if (e.target && e.target.tagName === 'BUTTON') return;
+    if (!gameFrameInView()) return;
+    if (dexOpen) {
+      if (e.key === 'Escape' || e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); closeDex(); }
+      return;
+    }
+    if (state === 'over') {
+      if (e.code === 'Space' || e.code === 'Enter' || e.key === 'r' || e.key === 'R') {
+        e.preventDefault(); unlockAudio(); restart();
+      }
+      return;
+    }
+    if (e.repeat && (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowDown')) return;
+    if (e.code === 'ArrowLeft') { aimX = clamp(aimX - 12, 0, WORLD_W); e.preventDefault(); unlockAudio(); }
+    else if (e.code === 'ArrowRight') { aimX = clamp(aimX + 12, 0, WORLD_W); e.preventDefault(); unlockAudio(); }
+    else if (e.code === 'ArrowDown' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); unlockAudio(); dropAt(aimX); }
+    else if (e.code === 'KeyM') { toggleMute(); }
+    else if (e.key === 'Escape') { closeDex(); }
+  }
+
+  /* ============================================================
+     FRAME LOOP
+     ============================================================ */
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!lastFrameT) lastFrameT = now;
+    var dt = (now - lastFrameT) / 1000;
+    lastFrameT = now;
+    if (!(dt > 0)) dt = 0.016;
+    if (dt > 0.05) dt = 0.05;
+    timeSec += dt;
+    try {
+      update(dt);
+      render(timeSec);
+    } catch (err) {
+      if (window.__nyangErrors && window.__nyangErrors.length < 40) {
+        window.__nyangErrors.push(String(err && err.stack || err));
+      }
+    }
+  }
+
+  /* ============================================================
+     DEBUG / TEST HOOKS (harmless, useful for automated checks)
+     ============================================================ */
+  window.__nyangGame = {
+    getState: function () {
+      return {
+        state: state, score: score, best: best, newBest: newBest,
+        combo: combo, comboTimer: comboTimer, curTier: curTier, nextTier: nextTier,
+        dropCooldown: dropCooldown, dangerLevel: dangerLevel, maxAboveTime: maxAboveTime,
+        dangerLimit: DANGER_LIMIT, dangerY: DANGER_Y, dropY: DROP_Y,
+        worldW: WORLD_W, worldH: WORLD_H, cssW: cssW, cssH: cssH, dpr: dpr, scale: scale,
+        muted: muted, physTime: physTime, orbsLength: orbs.length,
+        audio: {
+          primed: sfxPrimed, muted: muted, bank: Object.keys(sfxBank || {}),
+          mode: (actx && webBank && actx.state === 'running') ? 'web'
+            : ((sfxBank && sfxBank.drop) ? 'element' : 'tone'),
+          voices: (function () {
+            var o = {};
+            for (var k in (sfxBank || {})) if (sfxBank[k]) o[k] = sfxBank[k].els.length;
+            return o;
+          })(),
+          webBuffers: webBank ? Object.keys(webBank).length : 0,
+          ctxState: actx ? actx.state : 'none',
+          warmed: warmedVoices,
+          plays: JSON.parse(JSON.stringify(sfxCount)), hasAudioContext: !!actx
+        },
+        orbs: orbs.map(function (o) {
+          return {
+            id: o.id, tier: o.tier, x: +o.x.toFixed(2), y: +o.y.toFixed(2),
+            vx: +o.vx.toFixed(2), vy: +o.vy.toFixed(2), r: o.r,
+            asleep: o.asleep, age: +o.age.toFixed(2), aboveTime: +o.aboveTime.toFixed(2),
+            mass: o.mass, angle: +o.angle.toFixed(2), spin: +o.spin.toFixed(2), sleepT: +o.sleepT.toFixed(2),
+            settleT: +o.settleT.toFixed(2), rotR: +rotR(o).toFixed(2)
+          };
+        }),
+        particleCount: particles.length, floaterCount: floaters.length, ringCount: rings.length,
+        errors: (window.__nyangErrors || []).slice()
+      };
+    },
+    dropAt: function (x) { aimX = x; return dropAt(x); },
+    // compact per-cat read for automated motion/state checks (no audio/state payload)
+    sample: function () {
+      var out = [];
+      for (var i = 0; i < orbs.length; i++) {
+        var o = orbs[i];
+        out.push([o.id, o.tier, o.asleep ? 1 : 0,
+          +Math.sqrt(o.vx * o.vx + o.vy * o.vy).toFixed(1),
+          +o.spin.toFixed(2), +o.settleT.toFixed(2), +o.sleepT.toFixed(2),
+          +o.angle.toFixed(2), +rotR(o).toFixed(1), o.contact ? 1 : 0]);
+      }
+      return out;
+    },
+    setAim: function (x) { aimX = x; },
+    spawn: function (tier, x, y, asleep, vx, vy, spin) {
+      var o = makeCat(tier, x, y, vx || 0, vy || 0, asleep);
+      if (spin) o.spin = spin;
+      if (asleep) { o.age = 0.72; }
+      orbs.push(o);
+      return o.id;
+    },
+    clearOrbs: function () { orbs = []; },
+    restart: restart,
+    openDex: openDex,
+    closeDex: closeDex,
+    forceGameOver: gameOver
+  };
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  function init() {
+    canvas = $('game');
+    ctx = canvas.getContext('2d', { alpha: false });
+    boardWrap = $('board-wrap');
+    stageEl = $('stage');
+    scoreEl = $('score');
+    bestEl = $('best');
+    nextCanvas = $('next-canvas');
+    nextNameEl = $('next-name');
+    hintEl = $('hint');
+    muteBtn = $('btn-mute');
+    dexModal = $('dex-modal');
+    goOverlay = $('gameover');
+    goScoreEl = $('go-score');
+    goBestEl = $('go-best');
+    goBadgeEl = $('go-newbest');
+
+    best = loadBest();          // read only — never written on load
+    muted = loadMuted();        // sound is ON unless the toggle was used
+    buildSoundBank();           // small WAVs for <audio> playback (iPhone included)
+    bestEl.textContent = String(best);
+    scoreEl.textContent = '0';
+    renderMuteBtn();
+
+    curTier = randDropTier();
+    nextTier = randDropTier();
+    renderNextPreview();
+    buildDex();
+
+    // input
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', function (e) { onPointerEnd(e, false); });
+    canvas.addEventListener('pointercancel', function (e) { onPointerEnd(e, true); });
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    window.addEventListener('keydown', onKeyDown);
+
+    $('btn-restart').addEventListener('click', function (e) { unlockAudio(); restart(); e.currentTarget.blur(); });
+    $('btn-mute').addEventListener('click', function (e) { unlockAudio(); toggleMute(); e.currentTarget.blur(); });
+    $('btn-dex').addEventListener('click', function (e) { unlockAudio(); openDex(); e.currentTarget.blur(); });
+    $('btn-retry').addEventListener('click', function () { unlockAudio(); restart(); });
+    $('btn-dex-close').addEventListener('click', closeDex);
+    dexModal.addEventListener('click', function (e) { if (e.target === dexModal) closeDex(); });
+    document.addEventListener('visibilitychange', function () {
+      lastFrameT = 0;
+      // the phone tears the audio route down in the background, so the voices
+      // are warmed again on the next touch after coming back
+      if (!document.hidden) lastWarmAt = -1e9;
+    });
+
+    // sound: unlock on the very first touch/click/key anywhere on the page
+    var unlockOnGesture = function () { unlockAudio(); };
+    ['touchstart', 'touchend', 'pointerdown', 'mousedown', 'click', 'keydown'].forEach(function (ev) {
+      try { document.addEventListener(ev, unlockOnGesture, { capture: true, passive: true }); } catch (e) {}
+    });
+
+    // layout
+    layoutBoard();
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () { layoutBoard(); }).observe(boardWrap);
+    }
+    window.addEventListener('resize', layoutBoard);
+    window.addEventListener('orientationchange', function () { setTimeout(layoutBoard, 120); });
+
+    initBannerAd();
+    showHint();
+    lastFrameT = 0;
+    requestAnimationFrame(frame);
+    setTimeout(function () { preBuildNapSprites(0); }, 400);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
