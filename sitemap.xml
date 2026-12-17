@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  냥이 만들기 sitemap — https://ghghdfff-netizen.github.io/nyang-maker/
+  냥이 만들기 sitemap — https://nyangpro.github.io/nyang-maker/
   주소를 바꿀 때는 finalize-url.sh 새주소 로 index/about/privacy/robots 와 함께 갱신합니다.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://ghghdfff-netizen.github.io/nyang-maker/</loc>
+    <loc>https://nyangpro.github.io/nyang-maker/</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://ghghdfff-netizen.github.io/nyang-maker/about.html</loc>
+    <loc>https://nyangpro.github.io/nyang-maker/about.html</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ghghdfff-netizen.github.io/nyang-maker/privacy.html</loc>
+    <loc>https://nyangpro.github.io/nyang-maker/privacy.html</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>

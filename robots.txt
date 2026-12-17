@@ -1,5 +1,5 @@
 # 냥이 만들기 — robots.txt
-# 사이트: https://ghghdfff-netizen.github.io/nyang-maker/
+# 사이트: https://nyangpro.github.io/nyang-maker/
 # (주소를 바꿀 때는 finalize-url.sh 새주소 로 sitemap 까지 함께 갱신합니다)
 
 User-agent: *
@@ -12,4 +12,4 @@ Allow: /
 User-agent: AdsBot-Google
 Allow: /
 
-Sitemap: https://ghghdfff-netizen.github.io/nyang-maker/sitemap.xml
+Sitemap: https://nyangpro.github.io/nyang-maker/sitemap.xml
