@@ -209,9 +209,11 @@
   .overlay{
     position:absolute; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; padding:18px;
     background:radial-gradient(circle at 50% 42%, rgba(255,246,238,.86), rgba(236,222,255,.92));
+    overflow:auto;   /* a short board scrolls the card instead of clipping it */
   }
   .go-card{
     width:100%; max-width:300px; text-align:center; padding:22px 20px 20px; border-radius:26px;
+    margin:auto;     /* keeps it centred, and reachable from the top when it is taller */
     background:linear-gradient(168deg,#fffdf9 0%,#fff1e6 52%,#f0e8ff 100%);
     border:2px solid #fff;
     box-shadow:0 22px 50px rgba(140,95,115,.34), inset 0 0 0 1px rgba(230,200,215,.4);
@@ -331,6 +333,19 @@
     #footer{ padding:2px 8px calc(4px + env(safe-area-inset-bottom)); }
     #foot-links{ display:none; }   /* 짧은 가로 화면에서는 보드 공간을 우선 */
     #hint{ font-size:11px; padding:5px 12px; bottom:10px; }
+    /* 게임오버 카드는 짧은 화면에서도 한눈에 들어오게 접습니다 */
+    .go-card{ padding:13px 14px 12px; border-radius:20px; }
+    .go-paw{ display:none; }
+    .go-title{ font-size:18px; }
+    .go-sub{ display:none; }
+    .go-badge{ margin-top:5px; padding:3px 10px; font-size:12px; }
+    .go-score{ margin-top:8px; padding:6px 6px 5px; }
+    .go-score strong{ font-size:28px; }
+    .go-best{ margin-top:5px; font-size:11px; }
+    .go-rank{ margin-top:7px; padding:6px 8px 7px; }
+    .go-rank-pos{ font-size:12.5px; }
+    .go-link{ display:none; }   /* 랭킹은 HUD 의 🏆 버튼으로도 열립니다 */
+    .btn-primary{ margin-top:9px; padding:9px 14px; font-size:16px; }
   }
 
   /* ---------------- DEX MODAL ---------------- */
@@ -358,6 +373,59 @@
   .dex-cell b{ display:block; font-family:var(--font-display); font-weight:400; font-size:12.5px; color:var(--ink); white-space:nowrap; }
   .dex-cell span{ display:block; font-size:10px; line-height:1.35; color:var(--ink-soft); word-break:keep-all; }
   @media (max-width:359px){ .dex-grid{ grid-template-columns:1fr; } }
+
+  /* ---------------- RANKING (명예의 전당) ---------------- */
+  .go-rank{
+    margin-top:10px; padding:8px 10px 9px; border-radius:14px; display:flex; flex-direction:column; gap:6px;
+    background:linear-gradient(120deg,rgba(255,244,214,.92),rgba(255,232,242,.92));
+    border:1px solid #fff; box-shadow:inset 0 0 0 1px rgba(255,214,160,.35);
+  }
+  .go-rank-pos{ font-family:var(--font-display); font-size:13.5px; line-height:1.2; color:#a35f06; text-align:center; }
+  .go-rank-name{ display:flex; align-items:center; gap:6px; width:100%; }
+  .go-rank-name span{ flex:none; font-size:10px; font-weight:800; letter-spacing:1px; color:#9a7f9c; }
+  .go-rank-name input{
+    flex:1 1 auto; min-width:0; width:100%; padding:7px 10px; border-radius:10px;
+    border:1.5px solid #f0dcc8; background:#fffdf8; color:var(--ink);
+    font-family:inherit; font-size:16px; line-height:1.2; outline:none;
+    -webkit-appearance:none; appearance:none;
+  }
+  .go-rank-name input:focus{ border-color:#f3b6c8; box-shadow:0 0 0 3px rgba(255,170,195,.24); }
+  .go-link{
+    margin-top:9px; padding:5px 10px; border:none; background:transparent; cursor:pointer; border-radius:10px;
+    font-family:var(--font-display); font-size:13px; color:#8b6fb0;
+    text-decoration:underline; text-underline-offset:3px;
+  }
+  .go-link:active{ transform:scale(.96); }
+
+  .rank-list{ list-style:none; margin:12px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .rank-row{
+    display:flex; align-items:center; gap:9px; padding:7px 10px 7px 8px; border-radius:14px;
+    background:rgba(255,255,255,.74); border:1px solid #fff; box-shadow:0 3px 8px rgba(160,120,135,.1);
+  }
+  .rank-row.me{ background:linear-gradient(100deg,#fff7dc,#ffe8f0); border-color:#ffe0b6; }
+  .rank-no{
+    flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center;
+    font-family:var(--font-display); font-size:12.5px; color:#8a7590; background:#f4eef7;
+  }
+  .rank-row.top1 .rank-no{ background:linear-gradient(140deg,#ffe07a,#f2ab14); color:#7a4a00; box-shadow:0 2px 6px rgba(220,160,20,.32); }
+  .rank-row.top2 .rank-no{ background:linear-gradient(140deg,#f4f7fd,#c3cee2); color:#5b6478; }
+  .rank-row.top3 .rank-no{ background:linear-gradient(140deg,#ffdcb8,#e0a070); color:#77401c; }
+  .rank-main{ flex:1 1 auto; min-width:0; }
+  .rank-main b{
+    display:block; font-family:var(--font-display); font-weight:400; font-size:14px; line-height:1.15; color:var(--ink);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .rank-main i{ display:block; font-style:normal; font-size:10px; line-height:1.3; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rank-score{ flex:none; font-family:var(--font-display); font-size:15px; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .rank-empty{
+    margin-top:14px; padding:26px 14px; text-align:center; font-size:12.5px; line-height:1.7; color:var(--ink-soft);
+    background:rgba(255,255,255,.6); border:1px dashed #e6d5e2; border-radius:16px; word-break:keep-all;
+  }
+  .rank-foot{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; font-size:11.5px; color:var(--ink-soft); }
+  .rank-foot b{ color:var(--gold); font-family:var(--font-display); font-weight:400; font-size:14px; }
+  .rank-clear{ border:none; background:transparent; color:#b08aa0; font-size:11.5px; padding:5px 8px; border-radius:9px; cursor:pointer; transition:background .12s ease, color .12s ease; }
+  .rank-clear:hover{ color:#d0688c; background:rgba(255,220,230,.5); }
+  .rank-clear.armed{ color:#fff; background:#e0738f; }
 </style>
 
 <!-- ============================================================
@@ -501,6 +569,7 @@
 
     <div class="hud-btns">
       <button id="btn-dex" class="icon-btn" type="button" aria-label="냥이 도감" title="냥이 도감">📖</button>
+      <button id="btn-rank" class="icon-btn" type="button" aria-label="랭킹" title="랭킹">🏆</button>
       <button id="btn-mute" class="icon-btn" type="button" aria-label="소리 끄기" aria-pressed="false" title="소리 켜기/끄기">🔊</button>
       <button id="btn-restart" class="icon-btn" type="button" aria-label="다시 시작" title="다시 시작">↻</button>
     </div>
@@ -563,7 +632,15 @@
             <strong id="go-score">0</strong>
           </div>
           <div class="go-best">최고 기록 <b id="go-best">0</b>점</div>
+          <div class="go-rank" id="go-rank" hidden>
+            <span class="go-rank-pos" id="go-rank-pos">🏆 랭킹 1위!</span>
+            <label class="go-rank-name" for="go-rank-input">
+              <span>이름</span>
+              <input id="go-rank-input" type="text" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="냥냥이" aria-label="랭킹에 남길 이름">
+            </label>
+          </div>
           <button id="btn-retry" class="btn-primary" type="button">한 번 더 냥!</button>
+          <button id="btn-go-rank" class="go-link" type="button">🏆 랭킹 보기</button>
         </div>
       </div>
     </section>
@@ -644,6 +721,23 @@
   </div>
 </div>
 
+<!-- Ranking modal — 이 기기에 저장되는 Top 10 명예의 전당 -->
+<div id="rank-modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rank-title">
+    <div class="modal-head">
+      <h2 id="rank-title">🏆 명예의 전당</h2>
+      <button id="btn-rank-close" class="icon-btn" type="button" aria-label="랭킹 닫기">✕</button>
+    </div>
+    <p class="modal-sub">이 기기에 저장된 <b>Top 10</b> 기록이에요. 점수가 높을수록 위로 올라가고, 게임이 끝나면 자동으로 올라가요.</p>
+    <ol id="rank-list" class="rank-list"></ol>
+    <div id="rank-empty" class="rank-empty" hidden>아직 기록이 없어요.<br>한 판 놀고 첫 기록을 남겨 보세요! 🐾</div>
+    <div class="rank-foot">
+      <span>내 최고 <b id="rank-best">0</b>점</span>
+      <button id="btn-rank-clear" class="rank-clear" type="button">기록 지우기</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============================================================
      SITE CONTENT — 게임 아래로 이어지는 안내 / 노는 법 / 진화 도감 /
      공략 팁 / FAQ / 사이트 정보 영역입니다.
@@ -673,7 +767,9 @@
       <li><b>설치 없이 바로</b>앱스토어도 로그인도 필요 없습니다. 브라우저만 있으면 PC·아이폰·안드로이드 어디서든 같은 게임을 즐길 수 있습니다.</li>
       <li><b>한 손으로 짧게</b>좌우로 조준하고 손을 떼면 한 수가 끝납니다. 잠깐 기다리는 시간에도 한 판 하기 좋습니다.</li>
       <li><b>열 단계 진화</b>몽글 · 밀크냥 · 치즈냥 · 회색냥 · 삼색냥 · 턱시도냥 · 복숭아냥 · 하늘냥 · 별냥 · 냥왕까지 숨은 그림 없이 모두 만날 수 있습니다.</li>
-      <li><b>기록은 기기에만</b>이름도 이메일도 묻지 않습니다. 최고 점수만 내 브라우저에 조용히 저장됩니다.</li>
+      <li><b>기록은 기기에만</b>랭킹에 남기는 이름은 원하실 때만 적는 별명입니다. 점수와 기록은 내 브라우저에만 조용히 저장됩니다.</li>
+      <li><b>포근한 배경음악</b>쿠션 위 낮잠 같은 오르골·마림바 연주가 반복 재생됩니다. 상단 🔊 버튼 하나로 효과음과 함께 끌 수 있습니다.</li>
+      <li><b>명예의 전당</b>한 판이 끝나면 점수가 자동으로 Top 10 랭킹에 올라갑니다. 상단 🏆 버튼에서 내 기록을 모아 볼 수 있습니다.</li>
     </ul>
   </section>
 
@@ -695,6 +791,7 @@
           <tr><td class="num">다시 시작</td><td>상단 ↻ 버튼</td><td>상단 ↻ 버튼 또는 R 키</td></tr>
           <tr><td class="num">소리 끄기</td><td>상단 🔊 버튼</td><td>상단 🔊 버튼 또는 M 키</td></tr>
           <tr><td class="num">냥이 도감</td><td>상단 📖 버튼</td><td>상단 📖 버튼 (Esc 로 닫기)</td></tr>
+          <tr><td class="num">랭킹</td><td>상단 🏆 버튼</td><td>상단 🏆 버튼 (Esc 로 닫기)</td></tr>
         </tbody>
       </table>
     </div>
@@ -741,7 +838,11 @@
     <details class="faq"><summary>설치나 회원가입이 필요한가요?</summary>
       <p>아니요. 「냥이 만들기」는 웹브라우저에서 바로 실행되는 게임이라 설치 파일도, 앱스토어도, 계정도 필요 없습니다. 이름이나 이메일을 묻는 화면 자체가 없습니다.</p></details>
     <details class="faq"><summary>최고 점수는 어디에 저장되나요?</summary>
-      <p>최고 점수와 소리 설정만 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 서버로는 아무것도 보내지 않습니다. 그래서 브라우저나 기기를 바꾸면 점수는 이어지지 않고, 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다.</p></details>
+      <p>최고 점수, 소리 설정, 그리고 이 기기에 저장되는 랭킹(직접 적으신 이름과 점수)만 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 서버로는 아무것도 보내지 않습니다. 그래서 브라우저나 기기를 바꾸면 점수는 이어지지 않고, 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다.</p></details>
+    <details class="faq"><summary>랭킹은 어떻게 올라가나요?</summary>
+      <p>한 판이 끝나면 점수가 자동으로 이 기기의 <b>명예의 전당</b>에 기록됩니다. 점수가 높은 순서로 Top 10까지만 남고, 그보다 낮으면 기록되지 않습니다. 게임오버 화면에서 이름을 적을 수 있고, 적지 않으면 ‘냥냥이’로 저장됩니다. 이름은 언제든 다시 바꾸거나 랭킹 화면의 ‘기록 지우기’로 전부 지울 수 있으며, 서버로는 아무것도 보내지 않습니다.</p></details>
+    <details class="faq"><summary>배경음악도 끌 수 있나요?</summary>
+      <p>상단 🔊 버튼(PC는 M 키) 하나로 효과음과 배경음악이 함께 꺼집니다. 브라우저가 소리를 막는 경우가 많아 배경음악은 첫 터치 뒤에 조용히 시작되고, 앱을 잠시 내려두면 멈췄다가 돌아올 때 다시 이어집니다.</p></details>
     <details class="faq"><summary>소리가 들리지 않아요.</summary>
       <p>브라우저는 사용자의 첫 터치 전까지 소리를 막아 두는 경우가 많습니다. 게임 화면을 한 번 누르거나 드롭을 한 번 하면 소리가 켜집니다. 상단 🔊 버튼(PC는 M 키)으로 음소거 상태가 아닌지도 확인해 주세요. 아이폰은 옆면의 무음 모드에서도 소리가 나지 않을 수 있습니다.</p></details>
     <details class="faq"><summary>게임 중에 화면이 따라 스크롤되지 않나요?</summary>
@@ -784,7 +885,11 @@
     { "@type": "Question", "name": "설치나 회원가입이 필요한가요?",
       "acceptedAnswer": { "@type": "Answer", "text": "아니요. 「냥이 만들기」는 웹브라우저에서 바로 실행되는 게임이라 설치 파일도, 앱스토어도, 계정도 필요 없습니다. 이름이나 이메일을 묻는 화면 자체가 없습니다." } },
     { "@type": "Question", "name": "최고 점수는 어디에 저장되나요?",
-      "acceptedAnswer": { "@type": "Answer", "text": "최고 점수와 소리 설정만 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 서버로는 아무것도 보내지 않습니다. 그래서 브라우저나 기기를 바꾸면 점수는 이어지지 않고, 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다." } },
+      "acceptedAnswer": { "@type": "Answer", "text": "최고 점수, 소리 설정, 그리고 이 기기에 저장되는 랭킹(직접 적으신 이름과 점수)만 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 서버로는 아무것도 보내지 않습니다. 그래서 브라우저나 기기를 바꾸면 점수는 이어지지 않고, 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다." } },
+    { "@type": "Question", "name": "랭킹은 어떻게 올라가나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "한 판이 끝나면 점수가 자동으로 이 기기의 명예의 전당에 기록됩니다. 점수가 높은 순서로 Top 10까지만 남습니다. 게임오버 화면에서 이름을 적을 수 있고, 적지 않으면 '냥냥이'로 저장됩니다. 랭킹 화면의 '기록 지우기'로 전부 지울 수 있으며, 서버로는 아무것도 보내지 않습니다." } },
+    { "@type": "Question", "name": "배경음악도 끌 수 있나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "상단 🔊 버튼(PC는 M 키) 하나로 효과음과 배경음악이 함께 꺼집니다. 배경음악은 브라우저 정책 때문에 첫 터치 뒤에 조용히 시작되고, 탭이나 앱을 잠시 내려두면 멈췄다가 돌아울 때 다시 이어집니다." } },
     { "@type": "Question", "name": "소리가 들리지 않아요.",
       "acceptedAnswer": { "@type": "Answer", "text": "브라우저는 사용자의 첫 터치 전까지 소리를 막아 두는 경우가 많습니다. 게임 화면을 한 번 누르거나 드롭을 한 번 하면 소리가 켜집니다. 상단 🔊 버튼(PC는 M 키)으로 음소거 상태가 아닌지도 확인해 주세요." } },
     { "@type": "Question", "name": "게임 중에 화면이 따라 스크롤되지 않나요?",
@@ -811,7 +916,10 @@
   var WORLD_W = 360;
   var WORLD_H = 620;              // updated on resize from canvas aspect
   var DROP_Y = 74;                // where the held cat floats
-  var DANGER_Y = 110;             // danger line (world units from top)
+  var DANGER_Y = 84;              // danger line (world units from top)
+                                  //   raised 26 units from 110 — a bit more room to
+                                  //   pile cats before the cushion counts as full,
+                                  //   while the drop point (74) stays clear of it
   var GRAVITY = 2100;
   var FIXED_DT = 1 / 120;
   var MAX_STEPS = 6;
@@ -905,9 +1013,12 @@
   var canvas, ctx, boardWrap, stageEl;
   var scoreEl, bestEl, nextCanvas, nextNameEl, hintEl, muteBtn, dexModal;
   var goOverlay, goScoreEl, goBestEl, goBadgeEl;
+  var rankModal, rankListEl, rankEmptyEl, rankBestEl, rankClearBtn;
+  var goRankEl, goRankPosEl, goRankInput;
 
   var state = 'playing';          // 'playing' | 'over'
   var score = 0, best = 0, newBest = false, scorePopAlt = false;
+  var maxTierThisRun = 0;         // highest cat tier reached in this run (ranking)
   var combo = 0, comboTimer = 0;
   var orbs = [], particles = [], floaters = [], rings = [];
   var physTime = 0, orbSeq = 0;
@@ -921,6 +1032,7 @@
   var hintHidden = false, hintTimer = 0;
   var activePointerId = null;
   var dexOpen = false;
+  var rankOpen = false, pendingRankId = '', rankNameTimer = 0, rankClearArmed = 0;
   var autoWidthTried = '';
 
   // canvas metrics
@@ -948,6 +1060,150 @@
   }
   function saveBest() {
     try { localStorage.setItem(STORAGE_BEST, String(best)); } catch (e) {}
+  }
+
+  /* ============================================================
+     RANKING — this device's Top 10 hall of fame
+     The page only talks to an adapter (list / submit / rename / clear),
+     so a shared online leaderboard can replace the local list later
+     without touching any of the UI code below.
+     ============================================================ */
+  var STORAGE_RANK = 'nyangMake.rankings.v1';
+  var STORAGE_RANK_NAME = 'nyangMake.rankName.v1';   // last nickname the player used
+  var DEFAULT_RANK_NAME = '냥냥이';
+
+  var RANKING_CONFIG = {
+    mode: 'local',        // ★ 'local' (this device) | 'global' (shared server)
+    limit: 10,
+    endpoint: '',        // global API base, e.g. 'https://example.com/api/ranking'
+    timeoutMs: 6000
+  };
+
+  function newRankId() {
+    return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function cleanRankEntry(e) {
+    if (!e || typeof e !== 'object') return null;
+    var sc = parseInt(e.score, 10);
+    if (!isFinite(sc) || sc <= 0) return null;
+    var tier = parseInt(e.maxTier, 10);
+    if (!isFinite(tier)) tier = 0;
+    var ts = parseInt(e.ts, 10);
+    if (!isFinite(ts) || ts <= 0) ts = 0;
+    return {
+      id: (typeof e.id === 'string' && e.id) ? e.id.slice(0, 24) : newRankId(),
+      name: (typeof e.name === 'string' && e.name.trim() ? e.name.trim() : DEFAULT_RANK_NAME).slice(0, 10),
+      score: sc,
+      maxTier: clamp(tier, 0, MAX_TIER),
+      ts: ts
+    };
+  }
+
+  function sortRanks(a, b) { return b.score - a.score || a.ts - b.ts; }
+
+  function readLocalRanks() {
+    var out = [];
+    try {
+      var raw = localStorage.getItem(STORAGE_RANK);
+      var arr = raw ? JSON.parse(raw) : null;
+      if (arr && arr.length) {
+        for (var i = 0; i < arr.length; i++) {
+          var e = cleanRankEntry(arr[i]);
+          if (e) out.push(e);
+        }
+      }
+    } catch (e) {}
+    out.sort(sortRanks);
+    return out.slice(0, RANKING_CONFIG.limit);
+  }
+
+  function loadRankName() {
+    try { return (localStorage.getItem(STORAGE_RANK_NAME) || '').slice(0, 10); } catch (e) { return ''; }
+  }
+  function saveRankName(n) {
+    try { localStorage.setItem(STORAGE_RANK_NAME, String(n == null ? '' : n).slice(0, 10)); } catch (e) {}
+  }
+
+  /* local adapter — everything stays in this browser */
+  var localRanking = {
+    mode: 'local',
+    list: function (cb) { cb(readLocalRanks()); },
+    submit: function (entry, cb) {
+      var list = readLocalRanks();
+      list.push(entry);
+      list.sort(sortRanks);
+      list = list.slice(0, RANKING_CONFIG.limit);
+      var rank = 0;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === entry.id) { rank = i + 1; break; }
+      }
+      if (rank) { try { localStorage.setItem(STORAGE_RANK, JSON.stringify(list)); } catch (e) {} }
+      cb(rank, list);
+    },
+    rename: function (id, name, cb) {
+      var list = readLocalRanks(), hit = false;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === id) { list[i].name = (name || DEFAULT_RANK_NAME).slice(0, 10); hit = true; }
+      }
+      if (hit) { try { localStorage.setItem(STORAGE_RANK, JSON.stringify(list)); } catch (e) {} }
+      cb(hit, list);
+    },
+    clear: function (cb) {
+      try { localStorage.removeItem(STORAGE_RANK); } catch (e) {}
+      cb([]);
+    }
+  };
+
+  /* global adapter — same four calls, answered through the callback.
+     Inert until RANKING_CONFIG.endpoint is filled in and mode set to 'global'. */
+  var globalRanking = {
+    mode: 'global',
+    ready: function () { return !!RANKING_CONFIG.endpoint; },
+    request: function (path, body, cb) {
+      var done = false;
+      var finish = function (list) { if (done) return; done = true; cb(list || []); };
+      try {
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctl) ctl.abort(); finish([]); }, RANKING_CONFIG.timeoutMs);
+        fetch(RANKING_CONFIG.endpoint.replace(/\/+$/, '') + path, {
+          method: body ? 'POST' : 'GET',
+          headers: body ? { 'Content-Type': 'application/json' } : undefined,
+          body: body ? JSON.stringify(body) : undefined,
+          signal: ctl ? ctl.signal : undefined,
+          credentials: 'omit'
+        }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          clearTimeout(timer);
+          finish(j && j.list ? j.list : []);
+        }).catch(function () { clearTimeout(timer); finish([]); });
+      } catch (e) { finish([]); }
+    },
+    list: function (cb) { this.request('/top', null, cb); },
+    submit: function (entry, cb) {
+      var self = this;
+      this.request('/submit', { id: entry.id, name: entry.name, score: entry.score, maxTier: entry.maxTier }, function (list) {
+        var rank = 0;
+        for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === entry.id) { rank = i + 1; break; }
+        cb(rank, list);
+      });
+    },
+    rename: function (id, name, cb) { this.list(function (list) { cb(true, list); }); },
+    clear: function (cb) { cb([]); }
+  };
+
+  function rankingAdapter() {
+    return (RANKING_CONFIG.mode === 'global' && globalRanking.ready()) ? globalRanking : localRanking;
+  }
+
+  function formatScore(n) {
+    return String(n == null ? 0 : n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function formatRankDate(ts) {
+    if (!ts) return '';
+    try {
+      var d = new Date(ts);
+      return (d.getMonth() + 1) + '.' + d.getDate();
+    } catch (e) { return ''; }
   }
 
   /* ============================================================
@@ -1970,6 +2226,7 @@
 
     if (t < MAX_TIER) {
       var nt = t + 1;
+      if (nt > maxTierThisRun) maxTierThisRun = nt;   // run record for the ranking
       var gain = Math.round(POINTS[nt] * mult);
       sfx('merge', nt, combo);   // first: the sound lands on the touching frame
       addScore(gain);
@@ -2127,6 +2384,7 @@
     var T = TIERS[curTier];
     var px = clamp(x, T.r + 2, WORLD_W - T.r - 2);
     var nc = makeCat(curTier, px, DROP_Y, 0, 60, false); // freshly dropped cats are AWAKE
+    if (curTier > maxTierThisRun) maxTierThisRun = curTier;
     // a small tumble on the way down: every size turns by the same amount while it
     // falls, so a big cat no longer just drops straight like a stone — and the tumble
     // turns into a short roll when it touches down
@@ -2168,12 +2426,17 @@
     goBestEl.textContent = String(best);
     goBadgeEl.hidden = !newBest;
     goOverlay.hidden = false;
+    recordRank();
     try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
   }
 
   function restart() {
     state = 'playing';
     score = 0; newBest = false; combo = 0; comboTimer = 0;
+    maxTierThisRun = 0;
+    pendingRankId = '';
+    if (rankNameTimer) { clearTimeout(rankNameTimer); rankNameTimer = 0; }
+    if (goRankEl) goRankEl.hidden = true;
     orbs = []; particles = []; floaters = []; rings = [];
     dropCooldown = 0; dangerLevel = 0; maxAboveTime = 0; shake = 0; acc = 0;
     curTier = randDropTier();
@@ -2545,6 +2808,108 @@
   function closeDex() { dexOpen = false; if (dexModal) dexModal.hidden = true; }
 
   /* ============================================================
+     RANKING UI — 🏆 명예의 전당 모달 + 게임오버 카드의 이름 칸
+     ============================================================ */
+  function renderRankList() {
+    if (rankBestEl) rankBestEl.textContent = formatScore(best);
+    rankingAdapter().list(function (list) {
+      if (rankEmptyEl) rankEmptyEl.hidden = list.length > 0;
+      if (!rankListEl) return;
+      rankListEl.innerHTML = '';
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i];
+        var li = document.createElement('li');
+        li.className = 'rank-row' + (i < 3 ? ' top' + (i + 1) : '') + (e.id === pendingRankId ? ' me' : '');
+        var no = document.createElement('span');
+        no.className = 'rank-no'; no.textContent = String(i + 1);
+        var main = document.createElement('div');
+        main.className = 'rank-main';
+        var nm = document.createElement('b'); nm.textContent = e.name;
+        var sub = document.createElement('i');
+        sub.textContent = TIERS[e.maxTier].name + (e.ts ? ' · ' + formatRankDate(e.ts) : '');
+        main.appendChild(nm); main.appendChild(sub);
+        var sc = document.createElement('span');
+        sc.className = 'rank-score'; sc.textContent = formatScore(e.score);
+        li.appendChild(no); li.appendChild(main); li.appendChild(sc);
+        rankListEl.appendChild(li);
+      }
+    });
+  }
+
+  function openRank() {
+    rankOpen = true;
+    disarmRankClear();
+    renderRankList();
+    if (rankModal) rankModal.hidden = false;
+  }
+  function closeRank() {
+    rankOpen = false;
+    disarmRankClear();
+    if (rankModal) rankModal.hidden = true;
+  }
+
+  function disarmRankClear() {
+    if (rankClearArmed) { clearTimeout(rankClearArmed); rankClearArmed = 0; }
+    if (rankClearBtn) {
+      rankClearBtn.classList.remove('armed');
+      rankClearBtn.textContent = '기록 지우기';
+    }
+  }
+
+  function onRankClear() {
+    if (!rankClearBtn) return;
+    if (!rankClearArmed) {
+      rankClearBtn.classList.add('armed');
+      rankClearBtn.textContent = '정말 지울까요?';
+      rankClearArmed = setTimeout(disarmRankClear, 4000);
+      return;
+    }
+    disarmRankClear();
+    pendingRankId = '';
+    if (goRankEl) goRankEl.hidden = true;
+    rankingAdapter().clear(function () { renderRankList(); });
+  }
+
+  /* a finished run goes on the board right away (nothing is lost if the app
+     closes), and the name in the game-over card renames that same entry */
+  function recordRank() {
+    pendingRankId = '';
+    if (goRankEl) goRankEl.hidden = true;
+    if (!(score > 0)) return;
+    var entry = cleanRankEntry({
+      id: newRankId(),
+      name: loadRankName() || DEFAULT_RANK_NAME,
+      score: score,
+      maxTier: maxTierThisRun,
+      ts: Date.now()
+    });
+    if (!entry) return;
+    rankingAdapter().submit(entry, function (rank) {
+      if (!rank) return;                       // did not make the Top 10
+      pendingRankId = entry.id;
+      if (goRankInput) goRankInput.value = entry.name;
+      if (goRankPosEl) goRankPosEl.textContent = '🏆 랭킹 ' + rank + '위에 올랐어요!';
+      if (goRankEl) goRankEl.hidden = false;
+      if (rankOpen) renderRankList();
+    });
+  }
+
+  function applyRankName() {
+    var name = goRankInput ? String(goRankInput.value || '').trim().slice(0, 10) : '';
+    if (!name) name = DEFAULT_RANK_NAME;
+    saveRankName(name);
+    if (!pendingRankId) return;
+    rankingAdapter().rename(pendingRankId, name, function () {
+      if (rankOpen) renderRankList();
+    });
+  }
+
+  function onRankNameInput() {
+    if (rankNameTimer) clearTimeout(rankNameTimer);
+    rankNameTimer = setTimeout(function () { rankNameTimer = 0; applyRankName(); }, 300);
+  }
+
+  /* ============================================================
      AUDIO — two engines, picked at runtime
        * Web Audio (AudioBufferSourceNode): sample-accurate, 0 ms start.
          Used wherever the screen exposes a working AudioContext.
@@ -2821,6 +3186,78 @@
     }
   }
 
+  /* ---------- BGM: one gently looping track under the effects ----------
+     Same engine rule as the effects: an <audio loop> element, because the
+     iPhone app screen has no AudioContext and a file plays there. It is
+     never started by the page itself — only from unlockAudio(), which runs
+     inside a real tap/key gesture — and it fades in from silence so the
+     drop/merge sounds keep the foreground. */
+  var BGM_VOL = 0.26;                 // soft: SFX sit on top of it
+  var bgmEl = null, bgmOn = false, bgmFadeTimer = 0;
+
+  function buildBgm() {
+    if (bgmEl) return bgmEl;
+    try {
+      var host = document.getElementById('sfx-bank') || document.body;
+      var el = document.createElement('audio');
+      el.preload = 'auto';
+      el.loop = true;
+      el.setAttribute('playsinline', '');
+      el.setAttribute('webkit-playsinline', '');
+      el.__alts = ['sfx/bgm.m4a', 'sfx/bgm.mp3'];
+      el.__altI = 0;
+      el.src = el.__alts[0];
+      el.volume = 0;
+      el.addEventListener('error', function (ev) {
+        useNextSrc(ev && ev.currentTarget ? ev.currentTarget : el);
+      });
+      if (host && host.appendChild) host.appendChild(el);
+      try { el.load(); } catch (e) {}
+      bgmEl = el;
+    } catch (e) { bgmEl = null; }
+    return bgmEl;
+  }
+
+  function fadeBgm(target, ms) {
+    if (!bgmEl) return;
+    if (bgmFadeTimer) { clearInterval(bgmFadeTimer); bgmFadeTimer = 0; }
+    var to = clamp(target, 0, 1);
+    if (ms <= 0) { try { bgmEl.volume = to; } catch (e) {} return; }
+    var from = bgmEl.volume, t0 = Date.now();
+    bgmFadeTimer = setInterval(function () {
+      var k = Math.min(1, (Date.now() - t0) / ms);
+      try { bgmEl.volume = clamp(from + (to - from) * k, 0, 1); } catch (e) {}
+      if (k >= 1) { clearInterval(bgmFadeTimer); bgmFadeTimer = 0; }
+    }, 50);
+  }
+
+  function startBgm() {
+    if (muted) return;
+    var el = buildBgm();
+    if (!el) return;
+    var wasOn = bgmOn;
+    bgmOn = true;
+    if (el.paused) {
+      try {
+        var p = el.play();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      } catch (e) {}
+      fadeBgm(BGM_VOL, wasOn ? 500 : 1600);
+    } else if (!wasOn) {
+      fadeBgm(BGM_VOL, 500);
+    }
+  }
+
+  function stopBgm() {
+    bgmOn = false;
+    if (!bgmEl) return;
+    fadeBgm(0, 220);
+    setTimeout(function () {
+      if (bgmOn || !bgmEl) return;
+      try { if (!bgmEl.paused) bgmEl.pause(); } catch (e) {}
+    }, 260);
+  }
+
   /* ---------- Web Audio path (sample-accurate, used when available) ---------- */
   function buildWebBank() {
     if (!actx || webBank) return;
@@ -2892,6 +3329,7 @@
       }
     }
     warmVoices(false);
+    if (!muted) startBgm();       // music rides the same first gesture
   }
 
   /* ---------- Web Audio fallback (only when elements cannot play) ---------- */
@@ -2974,7 +3412,7 @@
     try { localStorage.setItem(STORAGE_MUTED, muted ? '1' : '0'); } catch (e) {}
     renderMuteBtn();
     if (!muted) { unlockAudio(); sfx('merge', 3); }
-    else silenceAll();
+    else { silenceAll(); stopBgm(); }
   }
 
   /* ============================================================
@@ -3080,8 +3518,12 @@
   }
 
   function onKeyDown(e) {
-    if (e.target && e.target.tagName === 'BUTTON') return;
+    if (e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (!gameFrameInView()) return;
+    if (rankOpen) {
+      if (e.key === 'Escape' || e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); closeRank(); }
+      return;
+    }
     if (dexOpen) {
       if (e.key === 'Escape' || e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); closeDex(); }
       return;
@@ -3097,7 +3539,7 @@
     else if (e.code === 'ArrowRight') { aimX = clamp(aimX + 12, 0, WORLD_W); e.preventDefault(); unlockAudio(); }
     else if (e.code === 'ArrowDown' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); unlockAudio(); dropAt(aimX); }
     else if (e.code === 'KeyM') { toggleMute(); }
-    else if (e.key === 'Escape') { closeDex(); }
+    else if (e.key === 'Escape') { closeDex(); closeRank(); }
   }
 
   /* ============================================================
@@ -3129,6 +3571,7 @@
       return {
         state: state, score: score, best: best, newBest: newBest,
         combo: combo, comboTimer: comboTimer, curTier: curTier, nextTier: nextTier,
+        maxTierThisRun: maxTierThisRun,
         dropCooldown: dropCooldown, dangerLevel: dangerLevel, maxAboveTime: maxAboveTime,
         dangerLimit: DANGER_LIMIT, dangerY: DANGER_Y, dropY: DROP_Y,
         worldW: WORLD_W, worldH: WORLD_H, cssW: cssW, cssH: cssH, dpr: dpr, scale: scale,
@@ -3157,6 +3600,16 @@
           };
         }),
         particleCount: particles.length, floaterCount: floaters.length, ringCount: rings.length,
+        dexOpen: dexOpen, rankOpen: rankOpen, pendingRankId: pendingRankId,
+        rankingMode: rankingAdapter().mode, rankings: readLocalRanks(),
+        bgm: {
+          ready: !!bgmEl, on: bgmOn, paused: bgmEl ? bgmEl.paused : null,
+          volume: bgmEl ? +(bgmEl.volume).toFixed(3) : 0, target: BGM_VOL,
+          time: bgmEl ? +(bgmEl.currentTime || 0).toFixed(2) : 0,
+          duration: (bgmEl && isFinite(bgmEl.duration)) ? +bgmEl.duration.toFixed(2) : 0,
+          loop: bgmEl ? !!bgmEl.loop : null,
+          error: bgmEl ? (bgmEl.error ? bgmEl.error.code : 0) : 0
+        },
         errors: (window.__nyangErrors || []).slice()
       };
     },
@@ -3185,6 +3638,9 @@
     restart: restart,
     openDex: openDex,
     closeDex: closeDex,
+    openRank: openRank,
+    closeRank: closeRank,
+    rankings: readLocalRanks,
     forceGameOver: gameOver
   };
 
@@ -3207,6 +3663,14 @@
     goScoreEl = $('go-score');
     goBestEl = $('go-best');
     goBadgeEl = $('go-newbest');
+    rankModal = $('rank-modal');
+    rankListEl = $('rank-list');
+    rankEmptyEl = $('rank-empty');
+    rankBestEl = $('rank-best');
+    rankClearBtn = $('btn-rank-clear');
+    goRankEl = $('go-rank');
+    goRankPosEl = $('go-rank-pos');
+    goRankInput = $('go-rank-input');
 
     best = loadBest();          // read only — never written on load
     muted = loadMuted();        // sound is ON unless the toggle was used
@@ -3231,14 +3695,36 @@
     $('btn-restart').addEventListener('click', function (e) { unlockAudio(); restart(); e.currentTarget.blur(); });
     $('btn-mute').addEventListener('click', function (e) { unlockAudio(); toggleMute(); e.currentTarget.blur(); });
     $('btn-dex').addEventListener('click', function (e) { unlockAudio(); openDex(); e.currentTarget.blur(); });
-    $('btn-retry').addEventListener('click', function () { unlockAudio(); restart(); });
+    $('btn-rank').addEventListener('click', function (e) { unlockAudio(); openRank(); e.currentTarget.blur(); });
+    $('btn-retry').addEventListener('click', function () { applyRankName(); unlockAudio(); restart(); });
     $('btn-dex-close').addEventListener('click', closeDex);
     dexModal.addEventListener('click', function (e) { if (e.target === dexModal) closeDex(); });
+    $('btn-rank-close').addEventListener('click', closeRank);
+    $('btn-go-rank').addEventListener('click', function (e) { unlockAudio(); openRank(); e.currentTarget.blur(); });
+    rankClearBtn.addEventListener('click', onRankClear);
+    rankModal.addEventListener('click', function (e) { if (e.target === rankModal) closeRank(); });
+    if (goRankInput) {
+      goRankInput.addEventListener('input', onRankNameInput);
+      goRankInput.addEventListener('change', function () {
+        if (rankNameTimer) { clearTimeout(rankNameTimer); rankNameTimer = 0; }
+        applyRankName();
+      });
+      goRankInput.addEventListener('blur', function () {
+        if (rankNameTimer) { clearTimeout(rankNameTimer); rankNameTimer = 0; }
+        applyRankName();
+      });
+    }
     document.addEventListener('visibilitychange', function () {
       lastFrameT = 0;
       // the phone tears the audio route down in the background, so the voices
       // are warmed again on the next touch after coming back
-      if (!document.hidden) lastWarmAt = -1e9;
+      if (!document.hidden) {
+        lastWarmAt = -1e9;
+        if (!muted) startBgm();
+      } else if (bgmEl && !bgmEl.paused) {
+        bgmOn = false;                       // picked up again on the way back
+        try { bgmEl.pause(); } catch (e) {}
+      }
     });
 
     // sound: unlock on the very first touch/click/key anywhere on the page
@@ -3257,6 +3743,8 @@
 
     initBannerAd();
     showHint();
+    // the track is fetched at load (playback still waits for a gesture)
+    setTimeout(function () { if (!bgmEl) buildBgm(); }, 1400);
     lastFrameT = 0;
     requestAnimationFrame(frame);
     setTimeout(function () { preBuildNapSprites(0); }, 400);
