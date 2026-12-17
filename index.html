@@ -3252,12 +3252,19 @@
 
   function startBgm() {
     if (muted) return;
-    if (!bgmEl && !bgmWaitTimer) {
+    if (!bgmEl) {
       // the effect voices warm up on this same first gesture; the music waits a
       // beat so its own download never pushes those requests out of the way
-      bgmWaitTimer = setTimeout(function () { bgmWaitTimer = 0; startBgm(); }, 1800);
+      if (!bgmWaitTimer) {
+        bgmWaitTimer = setTimeout(function () { bgmWaitTimer = 0; startBgmNow(); }, 1800);
+      }
       return;
     }
+    startBgmNow();
+  }
+
+  function startBgmNow() {
+    if (muted) return;
     var el = buildBgm();
     if (!el) return;
     var wasOn = bgmOn;
