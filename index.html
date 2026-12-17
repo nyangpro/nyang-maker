@@ -372,7 +372,16 @@
   .dex-cell .dex-txt{ min-width:0; }
   .dex-cell b{ display:block; font-family:var(--font-display); font-weight:400; font-size:12.5px; color:var(--ink); white-space:nowrap; }
   .dex-cell span{ display:block; font-size:10px; line-height:1.35; color:var(--ink-soft); word-break:keep-all; }
-  @media (max-width:359px){ .dex-grid{ grid-template-columns:1fr; } }
+  /* 좁은 화면: HUD 버튼 네 개가 제목을 밀어내지 않도록 조금 줄입니다 */
+  @media (max-width:359px){
+    .dex-grid{ grid-template-columns:1fr; }
+    .hud-btns{ gap:4px; }
+    .icon-btn{ width:32px; height:32px; font-size:14px; border-radius:11px; }
+    .logo-cat{ width:28px; height:28px; }
+    .brand h1{ font-size:18px; }
+    .brand-text{ min-width:0; }
+    .brand h1{ overflow:hidden; text-overflow:ellipsis; }
+  }
 
   /* ---------------- RANKING (명예의 전당) ---------------- */
   .go-rank{
@@ -3152,13 +3161,23 @@
         p.catch(function () { el.__warm = false; el.muted = false; });
       }
       warmedVoices++;
-      setTimeout(function () {
+      var endWarm = function () {
         if (!el.__warm) { if (el.paused) el.muted = false; return; }
         el.__warm = false;
         if (!el.paused) { try { el.pause(); } catch (e) {} }
         try { if (el.currentTime) el.currentTime = 0; } catch (e) {}
         el.muted = false;
-      }, 160);
+      };
+      // Stop the silent take as soon as the clip can actually play. Pausing it
+      // while the audio is still downloading aborts that request, which wastes
+      // the warm-up on a slow connection.
+      var waitedWarm = 0;
+      var endWarmWhenReady = function () {
+        if (!el.__warm || el.readyState >= 3 || waitedWarm >= 1200) { endWarm(); return; }
+        waitedWarm += 80;
+        setTimeout(endWarmWhenReady, 80);
+      };
+      setTimeout(endWarmWhenReady, 160);
     } catch (e) { el.__warm = false; el.muted = false; }
   }
 
@@ -3193,7 +3212,7 @@
      inside a real tap/key gesture — and it fades in from silence so the
      drop/merge sounds keep the foreground. */
   var BGM_VOL = 0.26;                 // soft: SFX sit on top of it
-  var bgmEl = null, bgmOn = false, bgmFadeTimer = 0;
+  var bgmEl = null, bgmOn = false, bgmFadeTimer = 0, bgmWaitTimer = 0;
 
   function buildBgm() {
     if (bgmEl) return bgmEl;
@@ -3233,6 +3252,12 @@
 
   function startBgm() {
     if (muted) return;
+    if (!bgmEl && !bgmWaitTimer) {
+      // the effect voices warm up on this same first gesture; the music waits a
+      // beat so its own download never pushes those requests out of the way
+      bgmWaitTimer = setTimeout(function () { bgmWaitTimer = 0; startBgm(); }, 1800);
+      return;
+    }
     var el = buildBgm();
     if (!el) return;
     var wasOn = bgmOn;
@@ -3743,8 +3768,7 @@
 
     initBannerAd();
     showHint();
-    // the track is fetched at load (playback still waits for a gesture)
-    setTimeout(function () { if (!bgmEl) buildBgm(); }, 1400);
+    // (the track itself is only fetched from the first gesture — see startBgm)
     lastFrameT = 0;
     requestAnimationFrame(frame);
     setTimeout(function () { preBuildNapSprites(0); }, 400);
