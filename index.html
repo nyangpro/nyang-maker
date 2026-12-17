@@ -519,6 +519,7 @@
   .shop-code-msg{ margin:6px 0 0; font-size:11px; line-height:1.5; color:#8b7694; word-break:keep-all; }
   .shop-code-msg.good{ color:#3f9163; font-weight:700; }
   .shop-code-msg.bad{ color:#d0688c; font-weight:700; }
+  .shop-code-msg a{ color:#8b5cc0; text-decoration:underline; text-underline-offset:2px; font-weight:700; }
   .shop-note{ margin:6px 0 0; font-size:10px; line-height:1.45; color:#a89ab0; }
   @media (max-width:359px){
     .shop-thumb{ width:70px; height:58px; border-radius:11px; }
@@ -2735,8 +2736,18 @@
     var it = shopItemOf(kind, id);
     if (!it) return;
     if (SHOP_CONFIG.paymentProvider === 'checkout' && it.checkoutUrl) {
-      try { window.open(it.checkoutUrl, '_blank', 'noopener'); } catch (e) {}
-      shopMsg('결제 페이지를 새 창으로 열었어요. 결제를 마치면 해금 코드를 보내 드려요.', 'good');
+      // 결제 페이지는 사용자가 직접 누르는 링크로 엽니다 (창을 스크립트로 열지 않음)
+      var payBox = $('shop-code-msg');
+      if (payBox) {
+        payBox.className = 'shop-code-msg good';
+        payBox.textContent = '결제 페이지에서 결제를 마치면 해금 코드를 보내 드려요. ';
+        var payLink = document.createElement('a');
+        payLink.href = it.checkoutUrl;
+        payLink.target = '_blank';
+        payLink.rel = 'noopener';
+        payLink.textContent = '결제 페이지 열기';
+        payBox.appendChild(payLink);
+      }
       return;
     }
     shopMsg('「' + it.name + '」은(는) 아직 결제 연동 준비중이에요. 아래 해금 코드로 미리 체험해 보세요!', '');
