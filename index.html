@@ -1657,18 +1657,21 @@
 
   var SHOP_CONFIG = {
     storageKey: SHOP_STORAGE,
-    // ★ 'none' = 결제 연동 전(안내만) | 'checkout' = 코인팩 checkoutUrl 로 이동
-    paymentProvider: 'none',
+    // ★ 'none' = 결제 연동 전(안내만) | 'checkout' = 코인팩 checkoutUrl(Polar Checkout Link)로 이동
+    //   결제사: Polar (sandbox 테스트 링크 — 실제 청구 없음. 라이브 전환 시 production 결제 링크로 교체)
+    paymentProvider: 'checkout',
     currency: '₩',
+    // 결제 완료 후 돌아올 주소 (Polar Checkout Link 의 success_url 로 설정되어 있음: …/?paid=1)
+    checkoutReturnUrl: 'https://nyangpro.github.io/nyang-maker/?paid=1',
     // 한 판이 끝나면 받는 코인: max(minCoins, floor(점수 / perScore)) + (최고 단계 보너스)
     earn: { minCoins: 5, perScore: 100, perTier: 1 },
     // 코인 충전 팩 — checkoutUrl 을 채우고 paymentProvider 를 'checkout' 으로 바꾸면
     //   팩을 누를 때 결제 페이지 링크가 열립니다 (창을 스크립트로 열지 않음).
     coinPacks: [
-      { id: 'coin150', coins: 150, price: 1500, name: '가볍게 한 팩', tag: '', checkoutUrl: '' },
-      { id: 'coin350', coins: 350, price: 3000, name: '넉넉하게', tag: '인기', checkoutUrl: '' },
-      { id: 'coin1000', coins: 1000, price: 7900, name: '푸짐하게', tag: '이득', checkoutUrl: '' },
-      { id: 'coin2000', coins: 2000, price: 14900, name: '가장 이득', tag: '올인원', checkoutUrl: '' }
+      { id: 'coin150', coins: 150, price: 1500, name: '가볍게 한 팩', tag: '', checkoutUrl: 'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_SOgrvwjtw7H7NaFib02uQy0aJKDAHiVyyyk6820NnKA/redirect' },
+      { id: 'coin350', coins: 350, price: 3000, name: '넉넉하게', tag: '인기', checkoutUrl: 'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_xKv4t5RCPKhG00ic4ETzzyZPnuPbE3kIw8v4Q14Ifga/redirect' },
+      { id: 'coin1000', coins: 1000, price: 7900, name: '푸짐하게', tag: '이득', checkoutUrl: 'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_f08sP9zNT8qRBZjzN8jtN7Q2W0ElwxPMHTrNp2tmRUu/redirect' },
+      { id: 'coin2000', coins: 2000, price: 14900, name: '가장 이득', tag: '올인원', checkoutUrl: 'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_vVkN1wPrFC749eXEmCuSLgWxR1CtaIsNNDsRF0svqSD/redirect' }
     ],
     items: {}                     // 아래 THEMES / SKINS 가 채웁니다 (id → 아이템)
   };
@@ -3563,6 +3566,229 @@
   function payReady() {
     return SHOP_CONFIG.paymentProvider === 'checkout';
   }
+  /* ---------- 🪙 결제 페이지(Checkout) 연결 + ?paid=1 복귀 처리 ----------
+     · 결제사가 정해지면 paymentProvider='checkout' 과 coinPacks[].checkoutUrl 만 채우면 동작합니다.
+     · 로그인한 사용자는 checkoutUrl 에 user_id·pack_id·email 을 쿼리로 붙여 보냅니다.
+       → 결제사 웹훅이 "누구의 어떤 팩 결제인지" 알 수 있습니다.
+     · 결제사가 바뀌면 coinCheckoutParams() 한 함수만 그 결제사의 파라미터 이름으로 바꾸면 됩니다.
+     · 결제사 Redirect URL 은 이 페이지의 ?paid=1 로 돌아오게 설정합니다. 돌아오면
+       ① 상점의 🪙 충전 탭을 열고 ② 클라우드 지갑을 다시 조회(최대 7회, 약 30초)해
+       충전된 코인을 바로 반영합니다. */
+  var PAY_PENDING_KEY = 'nyangMake.payPending.v1';
+
+  // Checkout URL 에 붙일 [이름, 값] 목록 — Polar Checkout Link 형식
+  //   ?customer_email=…&reference_id=<user_id>:<pack_id>
+  //   (reference_id 는 Polar 주문 metadata.reference_id 로 그대로 돌아와, 웹훅이 user_id·pack_id 를 읽습니다)
+  function coinCheckoutParams(pack, user) {
+    var q = [];
+    if (user && user.email) q.push(['customer_email', user.email]);
+    if (user && user.id) q.push(['reference_id', user.id + ':' + pack.id]);
+    return q;
+  }
+
+  function coinCheckoutUrl(pack, user) {
+    if (!pack || !pack.checkoutUrl) return '';
+    var url = String(pack.checkoutUrl);
+    var parts = coinCheckoutParams(pack, user || null);
+    var qs = [];
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i] || !parts[i][0] || parts[i][1] === null || parts[i][1] === undefined || parts[i][1] === '') continue;
+      qs.push(encodeURIComponent(parts[i][0]) + '=' + encodeURIComponent(String(parts[i][1])));
+    }
+    if (!qs.length) return url;
+    return url + (url.indexOf('?') >= 0 ? '&' : '?') + qs.join('&');
+  }
+
+  function savePayPending(pack) {
+    try {
+      localStorage.setItem(PAY_PENDING_KEY, JSON.stringify({
+        pack_id: pack.id, coins: pack.coins | 0, price: pack.price | 0, ts: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function readPayPending() {
+    try {
+      var raw = localStorage.getItem(PAY_PENDING_KEY);
+      var p = raw ? JSON.parse(raw) : null;
+      if (p && typeof p === 'object' && p.pack_id) return p;
+    } catch (e) {}
+    return null;
+  }
+  function clearPayPending() {
+    try { localStorage.removeItem(PAY_PENDING_KEY); } catch (e) {}
+  }
+
+  var payReturn = {
+    active: false,      // 이 페이지가 ?paid=1 로 돌아왔는지
+    pending: null,      // 결제 직전 저장해 둔 팩 { pack_id, coins, price, ts }
+    baseline: 0,        // 돌아왔을 때의 코인 잔액
+    polls: 0,
+    maxPolls: 7,        // 최대 7회(약 30초) 클라우드 지갑 재조회
+    timer: 0,
+    done: false,        // 충전 확인 완료
+    msg: '',
+    tone: '',
+    kickTries: 0
+  };
+
+  function payReturnRequested() {
+    try { return /[?&]paid=1(?:&|#|$)/.test(String(location.search || '')); } catch (e) { return false; }
+  }
+
+  function payStripPaidParam() {
+    try {
+      if (!window.history || !history.replaceState) return;
+      var q = String(location.search || '').replace(/^\?/, '');
+      var parts = q ? q.split('&') : [];
+      var keep = [];
+      for (var i = 0; i < parts.length; i++) {
+        if (!parts[i]) continue;
+        var key = decodeURIComponent(parts[i].split('=')[0]);
+        if (key === 'paid' || key === 'payment_id' || key === 'status' || key === 'email') continue;
+        keep.push(parts[i]);
+      }
+      var next = location.pathname + (keep.length ? '?' + keep.join('&') : '') + (location.hash || '');
+      history.replaceState(null, '', next);
+    } catch (e) {}
+  }
+
+  function paySetMsg(text, tone, withRetry) {
+    payReturn.msg = text || '';
+    payReturn.tone = tone || '';
+    var box = $('shop-pay-msg');
+    if (!box) return;
+    box.hidden = !text;
+    box.className = 'shop-code-msg' + (tone ? ' ' + tone : '');
+    box.innerHTML = '';
+    if (!text) { updatePayNotice(); return; }
+    box.appendChild(document.createTextNode(text));
+    if (withRetry) {
+      var a = document.createElement('a');
+      a.href = '#';
+      a.textContent = '지금 다시 확인';
+      a.addEventListener('click', function (ev) { ev.preventDefault(); payRefreshNow(); });
+      box.appendChild(a);
+    }
+    updatePayNotice();
+  }
+
+  function payStopPolling() {
+    if (payReturn.timer) { clearTimeout(payReturn.timer); payReturn.timer = 0; }
+  }
+
+  // 클라우드 지갑을 다시 조회(bootstrap_wallet, 서버 지갑이 기준)해 충전을 확인합니다.
+  function payCheckAfterSync() {
+    if (!payReturn.active || payReturn.done) return;
+    var pend = payReturn.pending;
+    if (!pend) {
+      payReturn.done = true;
+      payStopPolling();
+      paySetMsg('결제 정보를 확인했어요. 충전된 코인은 계정에 자동으로 반영돼요.', 'good', false);
+      return;
+    }
+    var goal = payReturn.baseline + (pend.coins | 0);
+    if (coinBalance() >= goal) {
+      payReturn.done = true;
+      payStopPolling();
+      clearPayPending();
+      payReturn.pending = null;
+      try { sfx('merge', 4); } catch (e) {}
+      coinPop($('shop-coins'));
+      paySetMsg('결제 완료! ' + String(pend.coins).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' 🪙 이 충전되었어요.', 'good', false);
+      shopTab = 'coins';
+      updateShopState();
+      return;
+    }
+    paySchedulePoll();
+  }
+
+  function paySchedulePoll() {
+    if (!payReturn.active || payReturn.done) return;
+    if (payReturn.timer) return;
+    if (payReturn.polls >= payReturn.maxPolls) {
+      paySetMsg('아직 결제가 확인되지 않았어요. 결제를 마쳤다면 잠시 뒤 다시 확인해 주세요.', 'bad', true);
+      return;
+    }
+    if (!cloud.client || !cloud.user) { payKick(0); return; }
+    var delay = payReturn.polls === 0 ? 0 : (payReturn.polls < 4 ? 2500 : 5000);
+    payReturn.polls++;
+    payReturn.timer = setTimeout(function () {
+      payReturn.timer = 0;
+      if (!payReturn.active || payReturn.done) return;
+      if (!cloud.client || !cloud.user) { payKick(0); return; }
+      paySetMsg('결제 확인 중… 잠시만 기다려 주세요.', 'good', false);
+      cloudSyncAfterLogin(true);   // 응답 뒤 payCheckAfterSync() 가 이어서 판단합니다
+    }, delay);
+  }
+
+  function payShowNeedLogin() {
+    paySetMsg('결제와 로그인이 확인되면 코인이 자동으로 들어와요. 결제에 사용한 계정으로 로그인해 주세요. ', 'good', false);
+    var box = $('shop-pay-msg');
+    if (box) {
+      var a = document.createElement('a');
+      a.href = '#';
+      a.textContent = '로그인하기';
+      a.addEventListener('click', function (ev) { ev.preventDefault(); openAuth(); });
+      box.appendChild(a);
+    }
+    updatePayNotice();
+  }
+
+  // ?paid=1 로 돌아왔을 때: 클라우드 준비를 기다렸다가 로그인 상태면 지갑 재조회를 시작합니다.
+  function payKick(tries) {
+    if (!payReturn.active || payReturn.done) return;
+    var n = (tries === undefined) ? (payReturn.kickTries || 0) : tries;
+    payReturn.kickTries = n;
+    if (!cloud.ready) {
+      if (n > 40) {
+        paySetMsg('결제 확인을 준비하고 있어요. 잠시 후 「지금 다시 확인」을 눌러 주세요.', 'good', true);
+        return;
+      }
+      setTimeout(function () { payKick(n + 1); }, 250);
+      return;
+    }
+    if (!cloud.client) {
+      paySetMsg('지금은 네트워크에 연결할 수 없어 결제 확인을 못 했어요. 연결된 뒤 다시 확인해 주세요.', 'bad', true);
+      return;
+    }
+    if (!cloud.user) { payShowNeedLogin(); return; }
+    paySchedulePoll();
+  }
+
+  function payRefreshNow() {
+    if (!payReturn.active || payReturn.done) return;
+    payStopPolling();
+    if (!cloud.client) {
+      cloudRetry();
+      paySetMsg('결제 확인 중… 잠시만 기다려 주세요.', 'good', false);
+      setTimeout(function () { payKick(0); }, 1200);
+      return;
+    }
+    if (!cloud.user) { payKick(0); return; }
+    payReturn.polls = 0;
+    payReturn.kickTries = 0;
+    paySetMsg('결제 확인 중… 잠시만 기다려 주세요.', 'good', false);
+    cloudSyncAfterLogin(true);
+  }
+
+  function payHandleReturn() {
+    if (!payReturnRequested()) return false;
+    payReturn.active = true;
+    payReturn.done = false;
+    payReturn.polls = 0;
+    payReturn.kickTries = 0;
+    var pend = readPayPending();
+    if (pend && pend.ts && (Date.now() - pend.ts) > 6 * 3600 * 1000) pend = null;
+    payReturn.pending = pend;
+    payReturn.baseline = coinBalance();
+    payStripPaidParam();
+    openShop();
+    shopTab = 'coins';
+    updateShopState();
+    paySetMsg('결제가 완료되면 충전한 코인이 자동으로 들어와요. 잠시만 기다려 주세요…', 'good', false);
+    payKick(0);
+    return true;
+  }
 
   function updatePayNotice() {
     var note = $('shop-pay-note');
@@ -3658,11 +3884,24 @@
     box.className = 'shop-code-msg';
     box.innerHTML = '';
     if (payReady() && p.checkoutUrl) {
+      if (!cloud.client || !cloud.user) {
+        box.className = 'shop-code-msg good';
+        box.appendChild(document.createTextNode(
+          String(p.coins).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' 🪙 충전은 로그인 후 이용할 수 있어요. 로그인하면 충전한 코인이 계정에 안전하게 저장돼요. '));
+        var lg = document.createElement('a');
+        lg.href = '#';
+        lg.textContent = '로그인하기';
+        lg.addEventListener('click', function (ev) { ev.preventDefault(); openAuth(); });
+        box.appendChild(lg);
+        updatePayNotice();
+        return;
+      }
+      savePayPending(p);
       box.className = 'shop-code-msg good';
       box.appendChild(document.createTextNode(
         String(p.coins).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' 🪙 충전 · 결제 페이지에서 결제를 마치면 코인이 채워져요. '));
       var a = document.createElement('a');
-      a.href = p.checkoutUrl;
+      a.href = coinCheckoutUrl(p, cloud.user);
       a.target = '_blank';
       a.rel = 'noopener';
       a.textContent = '결제 페이지 열기';
@@ -3954,6 +4193,7 @@
         cloud.syncError = cloudErrText(res.error);
         cloud.lastError = res.error.message || String(res.error);
         updateAccountUI();
+        if (payReturn.active && !payReturn.done) paySchedulePoll();
         return;
       }
       cloud.signInSyncedFor = cloud.user ? cloud.user.id : '';
@@ -3963,10 +4203,12 @@
       if (row) applyCloudWallet(row);
       updateAccountUI();
       flushCloudPending();
+      payCheckAfterSync();
     }).catch(function (err) {
       cloud.syncing = false;
       cloud.syncError = cloudErrText(err);
       updateAccountUI();
+      if (payReturn.active && !payReturn.done) paySchedulePoll();
     });
   }
 
@@ -6859,6 +7101,19 @@
         stored: (function () { try { return localStorage.getItem(SHOP_STORAGE); } catch (e) { return null; } })()
       };
     },
+    pay: function () {
+      return {
+        active: payReturn.active, done: payReturn.done, polls: payReturn.polls, maxPolls: payReturn.maxPolls,
+        pending: payReturn.pending, baseline: payReturn.baseline,
+        msg: payReturn.msg, tone: payReturn.tone, paidParam: payReturnRequested(),
+        storedPending: readPayPending()
+      };
+    },
+    checkoutUrl: function (packId) {
+      var list = SHOP_CONFIG.coinPacks || [];
+      for (var i = 0; i < list.length; i++) if (list[i].id === packId) return coinCheckoutUrl(list[i], cloud.user);
+      return '';
+    },
     coins: coinBalance,
     addCoins: function (n) { return addCoins(n); },
     coinsForRun: coinsForRun,
@@ -7030,6 +7285,7 @@
     initBannerAd();
     updateAccountUI();
     cloudInit();
+    payHandleReturn();
     // 저장된 테마/스킨 반영 (loadShop 은 스크립트 로드 시점에 이미 실행됨)
     if (cssW > 0) buildBgSprite();
     buildDangerSprites();
