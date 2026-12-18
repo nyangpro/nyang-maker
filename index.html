@@ -376,6 +376,64 @@
   .modal-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .modal-head h2{ margin:0; font-family:var(--font-display); font-weight:400; font-size:19px; color:var(--ink); }
   .modal-sub{ margin:6px 0 0; font-size:11.5px; line-height:1.55; color:var(--ink-soft); word-break:keep-all; }
+
+  /* ---------------- SETTINGS MODAL (⚙️ 소리 · 진동 · 새 게임) ---------------- */
+  .settings-card{ width:min(100%,392px); }
+  .settings-list{ display:grid; gap:8px; margin-top:14px; }
+  .set-row{
+    display:flex; align-items:center; gap:10px; padding:10px 12px; min-height:58px;
+    border-radius:16px; background:rgba(255,255,255,.74); border:1px solid #fff;
+    box-shadow:0 3px 8px rgba(160,120,135,.1);
+  }
+  .set-ico{
+    width:34px; height:34px; flex:none; display:grid; place-items:center; border-radius:12px;
+    background:linear-gradient(150deg,#ffe6ef,#ece5ff); font-size:16px; line-height:1;
+  }
+  .set-txt{ flex:1 1 auto; min-width:0; }
+  .set-txt b{
+    display:block; font-family:var(--font-display); font-weight:400;
+    font-size:14.5px; line-height:1.25; color:var(--ink);
+  }
+  .set-txt span{
+    display:block; margin-top:2px; font-size:10.5px; line-height:1.45;
+    color:var(--ink-soft); word-break:keep-all;
+  }
+  .switch{
+    position:relative; flex:none; width:50px; height:29px; padding:0; cursor:pointer;
+    border-radius:999px; border:1px solid #e3d6e4; background:#ded2e0;
+    box-shadow:inset 0 1px 3px rgba(120,80,110,.14);
+    transition:background .18s ease, border-color .18s ease;
+  }
+  /* 손가락이 닿는 넓이를 스위치보다 조금 크게 (보이는 크기는 그대로) */
+  .switch::before{ content:''; position:absolute; inset:-7px; border-radius:999px; }
+  .switch::after{
+    content:''; position:absolute; top:2px; left:2px; width:23px; height:23px; border-radius:50%;
+    background:#fff; box-shadow:0 2px 5px rgba(120,80,110,.3);
+    transition:transform .18s ease;
+  }
+  .switch[aria-checked="true"]{ background:linear-gradient(120deg,#ff9db4,#a586ff); border-color:#ffb3c6; }
+  .switch[aria-checked="true"]::after{ transform:translateX(21px); }
+  .switch:active{ transform:scale(.97); }
+  .switch:focus-visible{ outline:2px solid var(--lav); outline-offset:2px; }
+  .set-note{
+    margin:9px 2px 0; padding:9px 12px; border-radius:12px; font-size:11px; line-height:1.55;
+    background:rgba(255,244,214,.9); border:1px solid rgba(255,214,160,.9);
+    color:#8a5a33; word-break:keep-all;
+  }
+  .set-restart{
+    width:100%; margin-top:14px; padding:12px 14px; border-radius:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    font-family:var(--font-display); font-size:15.5px; line-height:1.2; color:#7a4a63;
+    background:linear-gradient(140deg,#fff1f5,#f2ecff); border:1px solid #fff;
+    box-shadow:0 6px 16px rgba(160,115,135,.18);
+    transition:transform .12s ease, box-shadow .12s ease, background .18s ease, color .18s ease;
+  }
+  .set-restart:active{ transform:scale(.98); }
+  .set-restart:focus-visible{ outline:2px solid var(--lav); outline-offset:2px; }
+  .set-restart.armed{
+    background:linear-gradient(140deg,#ffe0e8,#ffe9cf); color:#a5345a;
+    box-shadow:0 6px 16px rgba(200,80,120,.26);
+  }
   .dex-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
   .dex-cell{
     display:flex; align-items:center; gap:6px; padding:6px 8px 6px 4px; min-width:0;
@@ -754,7 +812,7 @@
   }
   body[data-shop-theme="winter"] #hint{ background:rgba(255,255,255,.94); color:#4a6b8f; border-color:rgba(180,210,240,.8); }
 
-  /* ---------- HUD 버튼 5개(📖 🏆 🎨 🔊 ↻)가 좁은 화면에서도 한 줄에 ---------- */
+  /* ---------- HUD 버튼 4개(📖 🏆 🎨 ⚙️)가 좁은 화면에서도 한 줄에 ---------- */
   @media (max-width:400px){
     .hud-btns{ gap:5px; }
     .icon-btn{ width:33px; height:33px; font-size:15px; }
@@ -919,8 +977,7 @@
       <button id="btn-dex" class="icon-btn" type="button" aria-label="냥이 도감" title="냥이 도감">📖</button>
       <button id="btn-rank" class="icon-btn" type="button" aria-label="랭킹" title="랭킹">🏆</button>
       <button id="btn-shop" class="icon-btn" type="button" aria-label="테마·스킨 상점" title="테마·스킨 상점">🎨</button>
-      <button id="btn-mute" class="icon-btn" type="button" aria-label="소리 끄기" aria-pressed="false" title="소리 켜기/끄기">🔊</button>
-      <button id="btn-restart" class="icon-btn" type="button" aria-label="다시 시작" title="다시 시작">↻</button>
+      <button id="btn-settings" class="icon-btn" type="button" aria-label="설정" aria-haspopup="dialog" aria-expanded="false" title="설정">⚙️</button>
     </div>
 
     <div class="hud-stats">
@@ -952,6 +1009,7 @@
           <li><span class="key">클릭</span><span>마우스로 조준하고 클릭해서 드롭</span></li>
           <li><span class="key">← →</span><span>조준 이동 · <span class="key">Space</span> 드롭</span></li>
           <li><span class="key">M</span><span>소리 켜기/끄기</span></li>
+          <li><span class="key">⚙️</span><span>설정 — 소리·진동·새 게임</span></li>
         </ul>
       </div>
       <div class="panel-card">
@@ -1124,7 +1182,7 @@
       <li><b>한 손으로 짧게</b>좌우로 조준하고 손을 떼면 한 수가 끝납니다. 잠깐 기다리는 시간에도 한 판 하기 좋습니다.</li>
       <li><b>열 단계 진화</b>몽글 · 밀크냥 · 치즈냥 · 회색냥 · 삼색냥 · 턱시도냥 · 복숭아냥 · 하늘냥 · 별냥 · 냥왕까지 숨은 그림 없이 모두 만날 수 있습니다.</li>
       <li><b>기록은 기기에, 원하면 클라우드에</b>랭킹에 남기는 이름은 원하실 때만 적는 별명입니다. 점수와 기록은 내 브라우저에 저장되고, 로그인하면 코인·해금 아이템·최고 점수가 클라우드에도 안전하게 보관됩니다.</li>
-      <li><b>테마마다 다른 배경음악</b>기본 테마는 쿠션 위 낮잠 같은 오르골·마림바 연주가 흐르고, 테마를 바꾸면 그 테마에 어울리는 음악(별빛 오르골·딸기 카페 칩팝·숲속 우쿨렐레·바다 마림바·겨울 오르골·봄 피아노·노을 로파이·8비트 오락실)으로 부드럽게 바뀝니다. 상단 🔊 버튼 하나로 효과음과 함께 끌 수 있습니다.</li>
+      <li><b>테마마다 다른 배경음악</b>기본 테마는 쿠션 위 낮잠 같은 오르골·마림바 연주가 흐르고, 테마를 바꾸면 그 테마에 어울리는 음악(별빛 오르골·딸기 카페 칩팝·숲속 우쿨렐레·바다 마림바·겨울 오르골·봄 피아노·노을 로파이·8비트 오락실)으로 부드럽게 바뀝니다. 상단 ⚙️ 설정의 소리 스위치 하나로 효과음과 함께 끌 수 있습니다.</li>
       <li><b>명예의 전당</b>한 판이 끝나면 점수가 자동으로 Top 10 랭킹에 올라갑니다. 상단 🏆 버튼에서 내 기록을 모아 볼 수 있습니다.</li>
       <li><b>테마·스킨 상점</b>상단 🎨 버튼에서 배경 테마 9종과 고양이 스킨 9종을 골라 꾸밀 수 있습니다. 기본 1종씩은 무료이고, 나머지는 한 판이 끝날 때 받는 <b>🪙 코인</b>(테마 150 · 스킨 220)으로 열 수 있어요. 코인이 모자라면 상점의 🪙 코인 충전에서 코인 팩을 고를 수 있습니다(결제 연동 전에는 준비중 안내만). 고른 모습은 판을 새로 시작하지 않아도 바로 바뀝니다. 로그인하면 코인·해금 아이템이 클라우드에도 저장돼요.</li>
     </ul>
@@ -1145,8 +1203,9 @@
         <tbody>
           <tr><td class="num">조준</td><td>보드 위에서 좌우로 드래그</td><td>마우스 이동, 또는 ← → 키</td></tr>
           <tr><td class="num">드롭</td><td>손가락 떼기</td><td>클릭, 또는 Space / Enter / ↓</td></tr>
-          <tr><td class="num">다시 시작</td><td>상단 ↻ 버튼</td><td>상단 ↻ 버튼 또는 R 키</td></tr>
-          <tr><td class="num">소리 끄기</td><td>상단 🔊 버튼</td><td>상단 🔊 버튼 또는 M 키</td></tr>
+          <tr><td class="num">다시 시작</td><td>상단 ⚙️ 설정 → 🔄 새 게임</td><td>상단 ⚙️ 설정 → 🔄 새 게임 (게임오버 땐 R 키)</td></tr>
+          <tr><td class="num">소리 끄기</td><td>상단 ⚙️ 설정 → 소리</td><td>상단 ⚙️ 설정 → 소리 또는 M 키</td></tr>
+          <tr><td class="num">진동 끄기</td><td>상단 ⚙️ 설정 → 진동</td><td>상단 ⚙️ 설정 → 진동</td></tr>
           <tr><td class="num">냥이 도감</td><td>상단 📖 버튼</td><td>상단 📖 버튼 (Esc 로 닫기)</td></tr>
           <tr><td class="num">랭킹</td><td>상단 🏆 버튼</td><td>상단 🏆 버튼 (Esc 로 닫기)</td></tr>
         </tbody>
@@ -1199,9 +1258,9 @@
     <details class="faq"><summary>랭킹은 어떻게 올라가나요?</summary>
       <p>한 판이 끝나면 점수가 자동으로 이 기기의 <b>명예의 전당</b>에 기록됩니다. 점수가 높은 순서로 Top 10까지만 남고, 그보다 낮으면 기록되지 않습니다. 게임오버 화면에서 이름을 적을 수 있고, 적지 않으면 ‘냥냥이’로 저장됩니다. 이름은 언제든 다시 바꾸거나 랭킹 화면의 ‘기록 지우기’로 전부 지울 수 있으며, 서버로는 아무것도 보내지 않습니다.</p></details>
     <details class="faq"><summary>배경음악도 끌 수 있나요?</summary>
-      <p>상단 🔊 버튼(PC는 M 키) 하나로 효과음과 배경음악이 함께 꺼집니다. 브라우저가 소리를 막는 경우가 많아 배경음악은 첫 터치 뒤에 조용히 시작되고, 앱을 잠시 내려두면 멈췄다가 돌아올 때 다시 이어집니다. 테마를 바꾸면 새 테마에 어울리는 배경음악으로 부드럽게 바뀌고, 다음에 다시 열어도 고른 테마의 음악이 흐릅니다.</p></details>
+      <p>상단 ⚙️ 설정의 소리 스위치(PC는 M 키) 하나로 효과음과 배경음악이 함께 꺼집니다. 브라우저가 소리를 막는 경우가 많아 배경음악은 첫 터치 뒤에 조용히 시작되고, 앱을 잠시 내려두면 멈췄다가 돌아올 때 다시 이어집니다. 테마를 바꾸면 새 테마에 어울리는 배경음악으로 부드럽게 바뀌고, 다음에 다시 열어도 고른 테마의 음악이 흐릅니다.</p></details>
     <details class="faq"><summary>소리가 들리지 않아요.</summary>
-      <p>브라우저는 사용자의 첫 터치 전까지 소리를 막아 두는 경우가 많습니다. 게임 화면을 한 번 누르거나 드롭을 한 번 하면 소리가 켜집니다. 상단 🔊 버튼(PC는 M 키)으로 음소거 상태가 아닌지도 확인해 주세요. 아이폰은 옆면의 무음 모드에서도 소리가 나지 않을 수 있습니다.</p></details>
+      <p>브라우저는 사용자의 첫 터치 전까지 소리를 막아 두는 경우가 많습니다. 게임 화면을 한 번 누르거나 드롭을 한 번 하면 소리가 켜집니다. 상단 ⚙️ 설정에서 소리가 켜져 있는지(PC는 M 키) 확인해 주세요. 아이폰은 옆면의 무음 모드에서도 소리가 나지 않을 수 있습니다.</p></details>
     <details class="faq"><summary>게임 중에 화면이 따라 스크롤되지 않나요?</summary>
       <p>보드에서 손가락을 좌우로 끄는 동안에는 게임 조작으로만 쓰이고 페이지는 움직이지 않습니다. 게임 아래의 안내·도감·질문 영역에서는 평소처럼 위아래로 스크롤할 수 있습니다.</p></details>
     <details class="faq"><summary>광고는 어떤 형태로 표시되나요?</summary>
@@ -1268,7 +1327,7 @@
       "name": "배경음악도 끌 수 있나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "상단 🔊 버튼(PC는 M 키) 하나로 효과음과 배경음악이 함께 꺼집니다. 브라우저가 소리를 막는 경우가 많아 배경음악은 첫 터치 뒤에 조용히 시작되고, 앱을 잠시 내려두면 멈췄다가 돌아올 때 다시 이어집니다. 테마를 바꾸면 새 테마에 어울리는 배경음악으로 부드럽게 바뀌고, 다음에 다시 열어도 고른 테마의 음악이 흐릅니다."
+        "text": "상단 ⚙️ 설정의 소리 스위치(PC는 M 키) 하나로 효과음과 배경음악이 함께 꺼집니다. 브라우저가 소리를 막는 경우가 많아 배경음악은 첫 터치 뒤에 조용히 시작되고, 앱을 잠시 내려두면 멈췄다가 돌아올 때 다시 이어집니다. 테마를 바꾸면 새 테마에 어울리는 배경음악으로 부드럽게 바뀌고, 다음에 다시 열어도 고른 테마의 음악이 흐릅니다."
       }
     },
     {
@@ -1276,7 +1335,7 @@
       "name": "소리가 들리지 않아요.",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "브라우저는 사용자의 첫 터치 전까지 소리를 막아 두는 경우가 많습니다. 게임 화면을 한 번 누르거나 드롭을 한 번 하면 소리가 켜집니다. 상단 🔊 버튼(PC는 M 키)으로 음소거 상태가 아닌지도 확인해 주세요. 아이폰은 옆면의 무음 모드에서도 소리가 나지 않을 수 있습니다."
+        "text": "브라우저는 사용자의 첫 터치 전까지 소리를 막아 두는 경우가 많습니다. 게임 화면을 한 번 누르거나 드롭을 한 번 하면 소리가 켜집니다. 상단 ⚙️ 설정에서 소리가 켜져 있는지(PC는 M 키) 확인해 주세요. 아이폰은 옆면의 무음 모드에서도 소리가 나지 않을 수 있습니다."
       }
     },
     {
@@ -1314,6 +1373,40 @@
   ]
 }
 </script>
+
+<!-- ⚙️ 설정 — 소리 · 진동 · 새 게임 (상단 ⚙️ 버튼, alert/confirm 없음) -->
+<div id="settings-modal" class="modal" hidden>
+  <div class="modal-card settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-head">
+      <h2 id="settings-title">⚙️ 설정</h2>
+      <button id="btn-settings-close" class="icon-btn" type="button" aria-label="설정 닫기">✕</button>
+    </div>
+    <p class="modal-sub">소리와 진동을 켜고 끌 수 있어요. 고른 설정은 이 기기에 저장돼요.</p>
+    <div class="settings-list">
+      <div class="set-row">
+        <span class="set-ico" aria-hidden="true">🔊</span>
+        <span class="set-txt" id="set-sound-label">
+          <b>소리</b>
+          <span>효과음과 배경음악을 함께 켜고 꺼요</span>
+        </span>
+        <button id="btn-sound-switch" class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="set-sound-label" title="소리 켜기/끄기"></button>
+      </div>
+      <div class="set-row">
+        <span class="set-ico" aria-hidden="true">📳</span>
+        <span class="set-txt" id="set-vibrate-label">
+          <b>진동</b>
+          <span>냥이를 떨어뜨리거나 합칠 때 손끝으로 톡</span>
+        </span>
+        <button id="btn-vibrate-switch" class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="set-vibrate-label" title="진동 켜기/끄기"></button>
+      </div>
+    </div>
+    <p id="settings-vibrate-note" class="set-note" hidden></p>
+    <button id="btn-settings-restart" class="set-restart" type="button">
+      <span aria-hidden="true">🔄</span><span id="settings-restart-text">새 게임 시작</span>
+    </button>
+    <p id="settings-restart-note" class="set-note" hidden></p>
+  </div>
+</div>
 
 <!-- 🎨 테마 · 고양이 스킨 상점 — 100% 모달(버튼) 기반, alert/confirm/prompt 없음 -->
 <div id="shop-modal" class="modal" hidden>
@@ -1429,6 +1522,9 @@
   var COMBO_WINDOW = 2.6;
   var STORAGE_BEST = 'nyangNapCushion.best.v1';
   var STORAGE_MUTED = 'nyangMake.muted.v2';   // fresh key: sound starts ON after this update
+  var STORAGE_VIBRATE = 'nyangMake.vibrate.v1'; // 📳 haptics, ON by default
+  // 📳 진동 패턴(ms) — 짧고 기분 좋은 손끝 톡. 아이폰 사파리처럼 미지원이면 조용히 넘어갑니다.
+  var VIB = { on: 15, drop: 10, merge: 18, mergeHigh: 28, max: [30, 40, 50], over: [40, 30, 40] };
 
   // ONE physics rule set for every cat — sleeping or awake (the face is the only
   // difference). A cat is a round, soft body: shoved sideways it ROLLS, and the only
@@ -1513,7 +1609,7 @@
      DOM / RUNTIME STATE
      ============================================================ */
   var canvas, ctx, boardWrap, stageEl;
-  var scoreEl, bestEl, nextCanvas, nextNameEl, hintEl, muteBtn, dexModal;
+  var scoreEl, bestEl, nextCanvas, nextNameEl, hintEl, dexModal, settingsModal;
   var goOverlay, goScoreEl, goBestEl, goBadgeEl;
   var rankModal, rankListEl, rankEmptyEl, rankBestEl, rankClearBtn;
   var goRankEl, goRankPosEl, goRankInput;
@@ -1531,11 +1627,12 @@
   var dropCooldown = 0;
   var shake = 0;
   var dangerLevel = 0, maxAboveTime = 0;
-  var muted = false, actx = null;
+  var muted = false, vibrateOn = true, actx = null;
   var lastFrameT = 0, acc = 0, timeSec = 0;
   var hintHidden = false, hintTimer = 0;
   var activePointerId = null;
   var dexOpen = false;
+  var settingsOpen = false, settingsRestartArmed = 0;
   var rankOpen = false, pendingRankId = '', rankNameTimer = 0, rankClearArmed = 0;
   var autoWidthTried = '';
 
@@ -1561,6 +1658,17 @@
   }
   function loadMuted() {
     try { return localStorage.getItem(STORAGE_MUTED) === '1'; } catch (e) { return false; }
+  }
+  function loadVibrate() {
+    try { return localStorage.getItem(STORAGE_VIBRATE) !== '0'; } catch (e) { return true; }
+  }
+  function canVibrate() {
+    try { return !!(navigator && typeof navigator.vibrate === 'function'); } catch (e) { return false; }
+  }
+  /* 진동은 언제나 try 안에서 — 미지원 브라우저에서도 오류 0 */
+  function buzz(pattern) {
+    if (!vibrateOn) return;
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
   }
   function saveBest() {
     try { localStorage.setItem(STORAGE_BEST, String(best)); } catch (e) {}
@@ -6517,6 +6625,7 @@
       if (nt > maxTierThisRun) maxTierThisRun = nt;   // run record for the ranking
       var gain = Math.round(POINTS[nt] * mult);
       sfx('merge', nt, combo);   // first: the sound lands on the touching frame
+      buzz(nt >= 5 ? VIB.mergeHigh : VIB.merge);   // 6단계(턱시도냥) 이상은 조금 더 또렷하게
       addScore(gain);
 
       // the merged cat pops out awake with the pair's momentum, rolls a little,
@@ -6547,6 +6656,7 @@
       // two Nyang Kings → grand pop + bonus
       var bonus = Math.round(2500 * mult);
       sfx('max');
+      buzz(VIB.max);
       addScore(bonus);
       spawnBigBurst(mx, my);
       floaters.push({
@@ -6678,7 +6788,7 @@
     // turns into a short roll when it touches down
     nc.spin = rand(-1.5, 1.5);
     orbs.push(nc);
-    if (!quiet) sfx('drop');
+    if (!quiet) { sfx('drop'); buzz(VIB.drop); }
     dropCooldown = DROP_COOLDOWN;
     curTier = nextTier;
     nextTier = randDropTier();
@@ -6717,7 +6827,7 @@
     updateAccountUI();
     goOverlay.hidden = false;
     recordRank();
-    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+    buzz(VIB.over);
   }
 
   // 한 판이 끝나면 코인을 한 번만 지급합니다 (같은 판에서 gameOver 가 다시 불려도 중복 없음)
@@ -7123,6 +7233,51 @@
 
   function openDex() { dexOpen = true; if (dexModal) dexModal.hidden = false; }
   function closeDex() { dexOpen = false; if (dexModal) dexModal.hidden = true; }
+
+  /* ============================================================
+     ⚙️ 설정 모달 — 소리 · 진동 · 새 게임
+     ============================================================ */
+  function openSettings() {
+    settingsOpen = true;
+    disarmSettingsRestart();
+    renderSettings();
+    if (settingsModal) settingsModal.hidden = false;
+    var btn = $('btn-settings');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeSettings() {
+    settingsOpen = false;
+    disarmSettingsRestart();
+    if (settingsModal) settingsModal.hidden = true;
+    var btn = $('btn-settings');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function disarmSettingsRestart() {
+    if (settingsRestartArmed) { clearTimeout(settingsRestartArmed); settingsRestartArmed = 0; }
+    var b = $('btn-settings-restart'), t = $('settings-restart-text'), n = $('settings-restart-note');
+    if (b) b.classList.remove('armed');
+    if (t) t.textContent = '새 게임 시작';
+    if (n) { n.hidden = true; n.textContent = ''; }
+  }
+
+  /* 새 게임: 진행 중인 판이 있으면 한 번 더 눌러 확인합니다(실수로 판을 잃지 않도록).
+     판이 비어 있으면 바로 시작하고, 어느 쪽이든 설정 모달은 닫힙니다. */
+  function onSettingsRestart() {
+    if (state === 'playing' && !settingsRestartArmed && (score > 0 || orbs.length > 0)) {
+      settingsRestartArmed = setTimeout(disarmSettingsRestart, 3200);
+      var b = $('btn-settings-restart'), t = $('settings-restart-text'), n = $('settings-restart-note');
+      if (b) b.classList.add('armed');
+      if (t) t.textContent = '한 번 더 누르면 새 게임';
+      if (n) { n.textContent = '지금 판(' + score + '점)이 사라지고 처음부터 시작해요.'; n.hidden = false; }
+      return;
+    }
+    disarmSettingsRestart();
+    unlockAudio();
+    restart();
+    closeSettings();
+  }
 
   /* ============================================================
      RANKING UI — 🏆 명예의 전당 모달 + 게임오버 카드의 이름 칸
@@ -7801,13 +7956,30 @@
     toneSfx(kind, tier, comboN);
   }
 
+  /* ⚙️ 설정 모달의 스위치 두 개 — 소리(M 키와 같은 상태) · 진동 */
+  function renderSettingsNote() {
+    var note = $('settings-vibrate-note');
+    if (!note) return;
+    if (canVibrate()) { note.hidden = true; note.textContent = ''; return; }
+    note.textContent = '이 브라우저는 진동을 지원하지 않아요(아이폰 사파리 등). 설정은 저장되지만 실제로 울리지는 않아요.';
+    note.hidden = false;
+  }
+
+  function renderSettings() {
+    var s = $('btn-sound-switch'), v = $('btn-vibrate-switch');
+    if (s) {
+      s.setAttribute('aria-checked', muted ? 'false' : 'true');
+      s.title = muted ? '소리 켜기' : '소리 끄기';
+    }
+    if (v) {
+      v.setAttribute('aria-checked', vibrateOn ? 'true' : 'false');
+      v.title = vibrateOn ? '진동 끄기' : '진동 켜기';
+    }
+    renderSettingsNote();
+  }
+
   function renderMuteBtn() {
-    if (!muteBtn) return;
-    muteBtn.textContent = muted ? '🔇' : '🔊';
-    muteBtn.classList.toggle('off', muted);
-    muteBtn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
-    muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
-    muteBtn.title = muted ? '소리 켜기' : '소리 끄기';
+    renderSettings();
   }
 
   function toggleMute() {
@@ -7816,6 +7988,21 @@
     renderMuteBtn();
     if (!muted) { unlockAudio(); sfx('merge', 3); }
     else { silenceAll(); stopBgm(); }
+  }
+
+  function toggleVibrate() {
+    vibrateOn = !vibrateOn;
+    try { localStorage.setItem(STORAGE_VIBRATE, vibrateOn ? '1' : '0'); } catch (e) {}
+    renderSettings();
+    // 켤 때는 지원 기기에서 짧게 한 번 — 스위치가 실제로 살아 있음을 손끝으로 알려 줍니다
+    if (vibrateOn) { try { if (navigator.vibrate) navigator.vibrate(VIB.on); } catch (e) {} }
+  }
+
+  function setVibrate(on) {
+    vibrateOn = !!on;
+    try { localStorage.setItem(STORAGE_VIBRATE, vibrateOn ? '1' : '0'); } catch (e) {}
+    renderSettings();
+    return vibrateOn;
   }
 
   /* ============================================================
@@ -7905,7 +8092,7 @@
     // the release sound goes out before the layout read below, so nothing
     // between the finger lifting and the sound can push it late
     var released = dropCooldown <= 0;
-    if (released) sfx('drop');
+    if (released) { sfx('drop'); buzz(VIB.drop); }
     aimX = worldXFromEvent(e);
     dropAt(aimX, released);
   }
@@ -7927,6 +8114,10 @@
     }
     if (e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (!gameFrameInView()) return;
+    if (settingsOpen) {
+      if (e.key === 'Escape' || e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); closeSettings(); }
+      return;
+    }
     if (shopOpen) {
       if (e.key === 'Escape' || e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); closeShop(); }
       return;
@@ -7966,7 +8157,7 @@
     timeSec += dt;
     try {
       // 상점·로그인 모달을 보는 동안에는 판을 잠시 멈춥니다 (돌아오면 그대로 이어짐)
-      if (!shopOpen && !authOpen) update(dt);
+      if (!shopOpen && !authOpen && !settingsOpen) update(dt);
       render(timeSec);
     } catch (err) {
       if (window.__nyangErrors && window.__nyangErrors.length < 40) {
@@ -7989,7 +8180,9 @@
         dropCooldown: dropCooldown, dangerLevel: dangerLevel, maxAboveTime: maxAboveTime,
         dangerLimit: DANGER_LIMIT, dangerY: DANGER_Y, dropY: DROP_Y,
         worldW: WORLD_W, worldH: WORLD_H, cssW: cssW, cssH: cssH, dpr: dpr, scale: scale,
-        muted: muted, physTime: physTime, orbsLength: orbs.length,
+        muted: muted, sound: !muted, vibrate: vibrateOn, vibrateSupported: canVibrate(),
+        settingsOpen: settingsOpen, restartArmed: !!settingsRestartArmed,
+        physTime: physTime, orbsLength: orbs.length,
         audio: {
           primed: sfxPrimed, muted: muted, bank: Object.keys(sfxBank || {}),
           mode: (actx && webBank && actx.state === 'running') ? 'web'
@@ -8056,6 +8249,11 @@
     restart: restart,
     openDex: openDex,
     closeDex: closeDex,
+    openSettings: openSettings,
+    closeSettings: closeSettings,
+    toggleVibrate: toggleVibrate,
+    setVibrate: setVibrate,
+    buzz: buzz,
     openRank: openRank,
     closeRank: closeRank,
     openShop: openShop,
@@ -8140,7 +8338,7 @@
     nextCanvas = $('next-canvas');
     nextNameEl = $('next-name');
     hintEl = $('hint');
-    muteBtn = $('btn-mute');
+    settingsModal = $('settings-modal');
     dexModal = $('dex-modal');
     goOverlay = $('gameover');
     goScoreEl = $('go-score');
@@ -8159,6 +8357,7 @@
 
     best = loadBest();          // read only — never written on load
     muted = loadMuted();        // sound is ON unless the toggle was used
+    vibrateOn = loadVibrate();  // 📳 vibration is ON unless the switch was turned off
     buildSoundBank();           // small WAVs for <audio> playback (iPhone included)
     bestEl.textContent = String(best);
     scoreEl.textContent = '0';
@@ -8177,8 +8376,12 @@
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     window.addEventListener('keydown', onKeyDown);
 
-    $('btn-restart').addEventListener('click', function (e) { unlockAudio(); restart(); e.currentTarget.blur(); });
-    $('btn-mute').addEventListener('click', function (e) { unlockAudio(); toggleMute(); e.currentTarget.blur(); });
+    $('btn-settings').addEventListener('click', function (e) { unlockAudio(); openSettings(); e.currentTarget.blur(); });
+    $('btn-settings-close').addEventListener('click', closeSettings);
+    if (settingsModal) settingsModal.addEventListener('click', function (e) { if (e.target === settingsModal) closeSettings(); });
+    $('btn-sound-switch').addEventListener('click', function (e) { e.currentTarget.blur(); unlockAudio(); toggleMute(); });
+    $('btn-vibrate-switch').addEventListener('click', function (e) { e.currentTarget.blur(); toggleVibrate(); });
+    $('btn-settings-restart').addEventListener('click', function (e) { e.currentTarget.blur(); onSettingsRestart(); });
     $('btn-dex').addEventListener('click', function (e) { unlockAudio(); openDex(); e.currentTarget.blur(); });
     $('btn-shop').addEventListener('click', function (e) { unlockAudio(); openShop(); e.currentTarget.blur(); });
     $('btn-shop-close').addEventListener('click', closeShop);
