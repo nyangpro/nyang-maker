@@ -1658,7 +1658,7 @@
   var SHOP_CONFIG = {
     storageKey: SHOP_STORAGE,
     // ★ 'none' = 결제 연동 전(안내만) | 'checkout' = 코인팩 checkoutUrl(Polar Checkout Link)로 이동
-    //   결제사: Polar (sandbox 테스트 링크 — 실제 청구 없음. 라이브 전환 시 production 결제 링크로 교체)
+    //   결제사: Polar 실결제(Production) — 아래 Checkout Link 는 실제 카드 청구가 일어나는 링크입니다.
     paymentProvider: 'checkout',
     currency: '₩',
     // 결제 완료 후 돌아올 주소 (Polar Checkout Link 의 success_url 로 설정되어 있음: …/?paid=1)
@@ -1668,10 +1668,10 @@
     // 코인 충전 팩 — checkoutUrl 을 채우고 paymentProvider 를 'checkout' 으로 바꾸면
     //   팩을 누를 때 결제 페이지 링크가 열립니다 (창을 스크립트로 열지 않음).
     coinPacks: [
-      { id: 'coin150', coins: 150, price: 1500, name: '가볍게 한 팩', tag: '', checkoutUrl: 'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_SOgrvwjtw7H7NaFib02uQy0aJKDAHiVyyyk6820NnKA/redirect' },
-      { id: 'coin350', coins: 350, price: 3000, name: '넉넉하게', tag: '인기', checkoutUrl: 'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_xKv4t5RCPKhG00ic4ETzzyZPnuPbE3kIw8v4Q14Ifga/redirect' },
-      { id: 'coin1000', coins: 1000, price: 7900, name: '푸짐하게', tag: '이득', checkoutUrl: 'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_f08sP9zNT8qRBZjzN8jtN7Q2W0ElwxPMHTrNp2tmRUu/redirect' },
-      { id: 'coin2000', coins: 2000, price: 14900, name: '가장 이득', tag: '올인원', checkoutUrl: 'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_vVkN1wPrFC749eXEmCuSLgWxR1CtaIsNNDsRF0svqSD/redirect' }
+      { id: 'coin150', coins: 150, price: 1500, name: '가볍게 한 팩', tag: '', checkoutUrl: 'https://buy.polar.sh/polar_cl_4Y2yNazlylwPD4SuxqF0WXmsJWf7pi6pk3l3c3huW6c' },
+      { id: 'coin350', coins: 350, price: 3000, name: '넉넉하게', tag: '인기', checkoutUrl: 'https://buy.polar.sh/polar_cl_DqWR8pr74HUZV1Ot00O9a0hvXY5APGgCJCMkb00pdvl' },
+      { id: 'coin1000', coins: 1000, price: 7900, name: '푸짐하게', tag: '이득', checkoutUrl: 'https://buy.polar.sh/polar_cl_R7df8V3pVp3a32fklj5OaFPfJosufGwSqOkQy3IdkZB' },
+      { id: 'coin2000', coins: 2000, price: 14900, name: '가장 이득', tag: '올인원', checkoutUrl: 'https://buy.polar.sh/polar_cl_QYodLptxfZDziKRtCzf6E1vwdMETInMBcz8vL3jmCQU' }
     ],
     items: {}                     // 아래 THEMES / SKINS 가 채웁니다 (id → 아이템)
   };
