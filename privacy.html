@@ -108,7 +108,7 @@
     <p><strong>수집하지 않는 정보</strong>:</p>
     <ul>
       <li>이름, 전화번호, 생년월일, 성별, 주소, 위치 정보(GPS), 연락처, 사진, 마이크·카메라 접근</li>
-      <li>비밀번호, 카드·계좌 정보 — 상점의 코인 충전은 아직 결제가 연결되어 있지 않아 카드 정보를 받지 않습니다. 결제가 연결되면 결제는 결제대행사(예: Lemon Squeezy) 페이지에서 이뤄지고 사이트는 카드 정보를 저장하지 않습니다.</li>
+      <li>비밀번호, 카드·계좌 정보 — 상점의 코인 충전 결제는 결제대행사 Polar(Polar Software, Inc.)의 결제 페이지에서 이뤄지며, 사이트는 카드 정보를 저장하지 않습니다. 결제가 완료되면 주문 번호·결제대행사·충전한 코인 양·충전할 계정의 사용자 ID만 주문 기록으로 저장됩니다.</li>
       <li>로그인하지 않은 이용자의 게임 플레이 내용을 서버에 기록하는 계정·랭킹 시스템</li>
     </ul>
     <p>사이트에는 회원가입 양식이 없습니다. 랭킹에 남기는 이름은 원하실 때만 적는 별명이며, 다른 사람에게 보내지지 않고 이 브라우저 안에만 남습니다.</p>
@@ -178,7 +178,7 @@
         <li>Your game progress — coin balance, unlocked background themes and cat skins, the theme and skin you have equipped, best score, and the time the record was last updated</li>
         <li>If you choose Google sign-in, Google handles the authentication and the site receives only your email address and account identifier from Google. Email sign-in uses a one-time sign-in link and code sent to your email — no password. The site never receives or stores passwords.</li>
       </ul>
-      <p><strong>We do not collect</strong>: your name, phone number, birthday, gender, postal address, GPS location, contacts, photos, microphone or camera data, passwords, or card details. Payment for coin top-ups in the shop is not connected yet: coins are earned by playing and spent inside your browser, and no card details are collected. When payment is connected, checkout happens on the payment provider's own page (for example Lemon Squeezy) and this site never stores card details. There is no sign-up form, and no server-side ranking or account system for players who have not signed in. The nickname shown in the local ranking is an optional alias you type, kept only in your own browser and never sent anywhere.</p>
+      <p><strong>We do not collect</strong>: your name, phone number, birthday, gender, postal address, GPS location, contacts, photos, microphone or camera data, passwords, or card details. Coin top-up payments in the shop are processed on the payment provider's own checkout page by Polar (Polar Software, Inc.), and this site never stores card details. When a payment completes, only the order ID, payment provider, number of coins, and the user ID of the account to credit are stored as an order record. There is no sign-up form, and no server-side ranking or account system for players who have not signed in. The nickname shown in the local ranking is an optional alias you type, kept only in your own browser and never sent anywhere.</p>
 
       <h2>3. Optional sign-in and cloud save (Supabase)</h2>
       <p>Sign-in and cloud save use <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a>. While you are signed in, the values above are stored in your account's cloud wallet (the <code>player_wallets</code> table) so you can continue on another device with the same account: email address, account identifier, coins, unlocked themes and skins, equipped theme and skin, best score, and the last-updated time.</p>
