@@ -16,7 +16,7 @@
        (finalize-url.sh <주소> <이메일> 처럼 두 번째 인자로 함께 바꿀 수 있습니다)
      ============================================================ -->
 <title>냥이 만들기 — 무료 고양이 머지 퍼즐 게임</title>
-<meta name="description" content="냥이 만들기를 설치 없이 브라우저에서 바로 즐기세요. 같은 고양이를 합쳐 몽글에서 냥왕까지 10단계로 키우는 무료 머지 퍼즐 게임입니다. 모바일과 PC 모두 지원하고, 최고 점수는 기기에만 저장됩니다.">
+<meta name="description" content="냥이 만들기를 설치 없이 브라우저에서 바로 즐기세요. 같은 고양이를 합쳐 몽글에서 냥왕까지 10단계로 키우는 무료 머지 퍼즐 게임입니다. 모바일과 PC를 지원하고, 기록은 기기에 저장되며 로그인하면 클라우드에도 안전하게 보관됩니다.">
 <meta name="keywords" content="냥이 만들기, 고양이 게임, 머지 퍼즐, 합치기 게임, 무료 웹게임, HTML5 게임, 캐주얼 게임, 고양이 퍼즐, 수리카 게임">
 <meta name="robots" content="index,follow">
 <meta name="author" content="냥이 만들기">
@@ -566,6 +566,102 @@
     color:#8a7694; background:rgba(255,255,255,.66); border:1px dashed #e8d8e2; word-break:keep-all;
   }
   .shop-note.ready{ color:#3f9163; }
+
+  /* ---------- 👤 로그인 · 내 계정 (선택형 클라우드 저장) ---------- */
+  .shop-account{
+    margin-top:8px; padding:7px 8px 7px 10px; border-radius:14px;
+    display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap;
+    background:rgba(255,255,255,.74); border:1px solid #fff;
+    box-shadow:0 3px 9px rgba(160,120,140,.10);
+  }
+  .shop-account .acct-ico{ flex:none; font-size:14px; line-height:1; }
+  .shop-account .acct-text{
+    flex:1 1 90px; min-width:0; font-size:10.5px; line-height:1.4; color:#7d6a8c; word-break:keep-all;
+  }
+  .shop-account .acct-text b{
+    display:block; font-weight:800; font-size:11px; color:var(--ink);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
+  }
+  .shop-account .acct-text small{ display:block; font-size:9.5px; line-height:1.35; color:#9a8aa6; }
+  .acct-btn{
+    flex:none; border:none; cursor:pointer; border-radius:999px; padding:6px 11px;
+    font-family:var(--font-display); font-size:12px; line-height:1.2; color:#fff;
+    background:linear-gradient(135deg,#ff9bb2,#b48cff);
+    box-shadow:0 3px 8px rgba(170,120,200,.26);
+  }
+  .acct-btn:active{ transform:scale(.95); }
+  .acct-btn:focus-visible{ outline:2px solid var(--lav); outline-offset:2px; }
+  .acct-btn.ghost{ background:#fff; color:#8b7694; box-shadow:none; border:1px solid #ead9e3; }
+  .acct-btn[disabled]{ opacity:.55; cursor:default; }
+  .go-account{
+    margin-top:7px; width:100%; display:flex; align-items:center; justify-content:center; gap:5px;
+    padding:7px 9px; border-radius:13px; border:1px dashed #dcc8e6; cursor:pointer;
+    background:rgba(255,255,255,.62); color:#7d6a8c; font-family:inherit;
+    font-size:10.5px; line-height:1.35; word-break:keep-all;
+  }
+  .go-account b{ font-weight:800; color:var(--ink); }
+  .go-account:active{ transform:scale(.97); }
+  .go-account:focus-visible{ outline:2px solid var(--lav); outline-offset:2px; }
+  .go-account.on{ border-style:solid; border-color:#cfe8d8; background:linear-gradient(120deg,#f4fff8,#f2f7ff); color:#4d7a62; }
+  .auth-card{ width:min(100%,420px); }
+  .auth-step{ margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+  .auth-notice{
+    margin:8px 0 0; padding:8px 10px; border-radius:12px; font-size:11px; line-height:1.5; word-break:keep-all;
+    background:rgba(255,246,230,.9); border:1px solid #ffe1b8; color:#9a6a2a;
+  }
+  .auth-notice.bad{ background:rgba(255,236,242,.92); border-color:#ffc9d9; color:#b3456b; }
+  .auth-notice.good{ background:rgba(236,249,240,.92); border-color:#bfe6cc; color:#2f7a52; }
+  .auth-oauth{
+    display:flex; align-items:center; justify-content:center; gap:7px; width:100%; min-height:44px;
+    padding:11px 14px; border-radius:14px; border:1.5px solid #e6d8ec; cursor:pointer;
+    background:#fff; color:#4a3355; font-family:var(--font-display); font-size:14.5px; line-height:1.2;
+    box-shadow:0 4px 10px rgba(160,120,150,.12);
+  }
+  .auth-oauth:active{ transform:scale(.97); }
+  .auth-oauth:focus-visible{ outline:2px solid var(--lav); outline-offset:2px; }
+  .auth-oauth[disabled]{ opacity:.5; cursor:default; }
+  .auth-oauth .g-ico{ font-weight:800; color:#4285f4; font-family:Arial,sans-serif; }
+  .auth-or{ display:flex; align-items:center; gap:8px; margin:2px 0; font-size:10px; color:#b1a0ba; }
+  .auth-or::before, .auth-or::after{ content:''; flex:1 1 auto; height:1px; background:#eaddea; }
+  .auth-field{ display:flex; flex-direction:column; gap:4px; }
+  .auth-field label{ font-size:10.5px; font-weight:800; letter-spacing:.3px; color:#8a7694; }
+  .auth-field input{
+    width:100%; padding:10px 12px; border-radius:12px; border:1.5px solid #f0dcc8; background:#fffdf8;
+    color:var(--ink); font-family:inherit; font-size:16px; line-height:1.2; outline:none;
+    -webkit-appearance:none; appearance:none;
+  }
+  .auth-field input:focus{ border-color:#f3b6c8; box-shadow:0 0 0 3px rgba(255,170,195,.24); }
+  .auth-btn{
+    width:100%; min-height:42px; padding:10px 14px; border:none; border-radius:13px; cursor:pointer;
+    font-family:var(--font-display); font-size:14.5px; color:#fff; line-height:1.2;
+    background:linear-gradient(135deg,#ff8aa5 0%,#ff7d9c 35%,#a586ff 100%);
+    box-shadow:0 6px 14px rgba(232,90,128,.26);
+  }
+  .auth-btn:active{ transform:scale(.97); }
+  .auth-btn:focus-visible{ outline:2px solid var(--lav); outline-offset:2px; }
+  .auth-btn.sub{ background:#fff; color:#7a5f80; border:1.5px solid #e6d8ec; box-shadow:none; }
+  .auth-btn[disabled]{ opacity:.5; cursor:default; }
+  .auth-account-box{
+    margin-top:10px; padding:12px 12px; border-radius:16px; display:flex; flex-direction:column; gap:7px;
+    background:rgba(255,255,255,.78); border:1px solid #fff; box-shadow:0 4px 12px rgba(160,120,140,.10);
+  }
+  .auth-account-mail{ display:flex; align-items:center; gap:7px; min-width:0; }
+  .auth-account-mail span.ico{ flex:none; font-size:16px; }
+  .auth-account-mail b{
+    min-width:0; font-family:var(--font-display); font-weight:400; font-size:15px; color:var(--ink);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .auth-status-line{ margin:0; font-size:10.5px; line-height:1.5; color:#8a7694; word-break:keep-all; }
+  .auth-status-line.ok{ color:#3f9163; font-weight:700; }
+  .auth-status-line.bad{ color:#c2567e; font-weight:700; }
+  .auth-row{ display:flex; gap:6px; flex-wrap:wrap; }
+  .auth-row .auth-btn{ flex:1 1 110px; width:auto; font-size:13px; padding:9px 10px; }
+  .auth-privacy{ margin:8px 0 0; font-size:9.5px; line-height:1.5; color:#a89ab0; word-break:keep-all; }
+  @media (max-width:359px){
+    .auth-oauth{ font-size:13.5px; padding:10px 12px; }
+    .auth-btn{ font-size:13.5px; }
+    .acct-btn{ font-size:11.5px; padding:6px 9px; }
+  }
   @media (max-width:359px){
     .shop-thumb{ width:70px; height:58px; border-radius:11px; }
     .shop-info > b{ font-size:12.5px; }
@@ -879,6 +975,9 @@
             <span class="go-coin-earn" id="go-coin-earn">+<b id="go-earn">0</b> 🪙 획득!</span>
             <span class="go-coin-total">보유 <b id="go-coins-total">0</b> 🪙</span>
           </div>
+          <button id="btn-go-account" class="go-account" type="button">
+            <span aria-hidden="true">👤</span><span id="go-account-text">로그인하면 코인·스킨이 안전하게 저장돼요</span>
+          </button>
           <div class="go-rank" id="go-rank" hidden>
             <span class="go-rank-pos" id="go-rank-pos">🏆 랭킹 1위!</span>
             <label class="go-rank-name" for="go-rank-input">
@@ -1006,18 +1105,18 @@
   </nav>
 
   <section class="card">
-    <p class="eyebrow">무료 브라우저 게임 · 설치 없음 · 회원가입 없음</p>
+    <p class="eyebrow">무료 브라우저 게임 · 설치 없음 · 로그인은 선택</p>
     <h2>같은 냥이를 합쳐, 몽글에서 냥왕까지</h2>
     <p>「냥이 만들기」는 푹신한 쿠션 위에 고양이를 떨어뜨리고, 같은 고양이끼리 만나게 해서 한 단계 더 큰 고양이로 합치는 캐주얼 퍼즐 게임입니다. 가장 작은 <strong>몽글</strong>부터 황금 왕관을 쓴 <strong>냥왕</strong>까지 열 단계의 고양이가 있고, 합쳐질 때마다 털색과 무늬, 표정이 조금씩 달라집니다.</p>
     <p>규칙은 단순하지만 쿠션 위의 고양이는 공처럼 동그랗게 굴러다닙니다. 그래서 같은 고양이를 만들었다고 끝이 아니라, <strong>어디에 떨어뜨려 굴릴지</strong>가 점수를 가릅니다. 잠든 고양이는 말랑한 발판이 되어 주고, 무너지기 직전의 아슬아슬한 순간에 큰 고양이를 만들면 한 판이 단번에 뒤집힙니다.</p>
     <ul class="feature-grid">
-      <li><b>설치 없이 바로</b>앱스토어도 로그인도 필요 없습니다. 브라우저만 있으면 PC·아이폰·안드로이드 어디서든 같은 게임을 즐길 수 있습니다.</li>
+      <li><b>설치 없이 바로</b>앱스토어도 회원가입도 필요 없습니다. 브라우저만 있으면 PC·아이폰·안드로이드 어디서든 같은 게임을 즐길 수 있습니다. 로그인(Google·이메일)은 원하실 때만 하는 선택이에요.</li>
       <li><b>한 손으로 짧게</b>좌우로 조준하고 손을 떼면 한 수가 끝납니다. 잠깐 기다리는 시간에도 한 판 하기 좋습니다.</li>
       <li><b>열 단계 진화</b>몽글 · 밀크냥 · 치즈냥 · 회색냥 · 삼색냥 · 턱시도냥 · 복숭아냥 · 하늘냥 · 별냥 · 냥왕까지 숨은 그림 없이 모두 만날 수 있습니다.</li>
-      <li><b>기록은 기기에만</b>랭킹에 남기는 이름은 원하실 때만 적는 별명입니다. 점수와 기록은 내 브라우저에만 조용히 저장됩니다.</li>
+      <li><b>기록은 기기에, 원하면 클라우드에</b>랭킹에 남기는 이름은 원하실 때만 적는 별명입니다. 점수와 기록은 내 브라우저에 저장되고, 로그인하면 코인·해금 아이템·최고 점수가 클라우드에도 안전하게 보관됩니다.</li>
       <li><b>포근한 배경음악</b>쿠션 위 낮잠 같은 오르골·마림바 연주가 반복 재생됩니다. 상단 🔊 버튼 하나로 효과음과 함께 끌 수 있습니다.</li>
       <li><b>명예의 전당</b>한 판이 끝나면 점수가 자동으로 Top 10 랭킹에 올라갑니다. 상단 🏆 버튼에서 내 기록을 모아 볼 수 있습니다.</li>
-      <li><b>테마·스킨 상점</b>상단 🎨 버튼에서 배경 테마 9종과 고양이 스킨 9종을 골라 꾸밀 수 있습니다. 기본 1종씩은 무료이고, 나머지는 한 판이 끝날 때 받는 <b>🪙 코인</b>(테마 150 · 스킨 220)으로 열 수 있어요. 코인이 모자라면 상점의 🪙 코인 충전에서 코인 팩을 고를 수 있습니다(결제 연동 전에는 준비중 안내만). 고른 모습은 판을 새로 시작하지 않아도 바로 바뀝니다.</li>
+      <li><b>테마·스킨 상점</b>상단 🎨 버튼에서 배경 테마 9종과 고양이 스킨 9종을 골라 꾸밀 수 있습니다. 기본 1종씩은 무료이고, 나머지는 한 판이 끝날 때 받는 <b>🪙 코인</b>(테마 150 · 스킨 220)으로 열 수 있어요. 코인이 모자라면 상점의 🪙 코인 충전에서 코인 팩을 고를 수 있습니다(결제 연동 전에는 준비중 안내만). 고른 모습은 판을 새로 시작하지 않아도 바로 바뀝니다. 로그인하면 코인·해금 아이템이 클라우드에도 저장돼요.</li>
     </ul>
   </section>
 
@@ -1084,9 +1183,9 @@
   <section id="faq" class="card">
     <h2>자주 묻는 질문</h2>
     <details class="faq"><summary>설치나 회원가입이 필요한가요?</summary>
-      <p>아니요. 「냥이 만들기」는 웹브라우저에서 바로 실행되는 게임이라 설치 파일도, 앱스토어도, 계정도 필요 없습니다. 이름이나 이메일을 묻는 화면 자체가 없습니다.</p></details>
+      <p>아니요. 「냥이 만들기」는 웹브라우저에서 바로 실행되는 게임이라 설치 파일도, 앱스토어도, 회원가입도 필요 없습니다. 로그인(Google 또는 이메일 코드)은 코인·테마·스킨·최고 점수를 클라우드에 보관하고 싶을 때만 하는 선택이고, 로그인하지 않아도 모든 기능을 그대로 쓸 수 있습니다.</p></details>
     <details class="faq"><summary>최고 점수는 어디에 저장되나요?</summary>
-      <p>최고 점수, 소리 설정, 이 기기에 저장되는 랭킹(직접 적으신 이름과 점수), 그리고 상점에서 고른 배경 테마·고양이 스킨과 보유 코인(연 아이템 포함)만 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 서버로는 아무것도 보내지 않습니다. 그래서 브라우저나 기기를 바꾸면 점수와 꾸민 모습은 이어지지 않고, 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다.</p></details>
+      <p>최고 점수, 소리 설정, 이 기기에 저장되는 랭킹(직접 적으신 이름과 점수), 그리고 상점에서 고른 배경 테마·고양이 스킨과 보유 코인(연 아이템 포함)은 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 로그인하지 않으면 서버로 아무것도 보내지 않고, 브라우저나 기기를 바꾸면 점수와 꾸민 모습은 이어지지 않으며 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다. Google 또는 이메일로 로그인하면 코인·해금 아이템·테마·스킨·최고 점수가 클라우드에 저장되어 다른 기기에서도 이어서 즐길 수 있습니다.</p></details>
     <details class="faq"><summary>랭킹은 어떻게 올라가나요?</summary>
       <p>한 판이 끝나면 점수가 자동으로 이 기기의 <b>명예의 전당</b>에 기록됩니다. 점수가 높은 순서로 Top 10까지만 남고, 그보다 낮으면 기록되지 않습니다. 게임오버 화면에서 이름을 적을 수 있고, 적지 않으면 ‘냥냥이’로 저장됩니다. 이름은 언제든 다시 바꾸거나 랭킹 화면의 ‘기록 지우기’로 전부 지울 수 있으며, 서버로는 아무것도 보내지 않습니다.</p></details>
     <details class="faq"><summary>배경음악도 끌 수 있나요?</summary>
@@ -1100,7 +1199,7 @@
     <details class="faq"><summary>게임이 느리게 느껴져요.</summary>
       <p>고양이들이 부딪히며 굴러가는 것을 매 순간 계산하는 게임이라, 오래된 기기에서는 다른 탭을 닫고 브라우저를 최신 버전으로 두면 훨씬 부드럽게 돌아갑니다. 아이폰의 저전력 모드도 화면 갱신을 늦출 수 있습니다.</p></details>
     <details class="faq"><summary>다른 기기에서 이어서 할 수 있나요?</summary>
-      <p>계정 기능이 없어서 최고 점수는 기기별로 따로 쌓입니다. 같은 주소를 열면 어느 기기에서든 처음부터 다시 즐길 수 있습니다.</p></details>
+      <p>로그인하지 않으면 최고 점수는 기기별로 따로 쌓입니다. 상점의 👤 로그인에서 Google 또는 이메일로 로그인하면 코인·해금 아이템·테마·스킨·최고 점수가 클라우드에 저장되어, 다른 기기에서 같은 계정으로 로그인했을 때 이어서 즐길 수 있습니다.</p></details>
   </section>
 
   <section id="contact" class="card">
@@ -1131,9 +1230,9 @@
   "@type": "FAQPage",
   "mainEntity": [
     { "@type": "Question", "name": "설치나 회원가입이 필요한가요?",
-      "acceptedAnswer": { "@type": "Answer", "text": "아니요. 「냥이 만들기」는 웹브라우저에서 바로 실행되는 게임이라 설치 파일도, 앱스토어도, 계정도 필요 없습니다. 이름이나 이메일을 묻는 화면 자체가 없습니다." } },
+      "acceptedAnswer": { "@type": "Answer", "text": "아니요. 「냥이 만들기」는 웹브라우저에서 바로 실행되는 게임이라 설치 파일도, 앱스토어도, 회원가입도 필요 없습니다. 로그인(Google 또는 이메일 코드)은 코인·테마·스킨·최고 점수를 클라우드에 보관하고 싶을 때만 하는 선택이고, 로그인하지 않아도 모든 기능을 그대로 쓸 수 있습니다." } },
     { "@type": "Question", "name": "최고 점수는 어디에 저장되나요?",
-      "acceptedAnswer": { "@type": "Answer", "text": "최고 점수, 소리 설정, 이 기기에 저장되는 랭킹(직접 적으신 이름과 점수), 상점에서 고른 배경 테마·고양이 스킨과 보유 코인만 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 서버로는 아무것도 보내지 않습니다. 그래서 브라우저나 기기를 바꾸면 점수와 꾸민 모습은 이어지지 않고, 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다." } },
+      "acceptedAnswer": { "@type": "Answer", "text": "최고 점수, 소리 설정, 이 기기에 저장되는 랭킹(직접 적으신 이름과 점수), 상점에서 고른 배경 테마·고양이 스킨과 보유 코인은 사용하시는 브라우저의 로컬 저장소(localStorage)에 저장합니다. 로그인하지 않으면 서버로 아무것도 보내지 않고, 브라우저나 기기를 바꾸면 점수와 꾸민 모습은 이어지지 않으며 방문 기록·사이트 데이터를 지우면 기록도 함께 사라집니다. Google 또는 이메일로 로그인하면 코인·해금 아이템·테마·스킨·최고 점수가 클라우드에 저장되어 다른 기기에서도 이어서 즐길 수 있습니다." } },
     { "@type": "Question", "name": "랭킹은 어떻게 올라가나요?",
       "acceptedAnswer": { "@type": "Answer", "text": "한 판이 끝나면 점수가 자동으로 이 기기의 명예의 전당에 기록됩니다. 점수가 높은 순서로 Top 10까지만 남습니다. 게임오버 화면에서 이름을 적을 수 있고, 적지 않으면 '냥냥이'로 저장됩니다. 랭킹 화면의 '기록 지우기'로 전부 지울 수 있으며, 서버로는 아무것도 보내지 않습니다." } },
     { "@type": "Question", "name": "배경음악도 끌 수 있나요?",
@@ -1155,7 +1254,13 @@
       <h2 id="shop-title">🎨 테마·고양이 스킨 상점</h2>
       <button id="btn-shop-close" class="icon-btn" type="button" aria-label="상점 닫기">✕</button>
     </div>
-    <p class="modal-sub">냥이 쿠션과 냥이 옷을 골라 보세요. 한 판이 끝나면 점수만큼 <b>🪙 코인</b>을 받아요. 고른 테마·스킨은 이 기기에 저장되고, 게임 도중에 바꿔도 판이 초기화되지 않아요.</p>
+    <p class="modal-sub">냥이 쿠션과 냥이 옷을 골라 보세요. 한 판이 끝나면 점수만큼 <b>🪙 코인</b>을 받아요. 고른 테마·스킨은 이 기기에 저장되고, 로그인하면 클라우드에도 안전하게 저장돼요. 게임 도중에 바꿔도 판이 초기화되지 않아요.</p>
+    <div id="shop-account" class="shop-account">
+      <span class="acct-ico" id="shop-account-ico" aria-hidden="true">👤</span>
+      <span class="acct-text" id="shop-account-text">로그인하면 코인·스킨이 클라우드에 안전하게 저장돼요</span>
+      <button id="btn-account-open" class="acct-btn" type="button">로그인</button>
+      <button id="btn-account-logout" class="acct-btn ghost" type="button" hidden>로그아웃</button>
+    </div>
     <div id="shop-wallet" class="shop-wallet">
       <span class="shop-wallet-bal"><span class="coin-ico" aria-hidden="true">🪙</span><b id="shop-coins">0</b><span class="coin-unit">코인</span></span>
       <button id="btn-shop-charge" class="shop-charge" type="button">＋ 코인 충전</button>
@@ -1178,6 +1283,52 @@
       <p id="shop-pay-msg" class="shop-code-msg" role="status" aria-live="polite" hidden></p>
       <p id="shop-pay-note" class="shop-note">결제 연동 준비중 · 곧 카드·간편결제로 충전할 수 있어요!</p>
       <div class="coin-earn-tip">🎮 한 판 코인 = 점수 ÷ 100 (최소 5) + 높은 단계 보너스</div>
+    </div>
+  </div>
+</div>
+
+<!-- 👤 로그인 · 내 계정 — 선택형 클라우드 저장 (Supabase Auth) -->
+<div id="auth-modal" class="modal" hidden>
+  <div class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal-head">
+      <h2 id="auth-title">👤 로그인 · 내 계정</h2>
+      <button id="btn-auth-close" class="icon-btn" type="button" aria-label="로그인 창 닫기">✕</button>
+    </div>
+    <p class="modal-sub">로그인은 선택이에요. 하지 않아도 이 기기에 그대로 저장되고, 로그인하면 코인·해금한 테마·스킨·최고 점수가 클라우드에 안전하게 보관돼 다른 기기에서도 이어서 할 수 있어요.</p>
+
+    <div id="auth-login-view">
+      <p id="auth-offline" class="auth-notice" hidden></p>
+      <button id="btn-auth-retry" class="auth-btn sub" type="button" style="margin-top:6px;" hidden>다시 시도</button>
+      <p id="auth-msg" class="auth-notice" role="status" aria-live="polite" hidden></p>
+      <div id="auth-login-body">
+        <div class="auth-step">
+          <button id="btn-auth-google" class="auth-oauth" type="button"><span class="g-ico" aria-hidden="true">G</span> Google로 로그인</button>
+          <div class="auth-or">또는 이메일로</div>
+          <div class="auth-field">
+            <label for="auth-email">이메일 주소</label>
+            <input id="auth-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" aria-label="로그인할 이메일 주소">
+          </div>
+          <button id="btn-auth-otp" class="auth-btn" type="button">이메일로 로그인 코드 받기</button>
+          <div id="auth-code-box" class="auth-field" hidden>
+            <label for="auth-code">메일에 온 로그인 코드</label>
+            <input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6자리 코드" aria-label="메일로 받은 로그인 코드">
+            <button id="btn-auth-verify" class="auth-btn sub" type="button">코드로 로그인</button>
+          </div>
+        </div>
+      </div>
+      <p class="auth-privacy">로그인하면 이메일 주소와 게임 진행(코인·해금 아이템·최고 점수)이 Supabase에 저장됩니다. 비밀번호는 받지 않으며, Google 로그인은 Google 계정으로 인증됩니다.</p>
+    </div>
+
+    <div id="auth-account-view" hidden>
+      <div class="auth-account-box">
+        <div class="auth-account-mail"><span class="ico" aria-hidden="true">☁️</span><b id="auth-user-email">-</b></div>
+        <p id="auth-sync-status" class="auth-status-line">클라우드에 연결됐어요.</p>
+        <div class="auth-row">
+          <button id="btn-auth-sync" class="auth-btn sub" type="button">지금 동기화</button>
+          <button id="btn-auth-logout" class="auth-btn sub" type="button">로그아웃</button>
+        </div>
+      </div>
+      <p class="auth-privacy">이 기기에서 로그아웃해도 클라우드에 저장된 코인과 아이템은 계정에 남아 있어요. 다시 로그인하면 이어서 사용할 수 있습니다.</p>
     </div>
   </div>
 </div>
@@ -1520,6 +1671,17 @@
       { id: 'coin2000', coins: 2000, price: 14900, name: '가장 이득', tag: '올인원', checkoutUrl: '' }
     ],
     items: {}                     // 아래 THEMES / SKINS 가 채웁니다 (id → 아이템)
+  };
+
+  // ☁️ Supabase 클라우드 저장(선택 로그인) 설정
+  //   · anon public key 는 브라우저에 공개되어도 안전한 클라이언트용 키입니다.
+  //   · 코인·해금·장착 변경은 RLS 로 막혀 있고 SECURITY DEFINER RPC 로만 가능합니다.
+  //   · supabase-setup.sql 을 Supabase SQL Editor 에서 실행해야 RPC 가 활성화됩니다.
+  var CLOUD_CONFIG = {
+    url: 'https://wuuodrrdsymasywuraro.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dW9kcnJkc3ltYXN5d3VyYXJvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzE3NDksImV4cCI6MjExMzEwNzc0OX0.t_tpt4VrdgfHJQ32DK25j1F3xXiKMEcqzzmDsWOeS9Q',
+    cdn: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    pendingKey: 'nyangMake.cloudPending.v1'
   };
 
   var shop = { theme: 'pastel', skin: 'classic', unlocked: [], coins: 0 };
@@ -3122,10 +3284,18 @@
     return true;
   }
 
+  function equipShopItemLocal(kind, id) {
+    if (!isOwned(kind, id)) return false;
+    var ok = kind === 'theme' ? applyTheme(id) : applySkin(id);
+    if (ok) sfx('merge', kind === 'theme' ? 2 : 3);
+    return ok;
+  }
+
   function equipShopItem(kind, id) {
     if (!isOwned(kind, id)) return false;
     var ok = kind === 'theme' ? applyTheme(id) : applySkin(id);
     if (ok) sfx('merge', kind === 'theme' ? 2 : 3);
+    if (ok && cloud.client && cloud.user) cloudSetEquipped(activeTheme, activeSkin);
     return ok;
   }
 
@@ -3419,25 +3589,42 @@
     setTimeout(function () { b.classList.remove('attn'); }, 1500);
   }
 
-  function requestShopUnlock(kind, id) {
+  function showShortCoins(it, price) {
+    var need = price - coinBalance();
+    shopMsg('코인이 ' + coinText(need) + ' 모자라요. 「' + it.name + '」은 ' + coinText(price)
+      + ' · 지금 ' + coinText(coinBalance()) + ' — 오른쪽 위 [+ 충전]이나 🪙 코인 충전 탭에서 채울 수 있어요.', 'bad');
+    nudgeCharge();
+  }
+
+  // 로그인하지 않았을 때의 기존 로컬 구매 경로 (오프라인 대체 경로이기도 함)
+  function localUnlockItem(kind, id) {
     var it = shopItemOf(kind, id);
-    if (!it) return;
+    if (!it) return false;
     var price = it.price || 0;
     if (shop.coins >= price) {
       shop.coins -= price;
       if (shop.unlocked.indexOf(id) < 0) shop.unlocked.push(id);
       saveShop();
-      equipShopItem(kind, id);              // 산 아이템은 바로 입혀 줍니다
+      equipShopItemLocal(kind, id);         // 산 아이템은 바로 입혀 줍니다
       updateShopState();
       sfx('merge', 4);
       shopMsg('「' + it.name + '」 해금! ' + coinText(price) + ' 사용 · 남은 코인 ' + coinText(coinBalance()), 'good');
       coinPop($('shop-coins'));
+      return true;
+    }
+    showShortCoins(it, price);
+    return false;
+  }
+
+  function requestShopUnlock(kind, id) {
+    var it = shopItemOf(kind, id);
+    if (!it) return;
+    if (cloud.client && cloud.user) {
+      if (isOwned(kind, id)) { equipShopItem(kind, id); return; }
+      cloudBuyItem(kind, id);
       return;
     }
-    var need = price - coinBalance();
-    shopMsg('코인이 ' + coinText(need) + ' 모자라요. 「' + it.name + '」은 ' + coinText(price)
-      + ' · 지금 ' + coinText(coinBalance()) + ' — 오른쪽 위 [+ 충전]이나 🪙 코인 충전 탭에서 채울 수 있어요.', 'bad');
-    nudgeCharge();
+    localUnlockItem(kind, id);
   }
 
   function onShopGridClick(e) {
@@ -3509,6 +3696,639 @@
   }
 
   loadShop();
+
+  /* ============================================================
+     ☁️ 클라우드 저장 (선택 로그인) — Supabase Auth + wallet RPC
+     · 로그인하지 않아도 게임은 100% 로컬(localStorage)로 동작합니다.
+     · @supabase/supabase-js@2 는 조용히(비동기로) 불러오고, 오프라인/CDN 차단이면
+       '사용 불가'로 남을 뿐 게임에는 아무 영향이 없습니다.
+     · 코인·해금·장착 변경은 RLS 로 막혀 있고 SECURITY DEFINER RPC 로만 가능합니다.
+     ============================================================ */
+  var authOpen = false;
+  var authModal = null;
+  var authMsgTimer = 0;
+  var cloud = {
+    started: false,
+    script: 'idle',      // idle | loading | ready | failed
+    client: null,
+    user: null,          // { id, email }
+    ready: false,        // 초기 세션 확인까지 끝났는지
+    online: false,       // supabase 클라이언트 사용 가능
+    syncing: false,
+    syncError: '',
+    lastSync: 0,
+    authBusy: false,
+    lastError: '',
+    signInSyncedFor: ''  // 이 페이지에서 이미 bootstrap 을 마친 사용자 id
+  };
+
+  function cloudRedirectTo() {
+    try {
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        return location.origin + location.pathname;
+      }
+      return String(location.href).split('#')[0];
+    } catch (e) { return location.href; }
+  }
+
+  function cloudUserEmail() {
+    return (cloud.user && cloud.user.email) ? String(cloud.user.email) : '';
+  }
+
+  function cloudRow(data) {
+    if (!data) return null;
+    if (Object.prototype.toString.call(data) === '[object Array]') return data.length ? data[0] : null;
+    return (typeof data === 'object') ? data : null;
+  }
+
+  function cloudErrText(err) {
+    var m = (err && (err.message || err.error_description || err.msg || err.details)) || String(err || '');
+    m = String(m);
+    if (/not_authenticated|JWT|unauthorized|401/i.test(m)) return '로그인 세션이 만료됐어요. 다시 로그인해 주세요.';
+    if (/wallet_not_found/i.test(m)) return '지갑을 준비하고 있어요. 잠시 후 다시 시도해 주세요.';
+    if (/insufficient_coins/i.test(m)) return '코인이 모자라요.';
+    if (/item_locked/i.test(m)) return '아직 해금하지 않은 아이템이에요.';
+    if (/unknown_item|invalid_cost/i.test(m)) return '아이템 정보를 확인하지 못했어요.';
+    if (/Could not find the function|PGRST202|schema cache|does not exist/i.test(m)) {
+      return 'Supabase SQL 설정이 아직 완료되지 않았어요. supabase-setup.sql을 SQL Editor에서 실행해 주세요.';
+    }
+    if (/Failed to fetch|NetworkError|Load failed|fetch failed|network/i.test(m)) {
+      return '네트워크에 연결할 수 없어 이 기기에만 저장했어요.';
+    }
+    return '클라우드 저장 중 문제가 생겼어요. (' + m.slice(0, 60) + ')';
+  }
+
+  /* ---- supabase-js CDN 로더: 실패해도 조용히 넘어갑니다 ---- */
+  function cloudLoadScript() {
+    if (cloud.script === 'ready') { cloudAfterScript(); return; }
+    if (cloud.script === 'loading' || cloud.started) return;
+    cloud.started = true;
+    cloud.script = 'loading';
+    updateAccountUI();
+    try {
+      var sc = document.createElement('script');
+      sc.src = CLOUD_CONFIG.cdn;
+      sc.async = true;
+      sc.crossOrigin = 'anonymous';
+      sc.onload = function () {
+        if (window.supabase && window.supabase.createClient) cloudScriptReady();
+        else cloudScriptFailed();
+      };
+      sc.onerror = function () { cloudScriptFailed(); };
+      document.head.appendChild(sc);
+      // 느린 연결에서도 게임을 막지 않도록: 잠시 뒤에도 안 오면 사용 불가로 표시
+      // (그 뒤에라도 도착하면 onload 가 cloudScriptReady 로 다시 살려 줍니다)
+      setTimeout(function () { if (cloud.script === 'loading' && !cloud.client) cloudScriptFailed(); }, 7000);
+    } catch (e) {
+      cloudScriptFailed();
+    }
+  }
+
+  function cloudScriptReady() {
+    if (cloud.client) { cloud.script = 'ready'; return; }
+    cloud.script = 'ready';
+    cloudAfterScript();
+  }
+
+  function cloudScriptFailed() {
+    if (cloud.script === 'ready' || cloud.client) return;
+    cloud.script = 'failed';
+    cloud.ready = true;
+    updateAccountUI();
+  }
+
+  function cloudRetry() {
+    if (window.supabase && window.supabase.createClient) { cloudScriptReady(); return; }
+    cloud.started = false;
+    cloud.script = 'idle';
+    cloud.ready = false;
+    cloudLoadScript();
+  }
+
+  function cloudAfterScript() {
+    if (cloud.client) { cloud.online = true; cloudReady(); return; }
+    if (!(window.supabase && window.supabase.createClient)) { cloudReady(); return; }
+    try {
+      cloud.client = window.supabase.createClient(CLOUD_CONFIG.url, CLOUD_CONFIG.anonKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      cloud.online = true;
+      cloud.client.auth.onAuthStateChange(function (event, session) {
+        // 이 콜백 안에서는 다른 auth 메서드를 부르지 않습니다(잠금 데드락 방지)
+        try { cloudOnAuthEvent(event, session); } catch (e) {}
+      });
+      cloud.client.auth.getSession().then(function (res) {
+        if (res && res.data && res.data.session) cloudOnSession(res.data.session);
+        else cloudReady();
+      }).catch(function () { cloudReady(); });
+    } catch (e) {
+      cloud.online = false;
+      cloud.lastError = String((e && e.message) || e);
+      cloudReady();
+    }
+    updateAccountUI();
+  }
+
+  function cloudReady() {
+    cloud.ready = true;
+    updateAccountUI();
+  }
+
+  function cloudOnAuthEvent(event, session) {
+    if (event === 'SIGNED_OUT') {
+      cloud.user = null;
+      cloud.signInSyncedFor = '';
+      cloud.syncError = '';
+      cloud.syncing = false;
+      cloud.ready = true;
+      updateAccountUI();
+      return;
+    }
+    if (session && session.user && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')) {
+      var u = session.user;
+      cloud.user = { id: u.id, email: u.email || (u.user_metadata && u.user_metadata.email) || '' };
+      cloud.ready = true;
+      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') cloudSyncAfterLogin(false);
+      updateAccountUI();
+      return;
+    }
+    if (event === 'INITIAL_SESSION' && !session) {
+      cloud.user = null;
+      cloud.ready = true;
+      updateAccountUI();
+    }
+  }
+
+  function cloudOnSession(session) {
+    if (!session || !session.user) { cloudReady(); return; }
+    var u = session.user;
+    cloud.user = { id: u.id, email: u.email || (u.user_metadata && u.user_metadata.email) || '' };
+    cloud.ready = true;
+    cloudSyncAfterLogin(false);
+    updateAccountUI();
+  }
+
+  /* ---- 로컬 ↔ 클라우드 지갑 변환 ---- */
+  function localUnlockedByKind() {
+    var themes = [], skins = [];
+    for (var i = 0; i < shop.unlocked.length; i++) {
+      var id = shop.unlocked[i];
+      if (THEMES[id] && themes.indexOf(id) < 0) themes.push(id);
+      if (SKINS[id] && skins.indexOf(id) < 0) skins.push(id);
+    }
+    return { themes: themes, skins: skins };
+  }
+
+  // 서버에서 받은 지갑 행을 로컬 상태·화면에 그대로 반영합니다.
+  function applyCloudWallet(row) {
+    if (!row || typeof row !== 'object') return false;
+    var i, id;
+    var c = parseInt(row.coins, 10);
+    if (isFinite(c) && c >= 0) shop.coins = Math.min(999999, Math.floor(c));
+
+    var un = (row.unlocked && typeof row.unlocked === 'object') ? row.unlocked : {};
+    var ths = Object.prototype.toString.call(un.themes) === '[object Array]' ? un.themes : [];
+    var sks = Object.prototype.toString.call(un.skins) === '[object Array]' ? un.skins : [];
+    var flat = [];
+    for (i = 0; i < ths.length; i++) {
+      id = String(ths[i]);
+      if (THEMES[id] && !THEMES[id].free && flat.indexOf(id) < 0) flat.push(id);
+    }
+    for (i = 0; i < sks.length; i++) {
+      id = String(sks[i]);
+      if (SKINS[id] && !SKINS[id].free && flat.indexOf(id) < 0) flat.push(id);
+    }
+    shop.unlocked = flat;
+
+    var nextTheme = (row.theme && THEMES[row.theme]) ? String(row.theme) : 'pastel';
+    if (!isOwned('theme', nextTheme)) nextTheme = 'pastel';
+    var nextSkin = (row.skin && SKINS[row.skin]) ? String(row.skin) : 'classic';
+    if (!isOwned('skin', nextSkin)) nextSkin = 'classic';
+
+    var bs = parseInt(row.best_score, 10);
+    if (isFinite(bs) && bs >= 0) {
+      best = Math.floor(bs);
+      newBest = false;
+      if (bestEl) bestEl.textContent = String(best);
+      saveBest();
+    }
+
+    if (activeTheme !== nextTheme) applyTheme(nextTheme, { silent: true });
+    else shop.theme = nextTheme;
+    if (activeSkin !== nextSkin) applySkin(nextSkin, { silent: true });
+    else shop.skin = nextSkin;
+    try { document.body.setAttribute('data-shop-theme', activeTheme); } catch (e) {}
+
+    // silent 로 건너뛴 반영을 여기서 한 번에 마칩니다
+    saveShop();
+    if (cssW > 0) { try { buildBgSprite(); } catch (e) {} }
+    try { buildDangerSprites(); } catch (e) {}
+    try { buildDex(); } catch (e) {}
+    try { renderNextPreview(); } catch (e) {}
+    try { preBuildNapSprites(0); } catch (e) {}
+    if (shopBuilt) { try { repaintThemeThumbs(); } catch (e) {} }
+    updateShopState();
+    updateCoinUI();
+    updateAccountUI();
+    return true;
+  }
+
+  /* ---- 로그인 후: bootstrap_wallet 으로 합치고 클라우드 지갑을 받아옵니다 ---- */
+  function cloudSyncAfterLogin(force) {
+    if (!cloud.client || !cloud.user) return;
+    if (!force && cloud.syncing) return;
+    if (!force && cloud.signInSyncedFor === cloud.user.id) return;
+    cloud.syncing = true;
+    cloud.syncError = '';
+    updateAccountUI();
+    var payload = {
+      local_coins: coinBalance(),
+      local_unlocked: localUnlockedByKind(),
+      local_theme: activeTheme,
+      local_skin: activeSkin,
+      local_best: best | 0
+    };
+    cloud.client.rpc('bootstrap_wallet', payload).then(function (res) {
+      cloud.syncing = false;
+      if (res && res.error) {
+        cloud.syncError = cloudErrText(res.error);
+        cloud.lastError = res.error.message || String(res.error);
+        updateAccountUI();
+        return;
+      }
+      cloud.signInSyncedFor = cloud.user ? cloud.user.id : '';
+      cloud.lastSync = Date.now();
+      cloud.syncError = '';
+      var row = cloudRow(res && res.data);
+      if (row) applyCloudWallet(row);
+      updateAccountUI();
+      flushCloudPending();
+    }).catch(function (err) {
+      cloud.syncing = false;
+      cloud.syncError = cloudErrText(err);
+      updateAccountUI();
+    });
+  }
+
+  /* ---- 게임 오버 코인 지급을 클라우드에도 반영 (실패 시 로컬 유지 + 대기열) ---- */
+  function readPendingAwards() {
+    try {
+      var raw = localStorage.getItem(CLOUD_CONFIG.pendingKey);
+      if (!raw) return [];
+      var a = JSON.parse(raw);
+      if (Object.prototype.toString.call(a) === '[object Array]') {
+        return a.filter(function (x) { return x && typeof x === 'object'; });
+      }
+    } catch (e) {}
+    return [];
+  }
+  function writePendingAwards(list) {
+    try {
+      if (list && list.length) localStorage.setItem(CLOUD_CONFIG.pendingKey, JSON.stringify(list));
+      else localStorage.removeItem(CLOUD_CONFIG.pendingKey);
+    } catch (e) {}
+  }
+  function queueCloudAward(earned, runScore) {
+    var list = readPendingAwards();
+    list.push({
+      earned: Math.max(0, Math.round(earned || 0)),
+      run_score: Math.max(0, Math.round(runScore || 0)),
+      ts: Date.now()
+    });
+    if (list.length > 20) list = list.slice(list.length - 20);
+    writePendingAwards(list);
+  }
+  function flushCloudPending() {
+    if (!cloud.client || !cloud.user) return;
+    var list = readPendingAwards();
+    if (!list.length) return;
+    var item = list[0];
+    cloud.client.rpc('award_run_coins', { earned: item.earned | 0, run_score: item.run_score | 0 }).then(function (res) {
+      if (res && res.error) return;         // 다음 기회에 다시
+      var rest = readPendingAwards(); rest.shift();
+      writePendingAwards(rest);
+      var row = cloudRow(res && res.data);
+      if (row) applyCloudWallet(row);
+      updateAccountUI();
+      flushCloudPending();
+    }).catch(function () {});
+  }
+
+  function cloudAwardRun(earned, runScore) {
+    if (!cloud.client || !cloud.user) return;
+    cloud.client.rpc('award_run_coins', { earned: earned | 0, run_score: runScore | 0 }).then(function (res) {
+      if (res && res.error) {
+        cloud.syncError = cloudErrText(res.error);
+        queueCloudAward(earned, runScore);
+        updateAccountUI();
+        return;
+      }
+      var row = cloudRow(res && res.data);
+      if (row) applyCloudWallet(row);
+      cloud.lastSync = Date.now();
+      cloud.syncError = '';
+      updateAccountUI();
+    }).catch(function (err) {
+      cloud.syncError = cloudErrText(err);
+      queueCloudAward(earned, runScore);
+      updateAccountUI();
+    });
+  }
+
+  /* ---- 상점 구매/장착 클라우드 반영 ---- */
+  function cloudBuyItem(kind, id) {
+    var it = shopItemOf(kind, id);
+    if (!it) return;
+    var price = it.price || 0;
+    if (isOwned(kind, id)) { equipShopItem(kind, id); return; }
+    if (!cloud.client || !cloud.user) { localUnlockItem(kind, id); return; }
+    cloud.client.rpc('buy_shop_item', { item_kind: kind, item_id: id, cost: price }).then(function (res) {
+      if (res && res.error) {
+        var msg = String(res.error.message || '');
+        if (/insufficient_coins/i.test(msg)) { showShortCoins(it, price); return; }
+        if (/wallet_not_found/i.test(msg)) cloudSyncAfterLogin(true);
+        cloud.syncError = cloudErrText(res.error);
+        shopMsg(cloudErrText(res.error), 'bad');
+        updateAccountUI();
+        return;
+      }
+      var row = cloudRow(res && res.data);
+      if (row) applyCloudWallet(row);
+      cloud.lastSync = Date.now();
+      cloud.syncError = '';
+      sfx('merge', 4);
+      shopMsg('「' + it.name + '」 해금! ' + coinText(price) + ' 사용 · 남은 코인 ' + coinText(coinBalance()) + ' · ☁️ 클라우드 저장됨', 'good');
+      coinPop($('shop-coins'));
+      updateShopState();
+    }).catch(function (err) {
+      // 오프라인: 이 기기에 먼저 저장합니다
+      cloud.syncError = cloudErrText(err);
+      localUnlockItem(kind, id);
+      updateAccountUI();
+    });
+  }
+
+  function cloudSetEquipped(themeId, skinId) {
+    if (!cloud.client || !cloud.user) return;
+    cloud.client.rpc('set_equipped', { new_theme: themeId, new_skin: skinId }).then(function (res) {
+      if (res && res.error) {
+        cloud.syncError = cloudErrText(res.error);
+        updateAccountUI();
+        return;
+      }
+      var row = cloudRow(res && res.data);
+      if (row) applyCloudWallet(row);
+      cloud.lastSync = Date.now();
+      cloud.syncError = '';
+      updateAccountUI();
+    }).catch(function (err) {
+      cloud.syncError = cloudErrText(err);
+      updateAccountUI();
+    });
+  }
+
+  /* ---- 인증 동작 ---- */
+  function validEmail(v) {
+    v = String(v || '').trim();
+    return v.length >= 5 && v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  }
+
+  function onAuthGoogle() {
+    if (!cloud.client || cloud.authBusy) return;
+    cloud.authBusy = true;
+    authMsg('');
+    updateAuthModal();
+    var reset = function () { cloud.authBusy = false; updateAuthModal(); };
+    try {
+      var p = cloud.client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: cloudRedirectTo() }
+      });
+      if (p && p.then) {
+        p.then(function (res) {
+          if (res && res.error) {
+            cloud.authBusy = false;
+            authMsg('Google 로그인을 시작하지 못했어요. ' + cloudErrText(res.error), 'bad');
+            updateAuthModal();
+          } else {
+            // 리디렉션 중이 아니면(DNS 차단 등) 잠시 뒤 버튼을 되살립니다
+            setTimeout(function () { if (cloud.authBusy) reset(); }, 5000);
+          }
+        }).catch(function (err) {
+          cloud.authBusy = false;
+          authMsg('Google 로그인을 시작하지 못했어요. ' + cloudErrText(err), 'bad');
+          updateAuthModal();
+        });
+      } else reset();
+    } catch (err) {
+      cloud.authBusy = false;
+      authMsg('Google 로그인을 시작하지 못했어요. ' + cloudErrText(err), 'bad');
+      updateAuthModal();
+    }
+  }
+
+  function onAuthSendOtp() {
+    if (!cloud.client || cloud.authBusy) return;
+    var em = $('auth-email');
+    var email = em ? String(em.value || '').trim() : '';
+    if (!validEmail(email)) {
+      authMsg('이메일 주소를 확인해 주세요. 예: you@example.com', 'bad');
+      if (em) { try { em.focus(); } catch (e) {} }
+      return;
+    }
+    cloud.authBusy = true;
+    updateAuthModal();
+    cloud.client.auth.signInWithOtp({
+      email: email,
+      options: { emailRedirectTo: cloudRedirectTo(), shouldCreateUser: true }
+    }).then(function (res) {
+      cloud.authBusy = false;
+      if (res && res.error) {
+        authMsg('메일을 보내지 못했어요. ' + cloudErrText(res.error), 'bad');
+        updateAuthModal();
+        return;
+      }
+      authMsg('메일로 로그인 링크와 인증 코드를 보냈어요. 메일함을 확인해 주세요!', 'good');
+      var box = $('auth-code-box'); if (box) box.hidden = false;
+      var code = $('auth-code'); if (code) { try { code.value = ''; code.focus(); } catch (e) {} }
+      updateAuthModal();
+    }).catch(function (err) {
+      cloud.authBusy = false;
+      authMsg('메일을 보내지 못했어요. ' + cloudErrText(err), 'bad');
+      updateAuthModal();
+    });
+  }
+
+  function onAuthVerifyOtp() {
+    if (!cloud.client || cloud.authBusy) return;
+    var em = $('auth-email');
+    var email = em ? String(em.value || '').trim() : '';
+    var ce = $('auth-code');
+    var token = ce ? String(ce.value || '').trim().replace(/\s+/g, '') : '';
+    if (!validEmail(email)) { authMsg('이메일 주소를 확인해 주세요.', 'bad'); return; }
+    if (!/^[0-9]{6,10}$/.test(token)) { authMsg('메일로 받은 숫자 코드를 입력해 주세요.', 'bad'); return; }
+    cloud.authBusy = true;
+    updateAuthModal();
+    cloud.client.auth.verifyOtp({ email: email, token: token, type: 'email' }).then(function (res) {
+      cloud.authBusy = false;
+      if (res && res.error) {
+        authMsg('코드를 확인하지 못했어요. 코드를 다시 확인하거나 새 코드를 받아 주세요.', 'bad');
+        updateAuthModal();
+        return;
+      }
+      authMsg('');
+      updateAuthModal();       // SIGNED_IN 이벤트가 동기화를 시작합니다
+    }).catch(function (err) {
+      cloud.authBusy = false;
+      authMsg('코드를 확인하지 못했어요. ' + cloudErrText(err), 'bad');
+      updateAuthModal();
+    });
+  }
+
+  function cloudLogout() {
+    var done = function () {
+      cloud.user = null;
+      cloud.signInSyncedFor = '';
+      cloud.syncing = false;
+      cloud.syncError = '';
+      updateAccountUI();
+    };
+    if (!cloud.client) { done(); return; }
+    try {
+      cloud.client.auth.signOut().then(done).catch(function () {
+        try { cloud.client.auth.signOut({ scope: 'local' }).then(done).catch(done); }
+        catch (e2) { done(); }
+      });
+    } catch (e) { done(); }
+  }
+
+  /* ---- 로그인/계정 UI ---- */
+  function authMsg(text, tone) {
+    var el = $('auth-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'auth-notice' + (tone ? ' ' + tone : '');
+    el.hidden = !text;
+    if (authMsgTimer) { clearTimeout(authMsgTimer); authMsgTimer = 0; }
+    if (text && tone !== 'good') {
+      authMsgTimer = setTimeout(function () {
+        var e2 = $('auth-msg');
+        if (e2) { e2.textContent = ''; e2.hidden = true; e2.className = 'auth-notice'; }
+        authMsgTimer = 0;
+      }, 8000);
+    }
+  }
+
+  function updateAccountUI() {
+    var logged = !!cloud.user;
+    var email = cloudUserEmail();
+    var openBtn = $('btn-account-open'), outBtn = $('btn-account-logout');
+    var txt = $('shop-account-text'), ico = $('shop-account-ico');
+    if (txt && ico) {
+      if (logged) {
+        ico.textContent = '☁️';
+        txt.innerHTML = '';
+        var b = document.createElement('b'); b.textContent = email || '로그인됨';
+        var sm = document.createElement('small');
+        sm.textContent = cloud.syncing ? '클라우드 동기화 중…'
+          : (cloud.syncError ? '이 기기에 저장됨 · 동기화 확인 필요' : '클라우드에 저장됨');
+        txt.appendChild(b); txt.appendChild(sm);
+      } else {
+        ico.textContent = '👤';
+        txt.textContent = '로그인하면 코인·스킨이 클라우드에 안전하게 저장돼요';
+      }
+    }
+    if (openBtn) openBtn.textContent = logged ? '내 계정' : '로그인';
+    if (outBtn) outBtn.hidden = !logged;
+
+    var goTxt = $('go-account-text'), goBtn = $('btn-go-account');
+    if (goTxt && goBtn) {
+      goBtn.classList.toggle('on', logged);
+      if (logged) {
+        goTxt.innerHTML = '';
+        var gb = document.createElement('b'); gb.textContent = email || '로그인됨';
+        goTxt.appendChild(gb);
+        goTxt.appendChild(document.createTextNode(' · 클라우드에 저장됨'));
+      } else {
+        goTxt.textContent = '로그인하면 코인·스킨이 안전하게 저장돼요';
+      }
+    }
+    updateAuthModal();
+  }
+
+  function updateAuthModal() {
+    if (!authModal) return;
+    var logged = !!cloud.user;
+    var loginView = $('auth-login-view'), acctView = $('auth-account-view');
+    if (loginView) loginView.hidden = logged;
+    if (acctView) acctView.hidden = !logged;
+
+    var loading = (cloud.script === 'loading') && !cloud.client;
+    var unavailable = (cloud.script === 'failed' && !cloud.client) || (cloud.ready && !cloud.client);
+    var offlineEl = $('auth-offline'), bodyEl = $('auth-login-body'), retryBtn = $('btn-auth-retry');
+    if (offlineEl) {
+      offlineEl.hidden = !(loading || unavailable);
+      offlineEl.textContent = loading
+        ? '로그인 기능을 준비하는 중이에요…'
+        : '지금은 네트워크에 연결할 수 없어 로그인을 사용할 수 없어요. 연결된 브라우저(또는 웹사이트)에서 다시 시도해 주세요.';
+      offlineEl.className = 'auth-notice' + (unavailable ? ' bad' : '');
+    }
+    if (retryBtn) retryBtn.hidden = !unavailable;
+    if (bodyEl) bodyEl.hidden = unavailable;
+
+    var busy = cloud.authBusy || !cloud.client;
+    var gBtn = $('btn-auth-google'), oBtn = $('btn-auth-otp'), vBtn = $('btn-auth-verify');
+    if (gBtn) gBtn.disabled = busy;
+    if (oBtn) oBtn.disabled = busy;
+    if (vBtn) vBtn.disabled = busy;
+
+    if (logged) {
+      var em = $('auth-user-email'); if (em) em.textContent = cloudUserEmail() || '로그인됨';
+      var st = $('auth-sync-status');
+      if (st) {
+        st.className = 'auth-status-line';
+        if (cloud.syncing) {
+          st.textContent = '클라우드와 동기화하는 중이에요…';
+        } else if (cloud.syncError) {
+          st.className += ' bad';
+          st.textContent = cloud.syncError;
+        } else {
+          st.className += ' ok';
+          st.textContent = '☁️ 클라우드에 저장됨 · 코인 ' + String(coinBalance()).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+            + ' · 최고 ' + (best | 0) + '점';
+        }
+      }
+    }
+  }
+
+  function openAuth() {
+    authOpen = true;
+    if (authModal) authModal.hidden = false;
+    if (authModal) authModal.scrollTop = 0;
+    var sc = authModal && authModal.querySelector('.modal-card');
+    if (sc) sc.scrollTop = 0;
+    authMsg('');
+    updateAuthModal();
+    if (cloud.script === 'idle') cloudLoadScript();
+    if (cloud.client) {
+      try {
+        cloud.client.auth.getSession().then(function (res) {
+          if (res && res.data && res.data.session) cloudOnSession(res.data.session);
+        }).catch(function () {});
+      } catch (e) {}
+    }
+  }
+
+  function closeAuth() {
+    authOpen = false;
+    if (authModal) authModal.hidden = true;
+    authMsg('');
+  }
+
+  function cloudInit() {
+    cloudLoadScript();
+    updateAccountUI();
+  }
 
   /* ============================================================
      CAT SPRITE BUILDERS (pre-rendered body + live face)
@@ -4729,6 +5549,7 @@
     goBestEl.textContent = String(best);
     goBadgeEl.hidden = !newBest;
     awardRunCoins();
+    updateAccountUI();
     goOverlay.hidden = false;
     recordRank();
     try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
@@ -4741,6 +5562,10 @@
     var gain = coinsForRun(score, maxTierThisRun);
     runCoinsEarned = gain;
     addCoins(gain, { pop: $('shop-coins') });
+    if (cloud.client && cloud.user) {
+      // 로그인 상태: 서버 지갑에도 반영 (실패하면 local 값 유지 + 대기열에 넣어 나중에 재시도)
+      cloudAwardRun(gain, score | 0);
+    }
     var earnEl = $('go-earn');
     if (earnEl) earnEl.textContent = String(gain);
     var row = $('go-coins');
@@ -5861,6 +6686,10 @@
   }
 
   function onKeyDown(e) {
+    if (authOpen) {
+      if (e.key === 'Escape') { e.preventDefault(); closeAuth(); }
+      return;                       // 로그인 창이 열려 있는 동안 게임 키 입력을 막습니다
+    }
     if (e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (!gameFrameInView()) return;
     if (shopOpen) {
@@ -5901,8 +6730,8 @@
     if (dt > 0.05) dt = 0.05;
     timeSec += dt;
     try {
-      // 상점 모달을 보는 동안에는 판을 잠시 멈춥니다 (돌아오면 그대로 이어짐)
-      if (!shopOpen) update(dt);
+      // 상점·로그인 모달을 보는 동안에는 판을 잠시 멈춥니다 (돌아오면 그대로 이어짐)
+      if (!shopOpen && !authOpen) update(dt);
       render(timeSec);
     } catch (err) {
       if (window.__nyangErrors && window.__nyangErrors.length < 40) {
@@ -5991,6 +6820,27 @@
     closeRank: closeRank,
     openShop: openShop,
     closeShop: closeShop,
+    openAuth: openAuth,
+    closeAuth: closeAuth,
+    cloud: function () {
+      return {
+        script: cloud.script, online: cloud.online, ready: cloud.ready, hasClient: !!cloud.client,
+        loggedIn: !!cloud.user, email: cloudUserEmail(), syncing: cloud.syncing,
+        syncError: cloud.syncError, lastSync: cloud.lastSync, lastError: cloud.lastError,
+        authOpen: authOpen, pending: readPendingAwards().length
+      };
+    },
+    account: function () {
+      var bar = $('shop-account-text'), go = $('go-account-text'), st = $('auth-sync-status');
+      return {
+        loggedIn: !!cloud.user, email: cloudUserEmail(),
+        shopBar: bar ? bar.textContent : '', goText: go ? go.textContent : '',
+        syncStatus: st ? st.textContent : '',
+        modalOpen: !!(authModal && !authModal.hidden)
+      };
+    },
+    syncNow: function () { cloudSyncAfterLogin(true); },
+    logout: cloudLogout,
     shop: function () {
       return {
         open: shopOpen, tab: shopTab, theme: activeTheme, skin: activeSkin,
@@ -6052,6 +6902,7 @@
     goRankPosEl = $('go-rank-pos');
     goRankInput = $('go-rank-input');
     shopModal = $('shop-modal');
+    authModal = $('auth-modal');
 
     best = loadBest();          // read only — never written on load
     muted = loadMuted();        // sound is ON unless the toggle was used
@@ -6104,6 +6955,32 @@
         if (note && note.scrollIntoView) { try { note.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
       });
     }
+    // ☁️ 로그인 · 내 계정 (선택) — 실패해도 게임은 그대로 동작합니다
+    var btnAcctOpen = $('btn-account-open');
+    if (btnAcctOpen) btnAcctOpen.addEventListener('click', function (e) { openAuth(); e.currentTarget.blur(); });
+    var btnAcctOut = $('btn-account-logout');
+    if (btnAcctOut) btnAcctOut.addEventListener('click', function (e) { e.currentTarget.blur(); cloudLogout(); });
+    var btnGoAcct = $('btn-go-account');
+    if (btnGoAcct) btnGoAcct.addEventListener('click', function (e) { openAuth(); e.currentTarget.blur(); });
+    var btnAuthClose = $('btn-auth-close');
+    if (btnAuthClose) btnAuthClose.addEventListener('click', closeAuth);
+    if (authModal) authModal.addEventListener('click', function (e) { if (e.target === authModal) closeAuth(); });
+    var btnAuthGoogle = $('btn-auth-google');
+    if (btnAuthGoogle) btnAuthGoogle.addEventListener('click', function (e) { e.currentTarget.blur(); onAuthGoogle(); });
+    var btnAuthOtp = $('btn-auth-otp');
+    if (btnAuthOtp) btnAuthOtp.addEventListener('click', function (e) { e.currentTarget.blur(); onAuthSendOtp(); });
+    var btnAuthVerify = $('btn-auth-verify');
+    if (btnAuthVerify) btnAuthVerify.addEventListener('click', function (e) { e.currentTarget.blur(); onAuthVerifyOtp(); });
+    var btnAuthRetry = $('btn-auth-retry');
+    if (btnAuthRetry) btnAuthRetry.addEventListener('click', function (e) { e.currentTarget.blur(); cloudRetry(); });
+    var authEmailInput = $('auth-email');
+    if (authEmailInput) authEmailInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); onAuthSendOtp(); } });
+    var authCodeInput = $('auth-code');
+    if (authCodeInput) authCodeInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); onAuthVerifyOtp(); } });
+    var btnAuthSync = $('btn-auth-sync');
+    if (btnAuthSync) btnAuthSync.addEventListener('click', function (e) { e.currentTarget.blur(); cloudSyncAfterLogin(true); });
+    var btnAuthLogout = $('btn-auth-logout');
+    if (btnAuthLogout) btnAuthLogout.addEventListener('click', function (e) { e.currentTarget.blur(); cloudLogout(); });
     $('btn-rank').addEventListener('click', function (e) { unlockAudio(); openRank(); e.currentTarget.blur(); });
     $('btn-retry').addEventListener('click', function () { applyRankName(); unlockAudio(); restart(); });
     $('btn-dex-close').addEventListener('click', closeDex);
@@ -6151,6 +7028,8 @@
     window.addEventListener('orientationchange', function () { setTimeout(layoutBoard, 120); });
 
     initBannerAd();
+    updateAccountUI();
+    cloudInit();
     // 저장된 테마/스킨 반영 (loadShop 은 스크립트 로드 시점에 이미 실행됨)
     if (cssW > 0) buildBgSprite();
     buildDangerSprites();
