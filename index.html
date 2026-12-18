@@ -3131,6 +3131,7 @@
 
   /* ---------- 코인 (🪙) ---------- */
   function coinBalance() { return shop.coins | 0; }
+  function coinText(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' 🪙'; }
 
   function addCoins(n, opts) {
     n = Math.max(0, Math.round(n || 0));
@@ -3429,13 +3430,13 @@
       equipShopItem(kind, id);              // 산 아이템은 바로 입혀 줍니다
       updateShopState();
       sfx('merge', 4);
-      shopMsg('「' + it.name + '」 해금! ' + price + ' 🪙 사용 · 남은 코인 ' + coinBalance() + ' 🪙', 'good');
+      shopMsg('「' + it.name + '」 해금! ' + coinText(price) + ' 사용 · 남은 코인 ' + coinText(coinBalance()), 'good');
       coinPop($('shop-coins'));
       return;
     }
     var need = price - coinBalance();
-    shopMsg('코인이 ' + need + '개 부족해요. 「' + it.name + '」은 ' + price + ' 🪙 · 지금 ' + coinBalance()
-      + ' 🪙 — 오른쪽 위 [+ 충전]이나 🪙 코인 충전 탭에서 채울 수 있어요.', 'bad');
+    shopMsg('코인이 ' + coinText(need) + ' 모자라요. 「' + it.name + '」은 ' + coinText(price)
+      + ' · 지금 ' + coinText(coinBalance()) + ' — 오른쪽 위 [+ 충전]이나 🪙 코인 충전 탭에서 채울 수 있어요.', 'bad');
     nudgeCharge();
   }
 
