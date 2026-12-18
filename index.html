@@ -382,10 +382,18 @@
     border-radius:16px; background:rgba(255,255,255,.72); border:1px solid #fff;
     box-shadow:0 3px 8px rgba(160,120,135,.1);
   }
-  .dex-cell canvas{ width:48px; height:48px; flex:none; display:block; }
+  .dex-cell canvas{ width:44px; height:44px; flex:none; display:block; }
   .dex-cell .dex-txt{ min-width:0; }
-  .dex-cell b{ display:block; font-family:var(--font-display); font-weight:400; font-size:12.5px; color:var(--ink); white-space:nowrap; }
+  .dex-cell b{ display:block; font-family:var(--font-display); font-weight:400; font-size:12px; color:var(--ink); white-space:nowrap; }
+  .dex-cell b .dex-no{ font-style:normal; font-size:10px; color:var(--ink-soft); margin-right:1px; }
   .dex-cell span{ display:block; font-size:10px; line-height:1.35; color:var(--ink-soft); word-break:keep-all; }
+  /* 아주 좁은 화면: 6글자 단계 이름도 도감 칸 안에 들어오도록 아이콘·글자를 조금 줄입니다 */
+  @media (max-width:380px){
+    .dex-cell{ gap:5px; padding:6px 6px 6px 4px; }
+    .dex-cell canvas{ width:38px; height:38px; }
+    .dex-cell b{ font-size:11.5px; }
+    .dex-cell b .dex-no{ font-size:9px; }
+  }
   /* 좁은 화면: HUD 버튼 네 개가 제목을 밀어내지 않도록 조금 줄입니다 */
   @media (max-width:359px){
     .dex-grid{ grid-template-columns:1fr; }
@@ -1064,7 +1072,7 @@
       <h2 id="dex-title">🧬 냥이 진화 도감</h2>
       <button id="btn-dex-close" class="icon-btn" type="button" aria-label="도감 닫기">✕</button>
     </div>
-    <p class="modal-sub">같은 냥이끼리 만나면 한 단계 위 냥이로 합쳐져요. 새로 태어난 냥이는 통통 굴러다니다가, 멈추면 스르르 잠들어요. 잠든 냥이도 다시 합쳐질 수 있어요! 두 마리 ‘냥왕’이 만나면 특별한 일이?!</p>
+    <p class="modal-sub" id="dex-sub">같은 냥이끼리 만나면 한 단계 위 냥이로 합쳐져요. 새로 태어난 냥이는 통통 굴러다니다가, 멈추면 스르르 잠들어요. 잠든 냥이도 다시 합쳐질 수 있어요! 두 마리 ‘냥왕’이 만나면 특별한 일이?!</p>
     <div id="dex-grid" class="dex-grid"></div>
   </div>
 </div>
@@ -1821,92 +1829,152 @@
      · order : 0~9단계가 어떤 ramp 를 쓰는지
      · pattern 함수는 몸통 원 안쪽(clip)에 그려지고,
        face 함수는 drawCatFace 에서 기본 얼굴 대신 호출됩니다. */
+  /* ============================================================
+     스킨 v3 — 10단계 전용 팔레트(스킨마다 10종) · 전용 이름/설명
+     ============================================================
+     · SKIN_LOOKS[id].ramps[i] : i단계(0~9) 전용 팔레트 — 열 단계가
+       서로 뚜렷하게 다른 색·명도·채도를 갖습니다.
+       light/main/dark/outline/inner = 몸통·귀·테두리, ink = 눈·입,
+       shine = 눈 하이라이트, whisker = 수염, stripe = 무늬 선
+     · names[i] / descs[i] : 그 스킨에서 i단계가 보여 줄 이름과 설명.
+       도감·NEXT·랭킹·보너스 표시는 tierName(tier, skinId) / tierDesc(tier, skinId) 로 읽습니다.
+     · bg : 상점 썸네일 배경 그라데이션
+     · pattern/face/back/front/crown 함수는 SKINS 쪽에 있습니다. */
   var SKIN_LOOKS = {
     dessert: {
       bg: ['#fff8ef', '#ffe6da'],
-      order: [0, 1, 2, 1, 0, 3, 1, 2, 3, 4],
+      names: ['바닐라슈', '레몬타르트', '말차라떼', '딸기생크림', '블루베리', '민트초코', '라즈베리무스', '에스프레소', '자색고구마', '골드케이크'],
+      descs: ['바닐라빛 몽글몽글 새끼냥', '상큼한 레몬빛 노란 냥', '쌉싸름한 말차빛 녹색 냥', '딸기 우유빛 발그레 분홍 냥', '보랏빛 블루베리 요거트 냥', '청량한 민트빛 초코 냥', '새콤달콤 라즈베리 자홍 냥', '진한 모카빛 커피 냥', '달콤한 자색고구마 보라 냥', '황금빛 케이크 왕관을 쓴 냥'],
       ramps: [
-        { light: '#fffdf7', main: '#ffedd6', dark: '#f1c79d', outline: '#b9855a', inner: '#ffc3d2', ink: '#4d3324', whisker: 'rgba(120,80,55,.42)' },
-        { light: '#fff4f9', main: '#ffc9d9', dark: '#f391ad', outline: '#bd5a7a', inner: '#fff1f5', ink: '#55223a', whisker: 'rgba(150,70,95,.40)' },
-        { light: '#f7fbe9', main: '#d2e7a6', dark: '#a0c177', outline: '#688b49', inner: '#ffd4d5', ink: '#33471f', whisker: 'rgba(90,110,60,.42)' },
-        { light: '#ecd0b6', main: '#bb8761', dark: '#875636', outline: '#55331e', inner: '#ffc8d4', ink: '#fff7ec', shine: 'rgba(255,238,215,.95)', whisker: 'rgba(255,240,225,.55)' },
-        { light: '#fff6dd', main: '#ffd993', dark: '#e9a94b', outline: '#ab7226', inner: '#ffd6d8', ink: '#5a3814', whisker: 'rgba(140,90,40,.42)' }
+        { light: '#fffdf6', main: '#ffedd6', dark: '#ecc59c', outline: '#b9855a', inner: '#ffc9d2', ink: '#4d3324', whisker: 'rgba(120,80,55,.42)' },
+        { light: '#fffce0', main: '#f9e07a', dark: '#d4b545', outline: '#8f7a22', inner: '#ffcfc8', ink: '#4a3d0c', whisker: 'rgba(110,90,30,.42)' },
+        { light: '#eff8da', main: '#bcd98e', dark: '#84ac58', outline: '#4f7030', inner: '#ffd8cf', ink: '#2f4218', whisker: 'rgba(70,95,40,.42)' },
+        { light: '#fff0f4', main: '#ffb8cb', dark: '#ee83a2', outline: '#b54d6d', inner: '#fff2f5', ink: '#572036', whisker: 'rgba(150,70,95,.40)' },
+        { light: '#e9efff', main: '#a3b9f2', dark: '#6e88d4', outline: '#3e56a3', inner: '#ffd6e6', ink: '#1f2c66', whisker: 'rgba(50,65,130,.42)' },
+        { light: '#e6fbf3', main: '#9fe3cd', dark: '#5fbda1', outline: '#2c7e69', inner: '#ffd9d2', ink: '#14453c', whisker: 'rgba(30,90,80,.42)' },
+        { light: '#ffc6da', main: '#de4f80', dark: '#a82a56', outline: '#661232', inner: '#ffe6ee', ink: '#4a0c28', whisker: 'rgba(90,20,45,.42)' },
+        { light: '#e8cbb0', main: '#b07a55', dark: '#7b4f34', outline: '#452916', inner: '#ffc9c9', ink: '#fff5e6', shine: 'rgba(255,236,210,.95)', whisker: 'rgba(255,238,220,.55)' },
+        { light: '#e8d9fb', main: '#a67cdc', dark: '#7449b0', outline: '#43257a', inner: '#ffd2e2', ink: '#2a1155', whisker: 'rgba(60,35,110,.42)' },
+        { light: '#fff0c0', main: '#f9bf45', dark: '#cf8818', outline: '#855208', inner: '#ffd0c8', ink: '#4a2f08', whisker: 'rgba(120,80,20,.42)' }
       ]
     },
     space: {
       bg: ['#f1edff', '#dfe8fc'],
-      order: [0, 3, 1, 0, 3, 2, 0, 1, 2, 4],
+      names: ['문스톤', '화성코랄', '민트성운', '아쿠아혜성', '라벤더성단', '코발트은하', '로즈네뷸라', '딥인디고', '블랙홀', '코스믹골드'],
+      descs: ['달빛 회색 몽글몽글 아기냥', '화성처럼 붉고 따뜻한 코랄 냥', '민트빛 성운을 품은 냥', '혜성처럼 빛나는 아쿠아 냥', '라벤더빛 별무리 성단 냥', '짙은 코발트빛 은하 냥', '장미빛 성운 장식 로즈 냥', '깊은 우주빛 인디고 냥', '모든 빛을 삼키는 옵시디언 냥', '우주에서 빛나는 황금 별 냥'],
       ramps: [
-        { light: '#d6d0ff', main: '#8174e6', dark: '#4f41b5', outline: '#281c7c', inner: '#ffc4e8', ink: '#20175f', whisker: 'rgba(35,22,95,.45)' },
-        { light: '#c4f6ef', main: '#63cbc8', dark: '#338d92', outline: '#18525c', inner: '#ffd0ee', ink: '#0f3f4a', whisker: 'rgba(15,63,74,.45)' },
-        { light: '#8d97e0', main: '#3f479e', dark: '#23296a', outline: '#10143a', inner: '#ffc4e8', ink: '#fff6d8', shine: 'rgba(255,225,150,.95)', whisker: 'rgba(220,225,255,.55)' },
-        { light: '#ead4ff', main: '#a47ceb', dark: '#6b48b9', outline: '#3b2277', inner: '#ffc8ec', ink: '#35197a', whisker: 'rgba(50,28,110,.45)' },
-        { light: '#ffeab8', main: '#f6bd62', dark: '#c67f28', outline: '#7c4a12', inner: '#ffe0d8', ink: '#4a2c12', whisker: 'rgba(90,55,15,.45)' }
+        { light: '#f4f5fc', main: '#c9ccdd', dark: '#8f93b0', outline: '#595d7d', inner: '#ffd0e4', ink: '#282c4e', whisker: 'rgba(40,45,85,.45)' },
+        { light: '#ffe0d6', main: '#ff9075', dark: '#d75b3f', outline: '#8f2f1a', inner: '#ffe6e0', ink: '#541a0c', whisker: 'rgba(120,45,25,.45)' },
+        { light: '#ddfff6', main: '#7fe6c8', dark: '#3daf92', outline: '#176b5a', inner: '#ffd6ec', ink: '#0f463d', whisker: 'rgba(15,70,60,.45)' },
+        { light: '#d9f4ff', main: '#6ccaf6', dark: '#3692cb', outline: '#11598c', inner: '#ffe0f0', ink: '#0d3a5c', whisker: 'rgba(15,60,95,.45)' },
+        { light: '#efe5ff', main: '#b79cf2', dark: '#8064c9', outline: '#4b348e', inner: '#ffd6ea', ink: '#2c1b5c', whisker: 'rgba(55,35,110,.45)' },
+        { light: '#a8c0ff', main: '#3f68de', dark: '#203f9e', outline: '#0b1a5c', inner: '#ffc9e8', ink: '#fff4d8', shine: 'rgba(255,230,160,.95)', whisker: 'rgba(225,232,255,.55)' },
+        { light: '#ffd6e5', main: '#f26ba2', dark: '#c13a75', outline: '#7a1645', inner: '#ffe4ee', ink: '#4f0f2f', whisker: 'rgba(120,30,70,.45)' },
+        { light: '#9ba2ea', main: '#3b3fa0', dark: '#21245f', outline: '#0b0d33', inner: '#ffc8e0', ink: '#fff3d0', shine: 'rgba(255,225,150,.95)', whisker: 'rgba(220,225,255,.55)' },
+        { light: '#7d7da8', main: '#34344a', dark: '#161622', outline: '#05050d', inner: '#ffc4dc', ink: '#fff2c8', shine: 'rgba(255,225,150,.95)', whisker: 'rgba(235,235,255,.5)' },
+        { light: '#fff0c4', main: '#f6c259', dark: '#c68a22', outline: '#7c4e0e', inner: '#ffe0d8', ink: '#4a2c08', whisker: 'rgba(100,60,15,.45)' }
       ]
     },
     ribbon: {
       bg: ['#fff4f8', '#f3e8ff'],
-      order: [0, 1, 0, 2, 0, 3, 0, 1, 3, 2],
+      names: ['실크아이보리', '피치블러셔', '베이비핑크', '라일락퍼플', '스카이사틴', '로즈코랄', '민트벨벳', '버건디벨벳', '미드나잇플럼', '샴페인골드'],
+      descs: ['매끈한 아이보리 실크 아기냥', '복숭아빛 볼터치 블러셔 냥', '사랑스러운 베이비 핑크 냥', '라일락 향기 퍼플 냥', '하늘빛 사틴 드레스 냥', '장밋빛 코랄 리본 냥', '고급스러운 민트 벨벳 냥', '깊은 와인빛 벨벳 냥', '자정빛 보랏빛 플럼 냥', '샴페인처럼 반짝이는 골드 냥'],
       ramps: [
-        { light: '#fff0f6', main: '#ffb4ca', dark: '#e87da1', outline: '#b2496f', inner: '#fff3f7', ink: '#5b2438', whisker: 'rgba(150,70,95,.42)' },
-        { light: '#f5f0ff', main: '#cfbaf0', dark: '#9b81cd', outline: '#66508f', inner: '#fff1f7', ink: '#3f2c5c', whisker: 'rgba(90,70,130,.42)' },
-        { light: '#fffaf0', main: '#f7ddb0', dark: '#d8b478', outline: '#9d7840', inner: '#ffe0e9', ink: '#553a1c', whisker: 'rgba(140,100,50,.42)' },
-        { light: '#d67b9c', main: '#9a4a70', dark: '#672746', outline: '#3c1229', inner: '#ffd8e5', ink: '#fff2f7', shine: 'rgba(255,235,245,.95)', whisker: 'rgba(255,230,240,.5)' }
+        { light: '#fffdf7', main: '#fff0dc', dark: '#e6cfb0', outline: '#a98d6a', inner: '#fff3f7', ink: '#553a26', whisker: 'rgba(140,95,55,.42)' },
+        { light: '#fff2e8', main: '#ffc6aa', dark: '#ef9476', outline: '#b05a3f', inner: '#fff2f2', ink: '#5a2618', whisker: 'rgba(150,75,55,.42)' },
+        { light: '#fff0f6', main: '#ffb3cd', dark: '#ec7a9f', outline: '#b0436d', inner: '#fff3f7', ink: '#5b1f3a', whisker: 'rgba(150,65,100,.42)' },
+        { light: '#f5edff', main: '#d0b6f6', dark: '#9b7dd6', outline: '#624690', inner: '#fff1f8', ink: '#352058', whisker: 'rgba(85,65,130,.42)' },
+        { light: '#eaf7ff', main: '#a8d9f8', dark: '#6caad7', outline: '#35709d', inner: '#fff1f7', ink: '#1f4666', whisker: 'rgba(55,95,130,.42)' },
+        { light: '#ffdada', main: '#ff8484', dark: '#d64e56', outline: '#8f202e', inner: '#fff0f0', ink: '#4f1018', whisker: 'rgba(120,30,40,.42)' },
+        { light: '#e1fbf2', main: '#8fe0c3', dark: '#50b499', outline: '#206e5b', inner: '#fff1f6', ink: '#12463a', whisker: 'rgba(25,85,70,.42)' },
+        { light: '#dda2bb', main: '#9c3a5c', dark: '#6b1f3e', outline: '#3a0b21', inner: '#ffd8e5', ink: '#fff2f5', shine: 'rgba(255,235,245,.95)', whisker: 'rgba(255,232,240,.5)' },
+        { light: '#a793cc', main: '#543b7a', dark: '#32214f', outline: '#170c2a', inner: '#ffd0e5', ink: '#fff0f7', shine: 'rgba(255,235,250,.95)', whisker: 'rgba(240,230,255,.5)' },
+        { light: '#fff7dc', main: '#f2cd72', dark: '#c79533', outline: '#876114', inner: '#ffe4e4', ink: '#4f380c', whisker: 'rgba(130,90,25,.42)' }
       ]
     },
     ghost: {
       bg: ['#fff2e4', '#efe6ff'],
-      order: [0, 1, 0, 2, 1, 3, 0, 2, 3, 4],
+      names: ['유령화이트', '라임슬라임', '호박오렌지', '퍼플포션', '캔디콘옐로우', '블러드크림슨', '유령민트', '마녀보라', '미드나잇', '골드잭오랜턴'],
+      descs: ['몽글몽글 유령빛 화이트 아기냥', '새콤한 라임빛 슬라임 냥', '잘 익은 호박 오렌지 냥', '보라빛 물약을 마신 냥', '캔디콘처럼 달콤한 옐로 냥', '핏빛 크림슨 유령 냥', '서늘한 유령빛 민트 냥', '마녀가 만든 보라 냥', '한밤중 네이비빛 유령 냥', '황금빛 호박 왕관을 쓴 냥'],
       ramps: [
-        { light: '#ffe0b4', main: '#ff9e45', dark: '#d96f1f', outline: '#92420a', inner: '#ffc2c9', ink: '#3d2408', stripe: 'rgba(146,66,10,.30)', whisker: 'rgba(120,60,15,.42)' },
-        { light: '#e8deff', main: '#b9a5ef', dark: '#8671c9', outline: '#4f3b8c', inner: '#ffd2de', ink: '#2e1f52', stripe: 'rgba(79,59,140,.26)', whisker: 'rgba(70,50,120,.42)' },
-        { light: '#e4fff8', main: '#a9eddb', dark: '#6cc2b1', outline: '#357e75', inner: '#ffd2de', ink: '#1f4a45', stripe: 'rgba(53,126,117,.26)', whisker: 'rgba(30,90,85,.42)' },
-        { light: '#7b83c4', main: '#3a3f7a', dark: '#1f2248', outline: '#0c0e22', inner: '#ffc2d4', ink: '#fff1d6', shine: 'rgba(255,220,150,.95)', stripe: 'rgba(200,210,255,.22)', whisker: 'rgba(230,230,255,.5)' },
-        { light: '#ffecb8', main: '#ffb451', dark: '#e07a1c', outline: '#99470a', inner: '#ffd0cf', ink: '#3d2408', stripe: 'rgba(153,71,10,.30)', whisker: 'rgba(120,60,15,.42)' }
+        { light: '#ffffff', main: '#f3f0ff', dark: '#cfc8ea', outline: '#8b82b5', inner: '#ffd2de', ink: '#3b3158', whisker: 'rgba(80,70,125,.42)', stripe: 'rgba(140,125,195,.22)' },
+        { light: '#f0ffd2', main: '#b6ef65', dark: '#7cc234', outline: '#3d7812', inner: '#ffe6d2', ink: '#223a08', whisker: 'rgba(55,85,20,.42)', stripe: 'rgba(61,120,18,.30)' },
+        { light: '#ffe0b4', main: '#ff9e45', dark: '#d96f1f', outline: '#92420a', inner: '#ffc2c9', ink: '#3d2408', whisker: 'rgba(120,60,15,.42)', stripe: 'rgba(146,66,10,.30)' },
+        { light: '#e9dcff', main: '#9d7df4', dark: '#6e4ac4', outline: '#3a1e80', inner: '#ffd2e6', ink: '#271050', whisker: 'rgba(55,35,115,.42)', stripe: 'rgba(58,30,128,.26)' },
+        { light: '#fffce0', main: '#ffe27a', dark: '#d9b234', outline: '#94770f', inner: '#ffd6cf', ink: '#463508', whisker: 'rgba(110,85,20,.42)', stripe: 'rgba(148,119,15,.26)' },
+        { light: '#f0a0ae', main: '#c62f4c', dark: '#861832', outline: '#470818', inner: '#ffd0d8', ink: '#fff2e2', shine: 'rgba(255,235,210,.95)', whisker: 'rgba(255,235,225,.5)', stripe: 'rgba(71,8,24,.35)' },
+        { light: '#e8fcf7', main: '#9fe8d8', dark: '#5fbcab', outline: '#2a766b', inner: '#ffd6e2', ink: '#16413c', whisker: 'rgba(25,90,82,.42)', stripe: 'rgba(42,118,107,.26)' },
+        { light: '#cba4ec', main: '#7f43b2', dark: '#552380', outline: '#2a0d45', inner: '#ffd0e2', ink: '#fff2e4', shine: 'rgba(255,232,180,.95)', whisker: 'rgba(245,230,255,.5)', stripe: 'rgba(42,13,69,.32)' },
+        { light: '#95a7e8', main: '#33458a', dark: '#182350', outline: '#080e2a', inner: '#ffc9dc', ink: '#fff2cf', shine: 'rgba(255,225,150,.95)', whisker: 'rgba(225,232,255,.5)', stripe: 'rgba(200,210,255,.20)' },
+        { light: '#fff0b8', main: '#ffc233', dark: '#d18810', outline: '#7e4e06', inner: '#ffd4c4', ink: '#472c06', whisker: 'rgba(110,70,15,.42)', stripe: 'rgba(126,78,6,.28)' }
       ]
     },
     snowscarf: {
       bg: ['#f6fbff', '#e6f1fb'],
-      order: [0, 1, 0, 1, 0, 2, 0, 1, 2, 4],
+      names: ['눈꽃화이트', '아이스민트', '스카이블루', '실버그레이', '체리베리', '코코아브라운', '라벤더서리', '에버그린', '딥윈터네이비', '크리스탈골드'],
+      descs: ['눈처럼 하얀 아기냥', '차가운 민트빛 얼음 냥', '맑은 겨울 하늘빛 냥', '서리 내린 은빛 회색 냥', '겨울 체리처럼 빨간 냥', '따뜻한 핫코코아빛 냥', '서리 낀 라벤더빛 냥', '눈 속에서도 푸른 상록수 냥', '겨울밤 네이비빛 냥', '눈꽃보다 반짝이는 크리스탈 골드 냥'],
       ramps: [
-        { light: '#ffffff', main: '#f4f9fe', dark: '#cfe2f3', outline: '#86a8c8', inner: '#ffc7c9', ink: '#3a4f6b', stripe: 'rgba(150,196,232,0.9)', whisker: 'rgba(80,120,160,.42)' },
-        { light: '#eaf6ff', main: '#bfe2fa', dark: '#8abde5', outline: '#4b7fae', inner: '#ffe0e2', ink: '#274a6b', stripe: 'rgba(255,255,255,0.95)', whisker: 'rgba(60,110,150,.42)' },
-        { light: '#9fb9d8', main: '#54719a', dark: '#304a6e', outline: '#142b47', inner: '#ffc9cf', ink: '#fff4ea', shine: 'rgba(255,255,255,.96)', stripe: 'rgba(220,238,255,0.9)', whisker: 'rgba(230,240,255,.5)' },
-        { light: '#f4e5d5', main: '#cca98b', dark: '#9c7659', outline: '#614632', inner: '#ffd3d0', ink: '#5a3a22', stripe: 'rgba(255,250,240,0.9)', whisker: 'rgba(120,80,50,.42)' },
-        { light: '#fffbee', main: '#ffeab9', dark: '#e3b96b', outline: '#a3783a', inner: '#ffd0d2', ink: '#5a3a12', stripe: 'rgba(255,255,255,0.95)', whisker: 'rgba(140,105,50,.42)' }
+        { light: '#ffffff', main: '#f5faff', dark: '#d3e4f5', outline: '#88a9ca', inner: '#ffc7c9', ink: '#3a4f6b', whisker: 'rgba(80,120,160,.42)', stripe: 'rgba(150,196,232,0.9)' },
+        { light: '#e8fff9', main: '#b8f0de', dark: '#7bc9b2', outline: '#377f6e', inner: '#ffe0e4', ink: '#1c463e', whisker: 'rgba(35,100,88,.42)', stripe: 'rgba(255,255,255,0.95)' },
+        { light: '#e8f6ff', main: '#a9d7fa', dark: '#6aa9dc', outline: '#336f9f', inner: '#ffe0e6', ink: '#1e4666', whisker: 'rgba(50,100,145,.42)', stripe: 'rgba(255,255,255,0.95)' },
+        { light: '#eef2f8', main: '#b9c1d0', dark: '#7f879b', outline: '#4a5266', inner: '#ffe0e6', ink: '#2a3143', whisker: 'rgba(65,75,100,.42)', stripe: 'rgba(255,255,255,0.95)' },
+        { light: '#ffc9da', main: '#e0527e', dark: '#a8264f', outline: '#640f2c', inner: '#fff0f4', ink: '#4a0f26', whisker: 'rgba(100,25,50,.42)', stripe: 'rgba(255,225,232,0.85)' },
+        { light: '#e8c4aa', main: '#a96f52', dark: '#75452c', outline: '#42220f', inner: '#ffd8d2', ink: '#fff5e8', shine: 'rgba(255,238,215,.95)', whisker: 'rgba(255,238,225,.55)', stripe: 'rgba(255,240,225,0.85)' },
+        { light: '#f1eaff', main: '#c9b8f2', dark: '#9480cf', outline: '#57438f', inner: '#ffe2ee', ink: '#32235a', whisker: 'rgba(85,70,135,.42)', stripe: 'rgba(255,255,255,0.95)' },
+        { light: '#b8e8ce', main: '#4faf7e', dark: '#2a7a52', outline: '#0e4029', inner: '#ffe2e2', ink: '#0f3524', whisker: 'rgba(220,248,232,.5)', stripe: 'rgba(255,255,255,0.85)' },
+        { light: '#90a1df', main: '#2f3f7c', dark: '#161f49', outline: '#060b22', inner: '#ffc8dc', ink: '#fff2d6', shine: 'rgba(255,232,170,.95)', whisker: 'rgba(225,235,255,.5)', stripe: 'rgba(200,215,255,0.45)' },
+        { light: '#fff8de', main: '#f6d07a', dark: '#c99b41', outline: '#855e14', inner: '#ffe4e0', ink: '#4f360c', whisker: 'rgba(130,95,30,.42)', stripe: 'rgba(255,255,255,0.95)' }
       ]
     },
     pirate: {
       bg: ['#fff6ea', '#f0e3cf'],
-      order: [0, 1, 0, 2, 0, 2, 1, 0, 2, 3],
+      names: ['모래사장', '앵무새코랄', '산호민트', '바다아쿠아', '럼주캐러멜', '버건디선원', '에메랄드해적', '오션네이비', '흑진주', '보물금화'],
+      descs: ['모래사장처럼 포근한 아기냥', '앵무새처럼 화려한 코랄 냥', '산호초 사이 민트빛 냥', '바다처럼 맑은 아쿠아 냥', '달콤한 럼주 캐러멜 냥', '와인빛 버건디 선원 냥', '보석 같은 에메랄드 해적 냥', '깊은 바다 네이비 냥', '어둠 속에 빛나는 흑진주 냥', '황금 보물선의 선장 냥'],
       ramps: [
-        { light: '#fffdf4', main: '#f6e7cc', dark: '#d6bd90', outline: '#94764a', inner: '#ffc6c2', ink: '#3b2a18', stripe: 'rgba(61,44,22,.20)', whisker: 'rgba(120,90,50,.42)' },
-        { light: '#dd8a8f', main: '#a54854', dark: '#712634', outline: '#400f1b', inner: '#ffd2cf', ink: '#fff3e2', shine: 'rgba(255,240,220,.95)', stripe: 'rgba(64,15,26,.30)', whisker: 'rgba(255,235,220,.5)' },
-        { light: '#8a96c4', main: '#3f4c80', dark: '#242d54', outline: '#0f1530', inner: '#ffc8c8', ink: '#ffe9b8', shine: 'rgba(255,235,190,.95)', stripe: 'rgba(255,233,184,.22)', whisker: 'rgba(235,235,255,.5)' },
-        { light: '#fff1c2', main: '#f2c96e', dark: '#c29032', outline: '#7d5512', inner: '#ffd2cf', ink: '#432b08', stripe: 'rgba(125,85,18,.22)', whisker: 'rgba(120,85,20,.42)' }
+        { light: '#fffaf0', main: '#f3e3c4', dark: '#d6bd90', outline: '#917348', inner: '#ffc6c2', ink: '#3b2a18', whisker: 'rgba(120,90,50,.42)', stripe: 'rgba(61,44,22,.20)' },
+        { light: '#ffe3dc', main: '#ff907c', dark: '#d75b4c', outline: '#8c281d', inner: '#ffe8e2', ink: '#50150d', whisker: 'rgba(120,45,35,.42)', stripe: 'rgba(140,40,29,.24)' },
+        { light: '#e2fff8', main: '#8fe7d0', dark: '#4eb8a0', outline: '#1c7664', inner: '#ffe2e4', ink: '#0f3f36', whisker: 'rgba(25,90,78,.42)', stripe: 'rgba(28,118,100,.24)' },
+        { light: '#d8f4ff', main: '#66c9f2', dark: '#3396cc', outline: '#0f5d8c', inner: '#ffe0ea', ink: '#0c3752', whisker: 'rgba(20,75,110,.42)', stripe: 'rgba(15,93,140,.24)' },
+        { light: '#f8dfb8', main: '#d99a52', dark: '#a86a2a', outline: '#663a0e', inner: '#ffe0d4', ink: '#442506', whisker: 'rgba(100,60,15,.42)', stripe: 'rgba(102,58,14,.26)' },
+        { light: '#e39aa8', main: '#96304c', dark: '#691c33', outline: '#3a0a18', inner: '#ffd0da', ink: '#fff2e2', shine: 'rgba(255,240,220,.95)', whisker: 'rgba(255,235,225,.5)', stripe: 'rgba(58,10,24,.32)' },
+        { light: '#aeeed2', main: '#3fb884', dark: '#1f7d55', outline: '#093f29', inner: '#ffe0e0', ink: '#0a3a29', whisker: 'rgba(220,250,235,.5)', stripe: 'rgba(9,63,41,.28)' },
+        { light: '#9eb4e2', main: '#3b568f', dark: '#1d2e5b', outline: '#09142e', inner: '#ffc8d8', ink: '#fff2d0', shine: 'rgba(255,232,170,.95)', whisker: 'rgba(230,235,255,.5)', stripe: 'rgba(255,233,184,.24)' },
+        { light: '#9390b2', main: '#43405c', dark: '#232134', outline: '#0a0914', inner: '#ffc4d4', ink: '#fff1d0', shine: 'rgba(255,230,170,.95)', whisker: 'rgba(240,235,255,.5)', stripe: 'rgba(255,240,210,.22)' },
+        { light: '#fff0c2', main: '#f4c459', dark: '#c08b22', outline: '#77500e', inner: '#ffe0d2', ink: '#4a3208', whisker: 'rgba(110,75,15,.42)', stripe: 'rgba(119,80,14,.26)' }
       ]
     },
     angel: {
       bg: ['#fffaf5', '#eef6ff'],
-      order: [0, 1, 0, 2, 1, 3, 0, 1, 2, 4],
+      names: ['순백구름', '피치헤일로', '레몬라이트', '스카이페더', '민트브리즈', '라벤더펄', '로즈던', '트와일라잇', '스타라이트', '세라핌골드'],
+      descs: ['순백의 구름처럼 폭신한 아기냥', '복숭아빛 후광이 감싸는 냥', '햇살 같은 레몬빛 천사 냥', '하늘빛 깃털을 단 냥', '산들바람 민트빛 냥', '진주빛 라벤더 천사 냥', '새벽 장미빛 노을 냥', '황혼빛 푸른 하늘 냥', '별빛 인디고 천사 냥', '빛나는 황금 후광의 대천사 냥'],
       ramps: [
-        { light: '#ffffff', main: '#fff7f2', dark: '#e2d8f0', outline: '#b3a6cc', inner: '#ffd0dc', ink: '#4a3c62', whisker: 'rgba(120,110,150,.40)' },
-        { light: '#f0faff', main: '#c4e9ff', dark: '#8cc5ec', outline: '#4d87b5', inner: '#ffe0ea', ink: '#2c5170', whisker: 'rgba(70,120,160,.42)' },
-        { light: '#f8f3ff', main: '#e5d9ff', dark: '#b9a4e2', outline: '#7c66a8', inner: '#ffe0ea', ink: '#3c2e5c', whisker: 'rgba(100,85,150,.42)' },
-        { light: '#c7d9f0', main: '#6689bd', dark: '#3d5c85', outline: '#1c3050', inner: '#ffe0ea', ink: '#fff8ea', shine: 'rgba(255,250,220,.95)', whisker: 'rgba(235,242,255,.5)' },
-        { light: '#fff7d8', main: '#ffe19a', dark: '#e2b453', outline: '#9c6f1c', inner: '#ffe4ea', ink: '#5a3c10', whisker: 'rgba(140,105,30,.42)' }
+        { light: '#ffffff', main: '#fff9f4', dark: '#e3d9ef', outline: '#b1a4cb', inner: '#ffd0dc', ink: '#4a3c62', whisker: 'rgba(120,110,150,.40)' },
+        { light: '#fff3ea', main: '#ffd0b9', dark: '#f0a086', outline: '#b2614b', inner: '#fff0f0', ink: '#54281a', whisker: 'rgba(150,80,60,.42)' },
+        { light: '#fffce2', main: '#fff0a0', dark: '#e3cc5c', outline: '#a18c30', inner: '#ffe6d4', ink: '#4c3f12', whisker: 'rgba(115,95,30,.42)' },
+        { light: '#eaf8ff', main: '#a9dbfc', dark: '#6baddd', outline: '#336d9c', inner: '#ffe4ee', ink: '#1e4766', whisker: 'rgba(55,100,140,.42)' },
+        { light: '#e6fff8', main: '#b0ecd6', dark: '#73c7ad', outline: '#317e6c', inner: '#ffe2ec', ink: '#1b4a40', whisker: 'rgba(30,100,85,.42)' },
+        { light: '#f4eeff', main: '#d4c5f8', dark: '#a28ddc', outline: '#66559c', inner: '#ffe4f0', ink: '#3a2d5e', whisker: 'rgba(90,75,140,.42)' },
+        { light: '#ffe8f0', main: '#ffb3c7', dark: '#e67496', outline: '#a53d5f', inner: '#fff3f7', ink: '#571d31', whisker: 'rgba(150,65,95,.42)' },
+        { light: '#a9c2ee', main: '#4a6db5', dark: '#2c4c8c', outline: '#122a60', inner: '#ffd0e2', ink: '#fff5e2', shine: 'rgba(255,232,180,.95)', whisker: 'rgba(235,240,255,.5)' },
+        { light: '#9fa2e2', main: '#3d3f90', dark: '#21225d', outline: '#0b0c33', inner: '#ffc8e0', ink: '#fff2cf', shine: 'rgba(255,228,160,.95)', whisker: 'rgba(230,230,255,.5)' },
+        { light: '#fff3cc', main: '#f5c247', dark: '#c58e1c', outline: '#7a5108', inner: '#ffe4da', ink: '#4a3208', whisker: 'rgba(115,80,15,.42)' }
       ]
     },
     dino: {
       bg: ['#f0fbf4', '#e6f5ff'],
-      order: [0, 1, 2, 3, 0, 4, 1, 3, 4, 5],
+      names: ['알껍질크림', '베이비민트', '살구트리케', '라임랩터', '하늘플레시오', '코랄티렉스', '라벤더스테고', '숲속브라키오', '딥볼케이노', '황금티라노'],
+      descs: ['알껍질처럼 포근한 크림 아기냥', '갓 태어난 아기 공룡 민트 냥', '살구빛 트리케라톱스 냥', '빠른 라임빛 랩터 냥', '하늘을 나는 플레시오 냥', '코랄빛 티렉스 냥', '라벤더빛 스테고사우루스 냥', '숲을 품은 브라키오 냥', '화산처럼 뜨거운 어둠 냥', '황금 볏을 세운 공룡 왕 냥'],
       ramps: [
-        { light: '#e8fcf2', main: '#a8e9c6', dark: '#6fc79c', outline: '#3a8a68', inner: '#ffc9c4', ink: '#214a3a', whisker: 'rgba(40,90,70,.42)' },
-        { light: '#f6fcdd', main: '#cfea90', dark: '#a0c75c', outline: '#648a30', inner: '#ffd0c4', ink: '#31451a', whisker: 'rgba(70,95,40,.42)' },
-        { light: '#fff2e0', main: '#ffd4a2', dark: '#eda962', outline: '#b06a2a', inner: '#ffc8b8', ink: '#4f2f12', whisker: 'rgba(130,85,40,.42)' },
-        { light: '#ffece6', main: '#ffb6a7', dark: '#e87e6e', outline: '#a84a3c', inner: '#ffe0d2', ink: '#5c221a', whisker: 'rgba(140,65,55,.42)' },
-        { light: '#a9e0c4', main: '#5aa085', dark: '#35705a', outline: '#174030', inner: '#ffc9c4', ink: '#1d3e32', whisker: 'rgba(230,250,240,.5)' },
-        { light: '#fff6d8', main: '#ffdf94', dark: '#e2ae4d', outline: '#9a6a1c', inner: '#ffd0c4', ink: '#4c3310', whisker: 'rgba(120,85,30,.42)' }
+        { light: '#fffaf0', main: '#f7ecd8', dark: '#d9c5a6', outline: '#967e5e', inner: '#ffc9c4', ink: '#3a2e1c', whisker: 'rgba(90,70,45,.42)' },
+        { light: '#e8fff8', main: '#b4ecd8', dark: '#74c8ae', outline: '#307c6a', inner: '#ffd0c4', ink: '#1c4a3f', whisker: 'rgba(40,90,75,.42)' },
+        { light: '#fff0de', main: '#ffcf9c', dark: '#e8a468', outline: '#a7602a', inner: '#ffd8c8', ink: '#4f2c0e', whisker: 'rgba(130,85,40,.42)' },
+        { light: '#f2ffd2', main: '#c9ec7a', dark: '#93c13e', outline: '#537816', inner: '#ffd0c8', ink: '#2c4008', whisker: 'rgba(75,100,30,.42)' },
+        { light: '#e2f6ff', main: '#9bd7f5', dark: '#5ea6cf', outline: '#286892', inner: '#ffe0e4', ink: '#173e57', whisker: 'rgba(45,95,130,.42)' },
+        { light: '#ffe4de', main: '#ff9e92', dark: '#e06a5c', outline: '#9a3429', inner: '#fff0ea', ink: '#4c1710', whisker: 'rgba(135,60,50,.42)' },
+        { light: '#ede3ff', main: '#c0a8ef', dark: '#8a6fcc', outline: '#4f378a', inner: '#ffe2ee', ink: '#30204f', whisker: 'rgba(85,65,130,.42)' },
+        { light: '#b8e0c6', main: '#4f9e70', dark: '#2a6b46', outline: '#0d3921', inner: '#ffd0c8', ink: '#0f3822', whisker: 'rgba(220,245,230,.5)' },
+        { light: '#e4bfd0', main: '#5c3a52', dark: '#3a2136', outline: '#170a15', inner: '#ffc8c8', ink: '#3a1226', whisker: 'rgba(80,40,60,.42)' },
+        { light: '#fff0b8', main: '#f8c94f', dark: '#cc921c', outline: '#7c5308', inner: '#ffd8c8', ink: '#4a3308', whisker: 'rgba(115,80,20,.42)' }
       ]
     }
   };
@@ -1919,42 +1987,42 @@
     },
     dessert: {
       id: 'dessert', kind: 'skin', name: '디저트 냥이', emoji: '🍰', price: 220,
-      desc: '생크림·딸기·초코·말차 파스텔에 초코 드리즐과 스프링클까지',
+      desc: '바닐라·레몬·말차·딸기·블루베리 등 10가지 디저트 빛깔에 초코 드리즐과 스프링클까지',
       pattern: dessertPattern, face: dessertFace, front: dessertFront, crown: dessertCrown
     },
     space: {
       id: 'space', kind: 'skin', name: '우주 냥이', emoji: '🪐', price: 220,
-      desc: '성운빛 몸에 별자리 무늬, 투명 우주 헬멧과 토성 고리, 별빛 눈동자',
+      desc: '문스톤부터 블랙홀·코스믹골드까지 10가지 우주 빛깔, 별자리 무늬와 투명 우주 헬멧',
       pattern: spacePattern, back: spaceBack, front: spaceFront, crown: spaceCrown, face: spaceFace
     },
     ribbon: {
       id: 'ribbon', kind: 'skin', name: '리본 왕국 냥이', emoji: '🎀', price: 220,
-      desc: '로즈핑크·라벤더 레이스 프릴 칼라와 큰 리본, 하트 볼터치',
+      desc: '아이보리부터 버건디·샴페인골드까지 10가지 빛깔, 레이스 프릴 칼라와 큰 리본',
       pattern: ribbonPattern, face: ribbonFace, front: ribbonFront, crown: ribbonCrown
     },
     ghost: {
       id: 'ghost', kind: 'skin', name: '꼬마 유령·호박 냥이', emoji: '🎃', price: 220,
-      desc: '호박 줄무늬에 유령 꼬리·박쥐 날개, 장난꾸러기 잭오랜턴 표정',
+      desc: '유령화이트부터 미드나잇·골드호박까지 10가지 빛깔, 유령 꼬리·박쥐 날개',
       pattern: ghostPattern, back: ghostBack, front: ghostFront, crown: ghostCrown, face: ghostFace
     },
     snowscarf: {
       id: 'snowscarf', kind: 'skin', name: '눈꽃 목도리 냥이', emoji: '🧣', price: 220,
-      desc: '설원 화이트·아이스블루 몸에 눈송이 무늬, 니트 목도리와 발그레 볼',
+      desc: '눈꽃화이트부터 체리·딥네이비·골드까지 10가지 겨울 빛깔, 눈송이 무늬와 니트 목도리',
       pattern: snowPattern, face: snowFace, front: scarfFront, crown: snowCrown
     },
     pirate: {
       id: 'pirate', kind: 'skin', name: '해적선장 냥이', emoji: '🏴‍☠️', price: 220,
-      desc: '두건과 한쪽 안대, 금 귀걸이, 자신만만한 씨익 미소',
+      desc: '모래사장부터 흑진주·보물금화까지 10가지 빛깔, 빨간 두건과 한쪽 안대·금 귀걸이',
       pattern: piratePattern, face: pirateFace, front: pirateFront, crown: pirateCrown
     },
     angel: {
       id: 'angel', kind: 'skin', name: '천사 구름 냥이', emoji: '😇', price: 220,
-      desc: '순백·하늘빛 몸에 몽글 구름 테두리, 금빛 후광과 깃털 날개',
+      desc: '순백구름부터 로즈던·스타라이트·세라핌골드까지 10가지 빛깔, 금빛 후광과 깃털 날개',
       pattern: angelPattern, back: angelBack, front: angelFront, crown: angelCrown, face: angelFace
     },
     dino: {
       id: 'dino', kind: 'skin', name: '공룡 잠옷 냥이', emoji: '🦖', price: 220,
-      desc: '얼굴을 감싸는 공룡 후드와 이빨 테두리, 등 가시와 통통 꼬리',
+      desc: '알껍질크림부터 볼케이노·황금티라노까지 10가지 공룡 빛깔, 후드와 이빨 테두리·등 가시',
       pattern: dinoPattern, back: dinoBack, front: dinoFront, crown: dinoCrown, face: dinoFace
     }
   };
@@ -1981,6 +2049,20 @@
       });
     }
   })();
+
+  /* 스킨별 단계 이름·설명 — SKIN_LOOKS[id] 에 없으면(classic) 기본 TIERS 를 씁니다. */
+  function tierName(tier, skinId) {
+    var id = skinId || activeSkin;
+    var look = SKIN_LOOKS[id];
+    if (look && look.names && look.names[tier]) return look.names[tier];
+    return (TIERS[tier] && TIERS[tier].name) || '';
+  }
+  function tierDesc(tier, skinId) {
+    var id = skinId || activeSkin;
+    var look = SKIN_LOOKS[id];
+    if (look && look.descs && look.descs[tier]) return look.descs[tier];
+    return (TIERS[tier] && TIERS[tier].desc) || '';
+  }
 
   /* ---------- 장식 그리기 도우미 ---------- */
   function shopRnd(seed) {
@@ -6468,7 +6550,7 @@
       addScore(bonus);
       spawnBigBurst(mx, my);
       floaters.push({
-        x: mx, y: my - 26, text: '👑 냥왕 탄생! +' + bonus,
+        x: mx, y: my - 26, text: '👑 ' + tierName(MAX_TIER) + ' 탄생! +' + bonus,
         life: 1.6, maxLife: 1.6, size: 21, color: '#c97800', vy: 30
       });
       addShake(14);
@@ -6974,7 +7056,7 @@
     var k = (size * 0.47) / half;
     g.setTransform(k, 0, 0, k, size / 2, size / 2);
     drawCat(g, nextTier, 0, 0, 0, { asleep: false, blink: false, time: 0 });
-    if (nextNameEl) nextNameEl.textContent = T.name;
+    if (nextNameEl) nextNameEl.textContent = tierName(nextTier);
   }
 
   /* The napping sprites are the big ones; build them one per tick after the
@@ -7006,8 +7088,10 @@
         var row = document.createElement('div'); row.className = 'dex-side-row';
         var cv = document.createElement('canvas'); cv.width = 112; cv.height = 112;
         var txt = document.createElement('div');
-        var b = document.createElement('b'); b.textContent = (i + 1) + '. ' + T.name;
-        var s = document.createElement('span'); s.textContent = T.desc;
+        var b = document.createElement('b');
+        var no = document.createElement('i'); no.className = 'dex-no'; no.textContent = (i + 1) + '.';
+        b.appendChild(no); b.appendChild(document.createTextNode(' ' + tierName(i)));
+        var s = document.createElement('span'); s.textContent = tierDesc(i);
         txt.appendChild(b); txt.appendChild(s);
         row.appendChild(cv); row.appendChild(txt);
         side.appendChild(row);
@@ -7022,14 +7106,19 @@
         var cell = document.createElement('div'); cell.className = 'dex-cell';
         var cv = document.createElement('canvas'); cv.width = 132; cv.height = 132;
         var txt = document.createElement('div'); txt.className = 'dex-txt';
-        var b = document.createElement('b'); b.textContent = (i + 1) + '. ' + T.name;
-        var s = document.createElement('span'); s.textContent = T.desc;
+        var b = document.createElement('b');
+        var no = document.createElement('i'); no.className = 'dex-no'; no.textContent = (i + 1) + '.';
+        b.appendChild(no); b.appendChild(document.createTextNode(' ' + tierName(i)));
+        var s = document.createElement('span'); s.textContent = tierDesc(i);
         txt.appendChild(b); txt.appendChild(s);
         cell.appendChild(cv); cell.appendChild(txt);
         grid.appendChild(cell);
         drawIcon(cv, i);
       });
     }
+
+    var dexSub = $('dex-sub');
+    if (dexSub) dexSub.textContent = '같은 냥이끼리 만나면 한 단계 위 냥이로 합쳐져요. 새로 태어난 냥이는 통통 굴러다니다가, 멈추면 스르르 잠들어요. 잠든 냥이도 다시 합쳐질 수 있어요! 최고 단계 ‘' + tierName(MAX_TIER) + '’ 두 마리가 만나면 특별한 일이?!';
   }
 
   function openDex() { dexOpen = true; if (dexModal) dexModal.hidden = false; }
@@ -7054,7 +7143,7 @@
         main.className = 'rank-main';
         var nm = document.createElement('b'); nm.textContent = e.name;
         var sub = document.createElement('i');
-        sub.textContent = TIERS[e.maxTier].name + (e.ts ? ' · ' + formatRankDate(e.ts) : '');
+        sub.textContent = tierName(e.maxTier) + (e.ts ? ' · ' + formatRankDate(e.ts) : '');
         main.appendChild(nm); main.appendChild(sub);
         var sc = document.createElement('span');
         sc.className = 'rank-score'; sc.textContent = formatScore(e.score);
@@ -7890,6 +7979,8 @@
      DEBUG / TEST HOOKS (harmless, useful for automated checks)
      ============================================================ */
   window.__nyangGame = {
+    tierName: tierName,
+    tierDesc: tierDesc,
     getState: function () {
       return {
         state: state, score: score, best: best, newBest: newBest,
