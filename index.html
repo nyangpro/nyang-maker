@@ -1017,7 +1017,7 @@
       <li><b>기록은 기기에만</b>랭킹에 남기는 이름은 원하실 때만 적는 별명입니다. 점수와 기록은 내 브라우저에만 조용히 저장됩니다.</li>
       <li><b>포근한 배경음악</b>쿠션 위 낮잠 같은 오르골·마림바 연주가 반복 재생됩니다. 상단 🔊 버튼 하나로 효과음과 함께 끌 수 있습니다.</li>
       <li><b>명예의 전당</b>한 판이 끝나면 점수가 자동으로 Top 10 랭킹에 올라갑니다. 상단 🏆 버튼에서 내 기록을 모아 볼 수 있습니다.</li>
-      <li><b>테마·스킨 상점</b>상단 🎨 버튼에서 배경 테마 6종과 고양이 스킨 6종을 골라 꾸밀 수 있습니다. 기본 1종씩은 무료이고, 나머지는 한 판이 끝날 때 받는 <b>🪙 코인</b>(테마 150 · 스킨 220)으로 열 수 있어요. 코인이 모자라면 상점의 🪙 코인 충전에서 코인 팩을 고를 수 있습니다(결제 연동 전에는 준비중 안내만). 고른 모습은 판을 새로 시작하지 않아도 바로 바뀝니다.</li>
+      <li><b>테마·스킨 상점</b>상단 🎨 버튼에서 배경 테마 9종과 고양이 스킨 9종을 골라 꾸밀 수 있습니다. 기본 1종씩은 무료이고, 나머지는 한 판이 끝날 때 받는 <b>🪙 코인</b>(테마 150 · 스킨 220)으로 열 수 있어요. 코인이 모자라면 상점의 🪙 코인 충전에서 코인 팩을 고를 수 있습니다(결제 연동 전에는 준비중 안내만). 고른 모습은 판을 새로 시작하지 않아도 바로 바뀝니다.</li>
     </ul>
   </section>
 
@@ -1162,8 +1162,8 @@
     </div>
     <p id="shop-msg" class="shop-code-msg" role="status" aria-live="polite" hidden></p>
     <div class="shop-tabs" role="tablist" aria-label="상점 분류">
-      <button id="shop-tab-themes" class="shop-tab on" type="button" role="tab" aria-selected="true">배경 테마 <b>6</b></button>
-      <button id="shop-tab-skins" class="shop-tab" type="button" role="tab" aria-selected="false">냥이 스킨 <b>6</b></button>
+      <button id="shop-tab-themes" class="shop-tab on" type="button" role="tab" aria-selected="true">배경 테마 <b>9</b></button>
+      <button id="shop-tab-skins" class="shop-tab" type="button" role="tab" aria-selected="false">냥이 스킨 <b>9</b></button>
       <button id="shop-tab-coins" class="shop-tab" type="button" role="tab" aria-selected="false">🪙 충전</button>
     </div>
     <div id="shop-panel-themes" class="shop-panel" role="tabpanel" aria-labelledby="shop-tab-themes">
@@ -1516,7 +1516,8 @@
     coinPacks: [
       { id: 'coin150', coins: 150, price: 1500, name: '가볍게 한 팩', tag: '', checkoutUrl: '' },
       { id: 'coin350', coins: 350, price: 3000, name: '넉넉하게', tag: '인기', checkoutUrl: '' },
-      { id: 'coin1000', coins: 1000, price: 7900, name: '푸짐하게', tag: '이득', checkoutUrl: '' }
+      { id: 'coin1000', coins: 1000, price: 7900, name: '푸짐하게', tag: '이득', checkoutUrl: '' },
+      { id: 'coin2000', coins: 2000, price: 14900, name: '가장 이득', tag: '올인원', checkoutUrl: '' }
     ],
     items: {}                     // 아래 THEMES / SKINS 가 채웁니다 (id → 아이템)
   };
@@ -1596,7 +1597,11 @@
     ribbon: { hueFn: function (H) { return coolHue(H, 332, 344); }, hueMix: 0.74, sat: 1.02, light: 0.06 },
     ghost: { hueFn: function (H) { return coolHue(H, 30, 372); }, hueMix: 0.52, sat: 1.0, lightFn: function (L) { return L < 0.22 ? L + 0.02 : Math.min(1, L + 0.03); } },
     snowscarf: { satFn: function (S, H) { var warm = (H < 95 || H > 320); return S * (warm ? 0.80 : 0.42); },
-      lightFn: function (L) { return L < 0.40 ? Math.min(1, L + 0.05) : L; } }
+      lightFn: function (L) { return L < 0.40 ? Math.min(1, L + 0.05) : L; } },
+    pirate: { hueFn: function (H) { return coolHue(H, 16, 350); }, hueMix: 0.22, sat: 1.05, light: -0.01 },
+    angel: { satFn: function (S, H) { return S * 0.70; },
+      lightFn: function (L) { return Math.min(1, L + 0.10); } },
+    dino: { hueFn: function (H) { return coolHue(H, 118, 158); }, hueMix: 0.46, sat: 0.96, light: 0.02 }
   };
 
   /* ---------- 스킨: 팔레트 + 몸통 장식(back/front) + 왕관 ---------- */
@@ -1629,6 +1634,21 @@
       id: 'snowscarf', kind: 'skin', name: '눈꽃 목도리 냥이', emoji: '🧣', price: 220,
       desc: '니트 방울모자와 빨간 목도리, 눈꽃 왕관을 두른 10마리',
       front: scarfFront, crown: snowCrown
+    },
+    pirate: {
+      id: 'pirate', kind: 'skin', name: '해적선장 냥이', emoji: '🏴‍☠️', price: 220,
+      desc: '빨간 줄무늬 두건과 금 귀걸이, 금빛 삼각모를 쓴 10마리',
+      front: pirateFront, crown: pirateCrown
+    },
+    angel: {
+      id: 'angel', kind: 'skin', name: '천사 구름 냥이', emoji: '😇', price: 220,
+      desc: '구름빛 몸에 금빛 후광과 작은 날개를 단 10마리',
+      back: angelBack, front: angelFront, crown: angelCrown
+    },
+    dino: {
+      id: 'dino', kind: 'skin', name: '공룡 잠옷 냥이', emoji: '🦖', price: 220,
+      desc: '민트 후드와 등 가시, 동글동글 꼬리를 단 10마리',
+      back: dinoBack, front: dinoFront, crown: dinoCrown
     }
   };
 
@@ -2097,6 +2117,316 @@
     g.restore();
   }
 
+  /* ---------- 🏴‍☠️ 해적선장 냥이 ---------- */
+  function pirateFront(g, tier, R, T) {
+    if (R < 12) return;
+    // 빨간 줄무늬 두건 (눈·입은 얼굴이 나중에 얹히므로 머리 위쪽만 덮습니다)
+    g.save();
+    g.beginPath(); g.arc(0, 0, R - Math.max(0.8, R * 0.014), 0, TAU); g.clip();
+    var top = -R * 1.04, drop = -R * 0.44;
+    var bgd = g.createLinearGradient(0, top, 0, drop);
+    bgd.addColorStop(0, '#e84a50'); bgd.addColorStop(1, '#b62f3e');
+    g.fillStyle = bgd;
+    g.beginPath();
+    g.moveTo(-R * 1.08, top + R * 0.08);
+    g.lineTo(R * 1.08, top + R * 0.08);
+    g.lineTo(R * 1.08, drop);
+    g.quadraticCurveTo(R * 0.46, drop + R * 0.22, 0, drop + R * 0.04);
+    g.quadraticCurveTo(-R * 0.46, drop + R * 0.22, -R * 1.08, drop);
+    g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,250,244,0.90)';
+    for (var i = -3; i <= 3; i++) {
+      g.save();
+      g.translate(i * R * 0.28, 0);
+      g.transform(1, 0, -0.22, 1, 0, 0);
+      g.fillRect(-R * 0.048, top - R * 0.02, R * 0.096, R * 0.64);
+      g.restore();
+    }
+    g.strokeStyle = 'rgba(140,32,48,0.42)'; g.lineWidth = Math.max(0.7, R * 0.016);
+    g.beginPath();
+    g.moveTo(-R * 1.06, drop);
+    g.quadraticCurveTo(-R * 0.46, drop + R * 0.22, 0, drop + R * 0.04);
+    g.quadraticCurveTo(R * 0.46, drop + R * 0.22, R * 1.06, drop);
+    g.stroke();
+    g.restore();
+
+    // 옆으로 묶은 매듭과 늘어뜨린 두 갈래
+    if (R >= 16) {
+      g.save();
+      g.translate(R * 0.68, -R * 0.50); g.rotate(-0.32);
+      g.fillStyle = '#c9394a';
+      g.beginPath(); g.ellipse(-R * 0.13, 0, R * 0.14, R * 0.10, 0, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(R * 0.13, R * 0.02, R * 0.15, R * 0.10, 0.2, 0, TAU); g.fill();
+      g.fillStyle = '#a92b3a';
+      g.beginPath();
+      g.moveTo(-R * 0.02, R * 0.06);
+      g.quadraticCurveTo(-R * 0.22, R * 0.34, -R * 0.32, R * 0.50);
+      g.quadraticCurveTo(-R * 0.06, R * 0.30, R * 0.04, R * 0.10);
+      g.closePath(); g.fill();
+      g.beginPath();
+      g.moveTo(R * 0.06, R * 0.06);
+      g.quadraticCurveTo(R * 0.20, R * 0.36, R * 0.28, R * 0.52);
+      g.quadraticCurveTo(R * 0.10, R * 0.30, R * 0.02, R * 0.10);
+      g.closePath(); g.fill();
+      g.restore();
+    }
+
+    // 금 귀걸이
+    if (R >= 15) {
+      g.save();
+      g.strokeStyle = '#ffcf5c'; g.lineWidth = Math.max(1, R * 0.045);
+      g.beginPath(); g.arc(R * 0.70, R * 0.30, R * 0.12, -0.5, Math.PI * 1.15); g.stroke();
+      g.fillStyle = 'rgba(255,240,190,0.92)';
+      g.beginPath(); g.arc(R * 0.70, R * 0.19, Math.max(0.9, R * 0.036), 0, TAU); g.fill();
+      g.restore();
+    }
+
+    // 가슴의 금 닻 장식
+    if (R >= 22) {
+      g.save();
+      g.translate(0, R * 0.66);
+      g.strokeStyle = '#e6ac3a'; g.lineWidth = Math.max(1, R * 0.034); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(0, -R * 0.12); g.lineTo(0, R * 0.10); g.stroke();
+      g.beginPath(); g.moveTo(-R * 0.09, -R * 0.06); g.lineTo(R * 0.09, -R * 0.06); g.stroke();
+      g.beginPath(); g.arc(0, -R * 0.14, Math.max(0.9, R * 0.045), Math.PI * 0.95, Math.PI * 2.05); g.stroke();
+      g.beginPath(); g.moveTo(-R * 0.14, R * 0.02); g.quadraticCurveTo(-R * 0.11, R * 0.12, 0, R * 0.12); g.stroke();
+      g.beginPath(); g.moveTo(R * 0.14, R * 0.02); g.quadraticCurveTo(R * 0.11, R * 0.12, 0, R * 0.12); g.stroke();
+      g.restore();
+    }
+  }
+
+  function pirateCrown(g, R) {
+    // 금빛 선장 삼각모 (냥왕)
+    var y = -R * 0.80;
+    g.save();
+    var hg = g.createLinearGradient(0, y - R * 0.46, 0, y);
+    hg.addColorStop(0, '#ffe58c'); hg.addColorStop(1, '#dba22c');
+    g.fillStyle = hg;
+    g.strokeStyle = '#a8761a'; g.lineWidth = Math.max(1.1, R * 0.034); g.lineJoin = 'round';
+    // 모자 몸통
+    g.beginPath();
+    g.moveTo(-R * 0.44, y);
+    g.quadraticCurveTo(-R * 0.28, y - R * 0.40, 0, y - R * 0.46);
+    g.quadraticCurveTo(R * 0.28, y - R * 0.40, R * 0.44, y);
+    g.closePath(); g.fill(); g.stroke();
+    // 넓은 챙
+    g.beginPath();
+    g.moveTo(-R * 0.78, y + R * 0.04);
+    g.quadraticCurveTo(0, y + R * 0.42, R * 0.78, y + R * 0.04);
+    g.quadraticCurveTo(0, y + R * 0.06, -R * 0.78, y + R * 0.04);
+    g.closePath();
+    g.fillStyle = '#f2c65c'; g.fill(); g.stroke();
+    // 해골 배지
+    g.fillStyle = '#fff8e6';
+    g.beginPath(); g.arc(0, y - R * 0.15, R * 0.085, 0, TAU); g.fill();
+    g.fillStyle = '#6b4a12';
+    g.beginPath(); g.arc(-R * 0.026, y - R * 0.17, R * 0.016, 0, TAU); g.fill();
+    g.beginPath(); g.arc(R * 0.026, y - R * 0.17, R * 0.016, 0, TAU); g.fill();
+    g.restore();
+  }
+
+  /* ---------- 😇 천사 구름 냥이 ---------- */
+  function angelBack(g, tier, R, T) {
+    if (tier < 2 || R < 22) return;
+    for (var s = -1; s <= 1; s += 2) {
+      g.save();
+      g.translate(s * R * 0.66, -R * 0.06);
+      g.rotate(s * 0.24);
+      var wg = g.createLinearGradient(0, -R * 0.40, 0, R * 0.60);
+      wg.addColorStop(0, 'rgba(255,255,255,0.99)');
+      wg.addColorStop(1, 'rgba(228,238,255,0.94)');
+      g.fillStyle = wg;
+      g.strokeStyle = 'rgba(198,208,242,0.70)';
+      g.lineWidth = Math.max(0.8, R * 0.016);
+      for (var f = 0; f < 3; f++) {
+        var fy = -R * 0.08 + R * 0.17 * f;
+        var ext = R * (0.66 - f * 0.08);
+        g.beginPath();
+        g.moveTo(0, fy);
+        g.quadraticCurveTo(s * R * 0.44, fy - R * 0.32, s * ext, fy + R * 0.04);
+        g.quadraticCurveTo(s * R * 0.38, fy + R * 0.24, 0, fy + R * 0.10);
+        g.closePath(); g.fill(); g.stroke();
+      }
+      g.restore();
+    }
+  }
+
+  function angelFront(g, tier, R, T) {
+    if (R < 12) return;
+    // 금빛 후광
+    g.save();
+    g.shadowColor = 'rgba(255,206,112,0.95)'; g.shadowBlur = Math.max(4, R * 0.24);
+    g.strokeStyle = '#ffd977'; g.lineWidth = Math.max(1.4, R * 0.052);
+    g.beginPath(); g.ellipse(0, -R * 1.06, R * 0.32, R * 0.11, 0, 0, TAU); g.stroke();
+    g.restore();
+    // 구름 목도리
+    if (R >= 18) {
+      g.save();
+      g.fillStyle = 'rgba(255,255,255,0.74)';
+      var cy = R * 0.82;
+      g.beginPath();
+      g.arc(-R * 0.44, cy, R * 0.19, 0, TAU);
+      g.arc(-R * 0.15, cy - R * 0.06, R * 0.21, 0, TAU);
+      g.arc(R * 0.14, cy - R * 0.04, R * 0.20, 0, TAU);
+      g.arc(R * 0.42, cy, R * 0.17, 0, TAU);
+      g.fill();
+      g.restore();
+    }
+    // 반짝이
+    if (R >= 24) {
+      g.save();
+      g.fillStyle = 'rgba(255,248,214,0.95)';
+      shopStar4(g, -R * 0.62, -R * 0.34, Math.max(1.3, R * 0.045));
+      shopStar4(g, R * 0.60, -R * 0.20, Math.max(1.2, R * 0.038));
+      g.fillStyle = 'rgba(255,255,255,0.9)';
+      shopStar4(g, -R * 0.50, R * 0.40, Math.max(1.1, R * 0.030));
+      g.restore();
+    }
+  }
+
+  function angelCrown(g, R) {
+    var y = -R * 0.92;
+    g.save();
+    // 작은 날개 두 장
+    for (var s = -1; s <= 1; s += 2) {
+      g.save();
+      g.translate(s * R * 0.30, y - R * 0.02);
+      g.rotate(s * 0.45);
+      g.fillStyle = 'rgba(255,255,255,0.98)';
+      g.strokeStyle = 'rgba(226,198,120,0.65)'; g.lineWidth = Math.max(0.8, R * 0.016);
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(s * R * 0.30, -R * 0.26, s * R * 0.48, -R * 0.02);
+      g.quadraticCurveTo(s * R * 0.22, R * 0.10, 0, R * 0.06);
+      g.closePath(); g.fill(); g.stroke();
+      g.restore();
+    }
+    // 금빛 후광
+    g.shadowColor = 'rgba(255,206,112,0.9)'; g.shadowBlur = Math.max(4, R * 0.22);
+    g.strokeStyle = '#ffd977'; g.lineWidth = Math.max(1.5, R * 0.056);
+    g.beginPath(); g.ellipse(0, y - R * 0.30, R * 0.30, R * 0.105, 0, 0, TAU); g.stroke();
+    g.restore();
+    // 머리 위 작은 금관
+    g.save();
+    g.fillStyle = '#f7d97a';
+    g.strokeStyle = '#b88a22'; g.lineWidth = Math.max(1, R * 0.028);
+    g.beginPath();
+    g.moveTo(-R * 0.30, y + R * 0.04);
+    g.lineTo(-R * 0.24, y - R * 0.16);
+    g.lineTo(-R * 0.08, y - R * 0.02);
+    g.lineTo(0, y - R * 0.22);
+    g.lineTo(R * 0.08, y - R * 0.02);
+    g.lineTo(R * 0.24, y - R * 0.16);
+    g.lineTo(R * 0.30, y + R * 0.04);
+    g.closePath(); g.fill(); g.stroke();
+    g.restore();
+  }
+
+  /* ---------- 🦖 공룡 잠옷 냥이 ---------- */
+  function dinoBack(g, tier, R, T) {
+    if (tier < 2 || R < 20) return;
+    g.save();
+    g.fillStyle = 'rgba(122,214,168,0.95)';
+    g.strokeStyle = 'rgba(58,150,112,0.55)';
+    g.lineWidth = Math.max(0.7, R * 0.014);
+    // 등 가시 — 몸통 밖으로 뾰족하게 솟습니다
+    var sp = [[0.96, -0.46, 0.30], [1.02, -0.02, 0.27], [0.92, 0.42, 0.22]];
+    for (var i = 0; i < sp.length; i++) {
+      var x = R * sp[i][0], y = R * sp[i][1], h = R * sp[i][2];
+      var ang = Math.atan2(y, x);
+      var br = R * 0.84;
+      var bx = Math.cos(ang) * br, by = Math.sin(ang) * br;
+      var tx = Math.cos(ang) * (br + h * 1.35), ty = Math.sin(ang) * (br + h * 1.35);
+      var px = -Math.sin(ang) * h * 0.55, py = Math.cos(ang) * h * 0.55;
+      g.beginPath();
+      g.moveTo(bx - px, by - py);
+      g.lineTo(tx, ty);
+      g.lineTo(bx + px, by + py);
+      g.closePath(); g.fill(); g.stroke();
+    }
+    // 꼬리
+    g.beginPath();
+    g.moveTo(-R * 0.72, R * 0.52);
+    g.quadraticCurveTo(-R * 1.22, R * 0.68, -R * 1.32, R * 0.24);
+    g.quadraticCurveTo(-R * 1.14, R * 0.44, -R * 0.84, R * 0.28);
+    g.closePath(); g.fill(); g.stroke();
+    g.restore();
+  }
+
+  function dinoFront(g, tier, R, T) {
+    if (R < 12) return;
+    // 민트 후드 (머리 위쪽만)
+    g.save();
+    g.beginPath(); g.arc(0, 0, R - Math.max(0.8, R * 0.014), 0, TAU); g.clip();
+    var top = -R * 1.04, drop = -R * 0.46;
+    var hg = g.createLinearGradient(0, top, 0, drop);
+    hg.addColorStop(0, '#9fe6bf'); hg.addColorStop(1, '#6fcf9d');
+    g.fillStyle = hg;
+    g.beginPath();
+    g.moveTo(-R * 1.08, top + R * 0.02);
+    g.lineTo(R * 1.08, top + R * 0.02);
+    g.lineTo(R * 1.08, drop + R * 0.06);
+    g.quadraticCurveTo(R * 0.48, drop + R * 0.28, 0, drop + R * 0.06);
+    g.quadraticCurveTo(-R * 0.48, drop + R * 0.28, -R * 1.08, drop + R * 0.06);
+    g.closePath(); g.fill();
+    // 후드 이음새
+    g.setLineDash([R * 0.10, R * 0.09]);
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = Math.max(0.8, R * 0.018);
+    g.beginPath();
+    g.moveTo(-R * 1.02, drop + R * 0.03);
+    g.quadraticCurveTo(0, drop + R * 0.32, R * 1.02, drop + R * 0.03);
+    g.stroke();
+    g.restore();
+    // 뿔 두 개
+    g.save();
+    g.fillStyle = '#fffaf0';
+    g.strokeStyle = 'rgba(150,110,70,0.55)'; g.lineWidth = Math.max(0.8, R * 0.016);
+    for (var s = -1; s <= 1; s += 2) {
+      g.beginPath();
+      g.moveTo(s * R * 0.30, -R * 0.96);
+      g.quadraticCurveTo(s * R * 0.40, -R * 1.30, s * R * 0.60, -R * 1.22);
+      g.quadraticCurveTo(s * R * 0.42, -R * 1.02, s * R * 0.50, -R * 0.82);
+      g.closePath(); g.fill(); g.stroke();
+    }
+    g.restore();
+    // 배 패치와 무늬
+    if (R >= 20) {
+      g.save();
+      g.globalAlpha = 0.52;
+      g.fillStyle = '#f7ffe9';
+      g.beginPath(); g.ellipse(0, R * 0.66, R * 0.34, R * 0.22, 0, 0, TAU); g.fill();
+      g.restore();
+      g.save();
+      g.fillStyle = 'rgba(96,186,146,0.34)';
+      g.beginPath(); g.ellipse(-R * 0.48, R * 0.46, R * 0.10, R * 0.07, -0.3, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(R * 0.44, R * 0.56, R * 0.09, R * 0.06, 0.2, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(R * 0.52, R * 0.26, R * 0.07, R * 0.05, 0, 0, TAU); g.fill();
+      g.restore();
+    }
+  }
+
+  function dinoCrown(g, R) {
+    var y = -R * 0.82;
+    g.save();
+    // 공룡 볏 왕관
+    g.fillStyle = '#7fd7a6';
+    g.strokeStyle = 'rgba(48,132,96,0.62)'; g.lineWidth = Math.max(1, R * 0.030); g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(-R * 0.46, y);
+    g.lineTo(-R * 0.32, y - R * 0.38);
+    g.lineTo(-R * 0.11, y - R * 0.16);
+    g.lineTo(0, y - R * 0.54);
+    g.lineTo(R * 0.11, y - R * 0.16);
+    g.lineTo(R * 0.32, y - R * 0.38);
+    g.lineTo(R * 0.46, y);
+    g.closePath(); g.fill(); g.stroke();
+    // 금빛 테
+    g.fillStyle = '#f2c65c';
+    roundRect(g, -R * 0.48, y - R * 0.03, R * 0.96, R * 0.15, R * 0.07); g.fill();
+    g.strokeStyle = 'rgba(168,118,26,0.55)'; g.lineWidth = Math.max(0.8, R * 0.020); g.stroke();
+    g.restore();
+  }
+
   /* ---------- 배경 그리기 도우미 (테마 공용) ---------- */
   function shopQuiltDiamonds(g, W, H, step, c1, c2) {
     g.save();
@@ -2453,6 +2783,196 @@
     shopInnerFrame(g, W, H, 'rgba(120,160,200,0.26)');
   }
 
+  /* ---------- 🌸 벚꽃 피크닉 ---------- */
+  function shopPetal(g, x, y, s, rot, color) {
+    g.save(); g.translate(x, y); g.rotate(rot || 0);
+    g.fillStyle = color || 'rgba(255,170,198,0.75)';
+    g.beginPath();
+    g.moveTo(0, s * 0.92);
+    g.bezierCurveTo(-s * 0.96, s * 0.22, -s * 0.62, -s * 0.86, 0, -s * 0.96);
+    g.bezierCurveTo(s * 0.62, -s * 0.86, s * 0.96, s * 0.22, 0, s * 0.92);
+    g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.42)';
+    g.beginPath(); g.ellipse(-s * 0.18, s * 0.12, s * 0.19, s * 0.40, -0.22, 0, TAU); g.fill();
+    g.restore();
+  }
+  function shopBlossom(g, x, y, s, rot) {
+    g.save(); g.translate(x, y); g.rotate(rot || 0);
+    for (var i = 0; i < 5; i++) {
+      g.save(); g.rotate(i * TAU / 5);
+      g.fillStyle = i % 2 ? 'rgba(255,206,224,0.92)' : 'rgba(255,182,206,0.92)';
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.bezierCurveTo(-s * 0.74, -s * 0.30, -s * 0.54, -s * 1.02, 0, -s * 1.12);
+      g.bezierCurveTo(s * 0.54, -s * 1.02, s * 0.74, -s * 0.30, 0, 0);
+      g.closePath(); g.fill();
+      g.restore();
+    }
+    g.fillStyle = 'rgba(255,232,152,0.95)';
+    g.beginPath(); g.arc(0, 0, s * 0.26, 0, TAU); g.fill();
+    g.restore();
+  }
+
+  function paintCherry(g, W, H) {
+    var bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#fffaf7'); bg.addColorStop(0.40, '#ffeef4');
+    bg.addColorStop(0.76, '#ffdeea'); bg.addColorStop(1, '#ffe8d6');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+    softBlob(g, W * 0.14, H * 0.09, W * 0.64, 'rgba(255,255,255,0.70)');
+    softBlob(g, W * 0.88, H * 0.26, W * 0.54, 'rgba(255,186,210,0.32)');
+    softBlob(g, W * 0.50, H * 1.00, W * 0.82, 'rgba(255,226,188,0.48)');
+
+    shopGingham(g, W, H, 52, 'rgba(255,198,216,0.15)', 26);
+    shopQuiltDiamonds(g, W, H, 46, 'rgba(255,255,255,0.66)', 'rgba(226,150,178,0.10)');
+    shopTuftDots(g, W, H, 46, 'rgba(255,255,255,0.88)', 1.25);
+
+    var rnd = shopRnd(40412);
+    var n = Math.max(9, Math.round(W / 26));
+    for (var i = 0; i < n; i++) {
+      var x = rnd() * W, y = rnd() * H * 0.93, s = 4.5 + rnd() * 5.5;
+      if (rnd() < 0.30) shopBlossom(g, x, y, s * 0.86, rnd() * TAU);
+      else shopPetal(g, x, y, s, rnd() * TAU, rnd() < 0.5 ? 'rgba(255,166,196,0.62)' : 'rgba(255,206,222,0.72)');
+    }
+    // 바닥에 떨어진 꽃잎 한 무더기
+    var pile = [[0.18, 0.94], [0.26, 0.97], [0.72, 0.95], [0.80, 0.98], [0.88, 0.94]];
+    for (var p = 0; p < pile.length; p++) {
+      shopPetal(g, W * pile[p][0], H * pile[p][1], 5.5, (p - 2) * 0.5, 'rgba(255,178,204,0.68)');
+    }
+    shopBlossom(g, W * 0.10, H * 0.62, 8, 0.4);
+    shopBlossom(g, W * 0.92, H * 0.40, 7, 1.1);
+
+    var paws = [[0.14, 0.31, 0.9, -0.3], [0.82, 0.48, 0.8, 0.3], [0.27, 0.74, 0.85, -0.2]];
+    for (var q = 0; q < paws.length; q++) {
+      drawPaw(g, W * paws[q][0], H * paws[q][1], 22 * paws[q][2], paws[q][3], 'rgba(206,120,152,0.10)');
+    }
+    shopCushionSeam(g, W, H, 'rgba(255,251,248,0.95)', 'rgba(226,150,178,0.48)');
+    shopInnerFrame(g, W, H, 'rgba(226,138,170,0.30)');
+  }
+
+  /* ---------- 🌅 노을빛 다락방 ---------- */
+  function shopCloud(g, x, y, s, color) {
+    g.save();
+    g.fillStyle = color || 'rgba(255,255,255,0.62)';
+    g.beginPath();
+    g.arc(x - s * 0.72, y + s * 0.12, s * 0.44, 0, TAU);
+    g.arc(x - s * 0.20, y - s * 0.16, s * 0.56, 0, TAU);
+    g.arc(x + s * 0.36, y + s * 0.02, s * 0.46, 0, TAU);
+    g.arc(x + s * 0.76, y + s * 0.16, s * 0.32, 0, TAU);
+    g.rect(x - s * 0.80, y + s * 0.16, s * 1.60, s * 0.34);
+    g.fill();
+    g.restore();
+  }
+
+  function paintSunset(g, W, H) {
+    var bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#fff7e6'); bg.addColorStop(0.26, '#ffdfb4');
+    bg.addColorStop(0.52, '#f9b391'); bg.addColorStop(0.74, '#d593bf'); bg.addColorStop(1, '#8f7cc2');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+    // 해: 지평선 근처의 둥근 빛
+    var sx = W * 0.70, sy = H * 0.58;
+    var sun = g.createRadialGradient(sx, sy, W * 0.02, sx, sy, W * 0.52);
+    sun.addColorStop(0, 'rgba(255,246,206,0.92)');
+    sun.addColorStop(0.32, 'rgba(255,214,140,0.42)');
+    sun.addColorStop(1, 'rgba(255,190,150,0)');
+    g.fillStyle = sun; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,250,226,0.86)';
+    g.beginPath(); g.arc(sx, sy, Math.max(14, W * 0.10), 0, TAU); g.fill();
+
+    softBlob(g, W * 0.16, H * 0.10, W * 0.66, 'rgba(255,255,255,0.42)');
+    softBlob(g, W * 0.06, H * 0.86, W * 0.54, 'rgba(148,120,190,0.26)');
+
+    shopQuiltDiamonds(g, W, H, 50, 'rgba(255,255,255,0.38)', 'rgba(186,132,150,0.10)');
+    shopTuftDots(g, W, H, 50, 'rgba(255,255,255,0.52)', 1.2);
+
+    // 지는 해 아래로 흐르는 구름
+    shopCloud(g, W * 0.22, H * 0.46, W * 0.13, 'rgba(255,238,220,0.55)');
+    shopCloud(g, W * 0.80, H * 0.70, W * 0.16, 'rgba(255,214,206,0.45)');
+    shopCloud(g, W * 0.44, H * 0.86, W * 0.19, 'rgba(214,180,224,0.40)');
+    shopCloud(g, W * 0.10, H * 0.70, W * 0.11, 'rgba(255,226,204,0.40)');
+
+    // 위쪽으로 하나둘 피는 저녁별
+    var rnd = shopRnd(71726);
+    var stars = Math.max(10, Math.round(W / 30));
+    for (var i = 0; i < stars; i++) {
+      var x = rnd() * W, y = rnd() * H * 0.30, r = 0.8 + rnd() * 1.5;
+      g.fillStyle = 'rgba(255,250,236,' + (0.35 + rnd() * 0.5).toFixed(2) + ')';
+      shopStar4(g, x, y, r * 1.9);
+    }
+    var paws = [[0.16, 0.33, 0.9, -0.3], [0.80, 0.50, 0.8, 0.3], [0.28, 0.76, 0.85, -0.2]];
+    for (var p = 0; p < paws.length; p++) {
+      drawPaw(g, W * paws[p][0], H * paws[p][1], 22 * paws[p][2], paws[p][3], 'rgba(150,100,120,0.10)');
+    }
+    shopCushionSeam(g, W, H, 'rgba(255,244,228,0.90)', 'rgba(206,150,140,0.45)');
+    shopInnerFrame(g, W, H, 'rgba(186,124,132,0.28)');
+  }
+
+  /* ---------- 🕹️ 레트로 네온 오락실 ---------- */
+  function shopPixelStar(g, x, y, s, color) {
+    g.fillStyle = color || 'rgba(150,240,255,0.9)';
+    g.fillRect(x - s * 0.5, y - s * 1.5, s, s * 3);
+    g.fillRect(x - s * 1.5, y - s * 0.5, s * 3, s);
+  }
+
+  function paintArcade(g, W, H) {
+    var bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#150d2e'); bg.addColorStop(0.42, '#241546');
+    bg.addColorStop(0.76, '#341b57'); bg.addColorStop(1, '#1a0f36');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+    softBlob(g, W * 0.14, H * 0.90, W * 0.66, 'rgba(74,220,255,0.20)');
+    softBlob(g, W * 0.88, H * 0.82, W * 0.60, 'rgba(255,104,190,0.20)');
+    softBlob(g, W * 0.50, H * 0.02, W * 0.72, 'rgba(120,96,220,0.30)');
+
+    // 별이 뜬 위쪽 하늘
+    var rnd = shopRnd(19870);
+    var stars = Math.max(16, Math.round(W / 18));
+    for (var i = 0; i < stars; i++) {
+      var x = rnd() * W, y = rnd() * H * 0.42, s = 1.6 + rnd() * 2.2;
+      var col = i % 4 === 0 ? 'rgba(255,150,220,' : (i % 4 === 1 ? 'rgba(140,245,255,' : 'rgba(255,255,255,');
+      g.fillStyle = col + (0.35 + rnd() * 0.5).toFixed(2) + ')';
+      if (rnd() < 0.45) shopPixelStar(g, x, y, s);
+      else g.fillRect(x, y, s * 1.2, s * 1.2);
+    }
+
+    // 바닥으로 뻗는 레트로 그리드
+    g.save();
+    g.lineCap = 'butt';
+    var horizon = H * 0.46;
+    var cols = Math.max(8, Math.round(W / 34));
+    for (var c = 0; c <= cols; c++) {
+      var px = (c / cols) * W;
+      g.strokeStyle = 'rgba(122,238,255,' + (0.10 + 0.10 * Math.sin(c * 1.7)).toFixed(2) + ')';
+      g.lineWidth = 1.1;
+      g.beginPath(); g.moveTo(W * 0.5 + (px - W * 0.5) * 0.22, horizon); g.lineTo(px, H); g.stroke();
+    }
+    var yy = horizon, step = 8;
+    while (yy < H) {
+      g.strokeStyle = 'rgba(255,140,214,0.13)';
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(0, yy); g.lineTo(W, yy); g.stroke();
+      yy += step; step *= 1.22;
+    }
+    g.restore();
+
+    // 형광 네온 라인 두 줄 (지평선)
+    g.save();
+    g.strokeStyle = 'rgba(140,246,255,0.55)'; g.lineWidth = Math.max(1.4, W * 0.006);
+    g.beginPath(); g.moveTo(0, horizon); g.lineTo(W, horizon); g.stroke();
+    g.strokeStyle = 'rgba(255,128,206,0.35)'; g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(0, horizon + 7); g.lineTo(W, horizon + 7); g.stroke();
+    g.restore();
+
+    // 픽셀 발자국 (오락실 카펫)
+    var paws = [[0.14, 0.62, 0.8, -0.3], [0.84, 0.72, 0.7, 0.3], [0.30, 0.86, 0.7, -0.2]];
+    for (var p = 0; p < paws.length; p++) {
+      drawPaw(g, W * paws[p][0], H * paws[p][1], 20 * paws[p][2], paws[p][3], 'rgba(150,240,255,0.10)');
+    }
+    shopCushionSeam(g, W, H, 'rgba(36,22,64,0.92)', 'rgba(140,240,255,0.45)');
+    shopInnerFrame(g, W, H, 'rgba(140,240,255,0.32)');
+  }
+
   /* ---------- 테마 정의 (위험선 색까지 테마에 맞춰) ---------- */
   var THEMES = {
     pastel: {
@@ -2496,6 +3016,27 @@
       paint: paintWinter,
       danger: { strip: '144,184,232', warn: '96,142,205', line: '86,132,196', lineSoft: '124,166,214',
                 label: '70,110,170', labelSoft: '104,144,190', count: '64,102,162', ring: '120,162,215' }
+    },
+    cherry: {
+      id: 'cherry', kind: 'theme', name: '벚꽃 피크닉', emoji: '🌸', price: 150,
+      desc: '꽃잎이 흩날리는 벚꽃빛 크림 피크닉 쿠션',
+      paint: paintCherry,
+      danger: { strip: '255,152,182', warn: '255,96,140', line: '230,78,128', lineSoft: '236,120,156',
+                label: '194,58,104', labelSoft: '196,110,140', count: '188,48,94', ring: '255,110,156' }
+    },
+    sunset: {
+      id: 'sunset', kind: 'theme', name: '노을빛 다락방', emoji: '🌅', price: 150,
+      desc: '해 지는 창가, 살구빛에서 보랏빛으로 넘어가는 쿠션',
+      paint: paintSunset,
+      danger: { strip: '255,186,112', warn: '238,138,58', line: '228,126,44', lineSoft: '236,158,86',
+                label: '172,88,20', labelSoft: '184,136,96', count: '164,80,16', ring: '255,180,96' }
+    },
+    arcade: {
+      id: 'arcade', kind: 'theme', name: '레트로 네온 오락실', emoji: '🕹️', price: 150,
+      desc: '네온 그리드가 빛나는 자정빛 보라 오락실 쿠션',
+      paint: paintArcade,
+      danger: { strip: '255,132,206', warn: '255,88,188', line: '255,116,200', lineSoft: '255,158,218',
+                label: '255,190,232', labelSoft: '214,170,232', count: '255,164,224', ring: '130,240,255' }
     }
   };
 
@@ -2758,11 +3299,15 @@
     if (!boxes || !skins) return;
     boxes.innerHTML = '';
     skins.innerHTML = '';
-    var tOrder = ['pastel', 'night', 'strawberry', 'matcha', 'coral', 'winter'];
+    var tOrder = ['pastel', 'night', 'strawberry', 'matcha', 'coral', 'winter', 'cherry', 'sunset', 'arcade'];
     for (var i = 0; i < tOrder.length; i++) if (THEMES[tOrder[i]]) boxes.appendChild(makeShopCard('theme', THEMES[tOrder[i]], i));
-    var sOrder = ['classic', 'dessert', 'space', 'ribbon', 'ghost', 'snowscarf'];
+    var sOrder = ['classic', 'dessert', 'space', 'ribbon', 'ghost', 'snowscarf', 'pirate', 'angel', 'dino'];
     for (var j = 0; j < sOrder.length; j++) if (SKINS[sOrder[j]]) skins.appendChild(makeShopCard('skin', SKINS[sOrder[j]], j));
     buildCoinPacks(packs);
+    // 탭 배지는 실제 아이템 수를 따라갑니다
+    var tb = $('shop-tab-themes'), sb = $('shop-tab-skins');
+    if (tb) { var tbn = tb.querySelector('b'); if (tbn) tbn.textContent = String(Object.keys(THEMES).length); }
+    if (sb) { var sbn = sb.querySelector('b'); if (sbn) sbn.textContent = String(Object.keys(SKINS).length); }
     shopBuilt = true;
     updateShopState();
   }
