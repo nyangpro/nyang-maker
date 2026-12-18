@@ -1228,7 +1228,6 @@
   var REST_CUT_V = 1.5;         // only a truly still cat is snapped to zero
   var REST_GIVE_T = 0.12;       // ...and only after it has been still this long
   var SUP_COS = 0.35;           // contact with the normal this vertical carries a cat
-  var SUP_STEEP_X = 0.50;       // ...and this slanted is a shoulder, not a cradle
   var SUP_PERCH_X = 0.30;       // a napper on a support slanted this much wakes and slides off
   var SHOVE_WAKE = 0.35;        // a napping cat shoved this far in one step wakes up
   var DEEP_PEN = 2.0;           // overlap this deep means something shoved the cat
@@ -3653,7 +3652,7 @@
       rotR: ROT_REF * Math.pow(T.r / ROT_REF, ROT_EXP),   // roll radius, cached
       asleep: !!asleep, sleepT: 0, settleT: 0, wakeT: 0,
       hit: 0, contact: false, touch: 1, mergeMark: false,   // touch=1: starts in the air
-      supN: 0, steepSup: false,                            // supporting contacts this step
+      supN: 0,                                             // supporting contacts this step
       supX: 0, supY: 0,                                    // sum of support normals (points into the support)
       perchTries: 0,                                       // how often a perch woke it up
       lx: x, ly: y,                                       // where it stood at the last step
@@ -3702,10 +3701,8 @@
     // a slanted shoulder can only carry the part that lies along its normal.
     if (ny > SUP_COS) {
       a.supN++; a.supX += nx; a.supY += ny;
-      if (Math.abs(nx) > SUP_STEEP_X) a.steepSup = true;
     } else if (ny < -SUP_COS) {
       b.supN++; b.supX -= nx; b.supY -= ny;
-      if (Math.abs(nx) > SUP_STEEP_X) b.steepSup = true;
     }
 
     // a sleeping cat that is pressed in this hard was pushed: wake it so it rolls
@@ -3805,7 +3802,6 @@
       o.contact = false;
       o.supN = 0;
       o.supX = 0; o.supY = 0;
-      o.steepSup = false;
 
       // nap state, step 1: a cat that is really moving or turning is awake
       if (o.asleep) {
@@ -5403,8 +5399,7 @@
             asleep: o.asleep, age: +o.age.toFixed(2), aboveTime: +o.aboveTime.toFixed(2),
             mass: o.mass, angle: +o.angle.toFixed(2), spin: +o.spin.toFixed(2), sleepT: +o.sleepT.toFixed(2),
             settleT: +o.settleT.toFixed(2), rotR: +rotR(o).toFixed(2),
-            contact: !!o.contact, supN: o.supN, steepSup: !!o.steepSup,
-            touch: +o.touch.toFixed(3), hit: +o.hit.toFixed(2)
+            contact: !!o.contact, supN: o.supN, touch: +o.touch.toFixed(3), hit: +o.hit.toFixed(2)
           };
         }),
         particleCount: particles.length, floaterCount: floaters.length, ringCount: rings.length,
