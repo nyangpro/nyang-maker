@@ -1184,7 +1184,7 @@
       <li><b>기록은 기기에, 원하면 클라우드에</b>랭킹에 남기는 이름은 원하실 때만 적는 별명입니다. 점수와 기록은 내 브라우저에 저장되고, 로그인하면 코인·해금 아이템·최고 점수가 클라우드에도 안전하게 보관됩니다.</li>
       <li><b>테마마다 다른 배경음악</b>기본 테마는 쿠션 위 낮잠 같은 오르골·마림바 연주가 흐르고, 테마를 바꾸면 그 테마에 어울리는 음악(별빛 오르골·딸기 카페 칩팝·숲속 우쿨렐레·바다 마림바·겨울 오르골·봄 피아노·노을 로파이·8비트 오락실)으로 부드럽게 바뀝니다. 상단 ⚙️ 설정의 소리 스위치 하나로 효과음과 함께 끌 수 있습니다.</li>
       <li><b>명예의 전당</b>한 판이 끝나면 점수가 자동으로 Top 10 랭킹에 올라갑니다. 상단 🏆 버튼에서 내 기록을 모아 볼 수 있습니다.</li>
-      <li><b>테마·스킨 상점</b>상단 🎨 버튼에서 배경 테마 9종과 고양이 스킨 9종을 골라 꾸밀 수 있습니다. 기본 1종씩은 무료이고, 나머지는 한 판이 끝날 때 받는 <b>🪙 코인</b>(테마 150 · 스킨 220)으로 열 수 있어요. 코인이 모자라면 상점의 🪙 코인 충전에서 코인 팩을 고를 수 있습니다(결제 연동 전에는 준비중 안내만). 고른 모습은 판을 새로 시작하지 않아도 바로 바뀝니다. 로그인하면 코인·해금 아이템이 클라우드에도 저장돼요.</li>
+      <li><b>테마·스킨 상점</b>상단 🎨 버튼에서 배경 테마 9종과 고양이 스킨 9종을 골라 꾸밀 수 있습니다. 기본 1종씩은 무료이고, 나머지는 한 판이 끝날 때 받는 <b>🪙 코인</b>으로 열 수 있어요(테마 150 · 스킨 220). 코인은 한 판마다 기본 1코인 + 500점당 1코인에 9·10단계 도달 보너스(9단계 별냥 +1 · 10단계 냥왕 +2)를 더해 받습니다. 코인이 모자라면 상점의 🪙 코인 충전에서 코인 팩을 고를 수 있습니다. 로그인 후 팩을 고르면 Polar 결제 페이지로 이동하며, 결제가 확인되면 코인이 계정에 자동으로 충전됩니다. 고른 모습은 판을 새로 시작하지 않아도 바로 바뀝니다. 로그인하면 코인·해금 아이템이 클라우드에도 저장돼요.</li>
     </ul>
   </section>
 
@@ -1415,7 +1415,7 @@
       <h2 id="shop-title">🎨 테마·고양이 스킨 상점</h2>
       <button id="btn-shop-close" class="icon-btn" type="button" aria-label="상점 닫기">✕</button>
     </div>
-    <p class="modal-sub">냥이 쿠션과 냥이 옷을 골라 보세요. 한 판이 끝나면 점수만큼 <b>🪙 코인</b>을 받아요. 고른 테마·스킨은 이 기기에 저장되고, 로그인하면 클라우드에도 안전하게 저장돼요. 게임 도중에 바꿔도 판이 초기화되지 않아요.</p>
+    <p class="modal-sub">냥이 쿠션과 냥이 옷을 골라 보세요. 한 판이 끝나면 <b>🪙 코인</b>을 받아요 — 기본 1코인 + 500점당 1코인 + 9·10단계 보너스. 고른 테마·스킨은 이 기기에 저장되고, 로그인하면 클라우드에도 안전하게 저장돼요. 게임 도중에 바꿔도 판이 초기화되지 않아요.</p>
     <div id="shop-account" class="shop-account">
       <span class="acct-ico" id="shop-account-ico" aria-hidden="true">👤</span>
       <span class="acct-text" id="shop-account-text">로그인하면 코인·스킨이 클라우드에 안전하게 저장돼요</span>
@@ -1443,7 +1443,7 @@
       <div id="shop-packs" class="coin-packs"></div>
       <p id="shop-pay-msg" class="shop-code-msg" role="status" aria-live="polite" hidden></p>
       <p id="shop-pay-note" class="shop-note">결제 연동 준비중 · 곧 카드·간편결제로 충전할 수 있어요!</p>
-      <div class="coin-earn-tip">🎮 한 판 코인 = 점수 ÷ 100 (최소 5) + 높은 단계 보너스</div>
+      <div class="coin-earn-tip">🎮 한 판 코인 = 기본 1코인 + 500점당 1코인 + 9·10단계 보너스(9단계 별냥 +1 · 10단계 냥왕 +2)</div>
     </div>
   </div>
 </div>
@@ -1825,7 +1825,7 @@
        drawImage 한 번만 합니다. 테마를 바꿔도 판은 그대로 이어집니다.
      · 스킨 5종: 고양이 스프라이트(몸통·장식·왕관)를 스킨별 팔레트로 다시 구워
        캐시하므로 게임 도중에 갈아입어도 점수·냥이·물리 상태가 그대로입니다.
-     · 해금: 한 판이 끝나면 점수만큼 코인(🪙)을 받고, 상점에서 코인으로 테마·스킨을 삽니다.
+     · 해금: 한 판이 끝나면 점수와 단계에 따라 코인(🪙)을 받고, 상점에서 코인으로 테마·스킨을 삽니다.
        저장은 localStorage(nyangMake.shop.v1) = { theme, skin, unlocked, coins }.
        코인이 모자랄 때는 상점의 🪙 코인 충전에서 결제(연동 전에는 안내만)로 채웁니다.
      ============================================================ */
@@ -1839,8 +1839,9 @@
     currency: '₩',
     // 결제 완료 후 돌아올 주소 (Polar Checkout Link 의 success_url 로 설정되어 있음: …/?paid=1)
     checkoutReturnUrl: 'https://nyangpro.github.io/nyang-maker/?paid=1',
-    // 한 판이 끝나면 받는 코인: max(minCoins, floor(점수 / perScore)) + (최고 단계 보너스)
-    earn: { minCoins: 5, perScore: 100, perTier: 1 },
+    // 한 판이 끝나면 받는 코인: base + floor(점수 / perScore) + 고단계 보너스
+    //   = 기본 1코인 + 500점당 1코인, 9단계(별냥, maxTier>=8) 도달 +1 · 10단계(냥왕, maxTier>=9) 달성 +2
+    earn: { base: 1, perScore: 500, bonusTier8: 1, bonusTier9: 2 },
     // 코인 충전 팩 — checkoutUrl 을 채우고 paymentProvider 를 'checkout' 으로 바꾸면
     //   팩을 누를 때 결제 페이지 링크가 열립니다 (창을 스크립트로 열지 않음).
     coinPacks: [
@@ -4352,11 +4353,13 @@
     return true;
   }
 
-  // 한 판이 끝나면 받는 코인 — 점수만큼, 그리고 높은 단계까지 키운 보너스
+  // 한 판이 끝나면 받는 코인 — 기본 1코인 + 500점당 1코인, 9·10단계 도달 보너스
   function coinsForRun(sc, maxTier) {
     var E = SHOP_CONFIG.earn || {};
-    var base = Math.max(E.minCoins || 5, Math.floor((sc || 0) / (E.perScore || 100)));
-    var tierBonus = Math.max(0, Math.min(9, (maxTier | 0) - 1)) * (E.perTier || 0);
+    var base = (E.base != null ? E.base : 1) + Math.floor(Math.max(0, sc || 0) / (E.perScore || 500));
+    var mt = maxTier | 0;
+    var tierBonus = mt >= 9 ? (E.bonusTier9 != null ? E.bonusTier9 : 2)
+                  : (mt >= 8 ? (E.bonusTier8 != null ? E.bonusTier8 : 1) : 0);
     return base + tierBonus;
   }
 
