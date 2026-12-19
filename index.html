@@ -698,6 +698,15 @@
     word-break:keep-all; background:rgba(236,249,240,.92); border:1px solid #bfe6cc; color:#2f7a52;
   }
   .go-share-msg.bad{ background:rgba(255,236,242,.92); border-color:#ffc9d9; color:#b3456b; }
+  /* 자동 복사가 막힌 화면: 카드 흐름을 밀지 않는 아래쪽 복사 상자 (길게 눌러 선택) */
+  .go-share-copybox{
+    position:fixed; left:50%; bottom:calc(12px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+    z-index:40; width:min(92vw,340px); margin:0; padding:8px 10px; border-radius:12px;
+    border:1px solid #e6dcf2; background:#fffdf9; box-shadow:0 10px 26px rgba(120,80,110,.32);
+    color:#5b4568; font-size:11px; line-height:1.45; white-space:pre-wrap; word-break:break-all;
+    -webkit-user-select:text; user-select:text;
+  }
+  .go-share-copybox[hidden]{ display:none; }
   /* 화면이 짧거나 아주 좁을 때: 공유 버튼이 들어가도 '한 번 더 냥!' 이 화면 안에 남도록 게임오버 카드를 촘촘하게 */
   @media (max-height:760px){
     .overlay{ padding:10px 12px; }
@@ -1102,6 +1111,7 @@
             <span aria-hidden="true">📤</span><span>친구에게 공유하기</span>
           </button>
           <p id="go-share-msg" class="go-share-msg" role="status" aria-live="polite" hidden></p>
+          <div id="go-share-copybox" class="go-share-copybox" role="textbox" aria-readonly="true" hidden></div>
           <div class="go-rank" id="go-rank" hidden>
             <span class="go-rank-pos" id="go-rank-pos">🏆 랭킹 1위!</span>
             <label class="go-rank-name" for="go-rank-input">
@@ -6970,6 +6980,14 @@
     }
   }
 
+  // 자동 복사가 막힌 화면(미니앱 웹뷰 등)에서 길게 눌러 복사할 수 있도록 문구를 그대로 보여 줍니다
+  function setShareCopyBox(text) {
+    var box = $('go-share-copybox');
+    if (!box) return;
+    box.textContent = text || '';
+    box.hidden = !text;
+  }
+
   function legacyCopyText(text) {
     try {
       var ta = document.createElement('textarea');
@@ -7005,10 +7023,14 @@
 
   function onGameOverShare() {
     var text = buildShareText();
-    var copied = function () { goShareMsg('링크가 복사됐어요! 친구에게 붙여넣기 해 보세요', 'good'); };
-    var failed = function () { goShareMsg('복사하지 못했어요. 공유 문구를 길게 눌러 복사해 주세요', 'bad'); };
+    var copied = function () { setShareCopyBox(''); goShareMsg('링크가 복사됐어요! 친구에게 붙여넣기 해 보세요', 'good'); };
+    var failed = function () {
+      setShareCopyBox(text);
+      goShareMsg('이 화면에서는 자동 복사가 막혀 있어요. 아래 문구를 길게 눌러 복사해 주세요', 'bad');
+    };
     var fallback = function () { copyShareText(text).then(function (ok) { if (ok) copied(); else failed(); }); };
     goShareMsg('');
+    setShareCopyBox('');
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         var res = navigator.share({ title: '냥이 만들기', text: text, url: SHARE_URL });
@@ -7040,6 +7062,7 @@
     awardRunCoins();
     updateAccountUI();
     goShareMsg('');
+    setShareCopyBox('');
     goOverlay.hidden = false;
     recordRank();
     buzz(VIB.over);
@@ -7080,6 +7103,7 @@
     scoreEl.textContent = '0';
     scoreEl.classList.remove('pop', 'pop2');
     goShareMsg('');
+    setShareCopyBox('');
     goOverlay.hidden = true;
     renderNextPreview();
     hideHint();
@@ -8564,7 +8588,9 @@
     shareGameOver: onGameOverShare,
     shareMsg: function () {
       var e = $('go-share-msg');
-      return { text: e ? e.textContent : '', hidden: e ? e.hidden : true, tone: e ? e.className : '' };
+      var box = $('go-share-copybox');
+      return { text: e ? e.textContent : '', hidden: e ? e.hidden : true, tone: e ? e.className : '',
+               copyBoxHidden: box ? box.hidden : true, copyBoxText: box ? box.textContent : '' };
     },
     shop: function () {
       return {
