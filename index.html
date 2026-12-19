@@ -214,7 +214,7 @@
     overflow:auto;   /* a short board scrolls the card instead of clipping it */
   }
   .go-card{
-    width:100%; max-width:300px; text-align:center; padding:22px 20px 20px; border-radius:26px;
+    width:100%; max-width:300px; text-align:center; padding:18px 18px 16px; border-radius:26px;
     margin:auto;     /* keeps it centred, and reachable from the top when it is taller */
     background:linear-gradient(168deg,#fffdf9 0%,#fff1e6 52%,#f0e8ff 100%);
     border:2px solid #fff;
@@ -222,24 +222,24 @@
     animation:cardIn .42s cubic-bezier(.2,1.5,.4,1);
   }
   @keyframes cardIn{ from{ transform:scale(.82) translateY(14px); opacity:0; } to{ transform:none; opacity:1; } }
-  .go-paw{ font-size:30px; line-height:1; margin-bottom:4px; }
-  .go-title{ font-family:var(--font-display); font-weight:400; font-size:24px; color:var(--accent-deep); margin:0; line-height:1.15; }
-  .go-sub{ font-size:12.5px; color:var(--ink-soft); margin-top:4px; }
+  .go-paw{ font-size:26px; line-height:1; margin-bottom:2px; }
+  .go-title{ font-family:var(--font-display); font-weight:400; font-size:22px; color:var(--accent-deep); margin:0; line-height:1.15; }
+  .go-sub{ font-size:12px; color:var(--ink-soft); margin-top:3px; }
   .go-badge{
-    display:inline-block; margin-top:8px; padding:4px 12px; border-radius:999px;
+    display:inline-block; margin-top:6px; padding:3px 12px; border-radius:999px;
     background:linear-gradient(90deg,#ffe9a8,#ffd1e0); color:#a85c06;
     font-family:var(--font-display); font-size:13px; line-height:1.3;
   }
-  .go-score{ margin-top:12px; padding:10px 8px 8px; border-radius:16px; background:rgba(255,255,255,.72); border:1px solid #fff; }
+  .go-score{ margin-top:9px; padding:8px 8px 5px; border-radius:16px; background:rgba(255,255,255,.72); border:1px solid #fff; }
   .go-score span{ display:block; font-size:10px; font-weight:800; letter-spacing:1.4px; color:var(--ink-soft); }
   .go-score strong{
-    display:block; font-family:var(--font-display); font-weight:400; font-size:42px; line-height:1.1;
+    display:block; font-family:var(--font-display); font-weight:400; font-size:40px; line-height:1.1;
     color:var(--ink); font-variant-numeric:tabular-nums;
   }
-  .go-best{ margin-top:8px; font-size:12px; color:var(--ink-soft); }
+  .go-best{ margin-top:6px; font-size:12px; color:var(--ink-soft); }
   .go-best b{ color:var(--gold); font-family:var(--font-display); font-weight:400; font-size:15px; }
   .go-coins{
-    margin-top:8px; padding:7px 10px; border-radius:15px; display:flex; flex-direction:column; gap:1px;
+    margin-top:6px; padding:5px 10px; border-radius:15px; display:flex; flex-direction:column; gap:1px;
     background:linear-gradient(135deg,#fff8e8,#ffeef5); border:1px solid #ffe2c4;
   }
   .go-coin-earn{ font-family:var(--font-display); font-size:15px; line-height:1.25; color:#c1781a; }
@@ -247,7 +247,7 @@
   .go-coin-total{ font-size:11px; line-height:1.35; color:#a8895f; }
   .go-coin-total b{ font-family:var(--font-display); font-weight:400; font-size:12.5px; color:#8a6a3a; font-variant-numeric:tabular-nums; }
   .btn-primary{
-    margin-top:14px; width:100%; padding:12px 18px; border:none; border-radius:999px; cursor:pointer;
+    margin-top:11px; width:100%; padding:11px 18px; border:none; border-radius:999px; cursor:pointer;
     font-family:var(--font-display); font-weight:400; font-size:19px; color:#fff; letter-spacing:.3px;
     background:linear-gradient(135deg,#ff8aa5 0%,#ff7d9c 35%,#a586ff 100%);
     box-shadow:0 8px 18px rgba(232,90,128,.35), inset 0 1px 0 rgba(255,255,255,.4);
@@ -434,6 +434,17 @@
     background:linear-gradient(140deg,#ffe0e8,#ffe9cf); color:#a5345a;
     box-shadow:0 6px 16px rgba(200,80,120,.26);
   }
+  /* ⚙️ 설정 — 내 계정(로그인·로그아웃) 행: 다른 설정 행과 같은 카드 모양 */
+  .set-account{ flex-wrap:wrap; row-gap:8px; margin-top:8px; }
+  .set-account .set-txt{ flex:1 1 120px; min-width:0; }
+  .set-account .set-txt b{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .set-account .set-txt span.ok{ color:#3f9163; font-weight:700; }
+  .set-account .set-txt span.bad{ color:#c2567e; font-weight:700; }
+  .set-account-btns{ display:flex; align-items:center; gap:6px; flex:none; margin-left:auto; }
+  .set-account .acct-btn{ min-height:30px; padding:7px 12px; }
+  @media (max-width:359px){
+    .set-account .acct-btn{ font-size:11.5px; padding:6px 10px; }
+  }
   .dex-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
   .dex-cell{
     display:flex; align-items:center; gap:6px; padding:6px 8px 6px 4px; min-width:0;
@@ -465,7 +476,7 @@
 
   /* ---------------- RANKING (명예의 전당) ---------------- */
   .go-rank{
-    margin-top:10px; padding:8px 10px 9px; border-radius:14px; display:flex; flex-direction:column; gap:6px;
+    margin-top:8px; padding:7px 10px 7px; border-radius:14px; display:flex; flex-direction:column; gap:6px;
     background:linear-gradient(120deg,rgba(255,244,214,.92),rgba(255,232,242,.92));
     border:1px solid #fff; box-shadow:inset 0 0 0 1px rgba(255,214,160,.35);
   }
@@ -480,7 +491,7 @@
   }
   .go-rank-name input:focus{ border-color:#f3b6c8; box-shadow:0 0 0 3px rgba(255,170,195,.24); }
   .go-link{
-    margin-top:9px; padding:5px 10px; border:none; background:transparent; cursor:pointer; border-radius:10px;
+    margin-top:7px; padding:5px 10px; border:none; background:transparent; cursor:pointer; border-radius:10px;
     font-family:var(--font-display); font-size:13px; color:#8b6fb0;
     text-decoration:underline; text-underline-offset:3px;
   }
@@ -662,7 +673,7 @@
   .acct-btn.ghost{ background:#fff; color:#8b7694; box-shadow:none; border:1px solid #ead9e3; }
   .acct-btn[disabled]{ opacity:.55; cursor:default; }
   .go-account{
-    margin-top:7px; width:100%; display:flex; align-items:center; justify-content:center; gap:5px;
+    margin-top:6px; width:100%; display:flex; align-items:center; justify-content:center; gap:5px;
     padding:7px 9px; border-radius:13px; border:1px dashed #dcc8e6; cursor:pointer;
     background:rgba(255,255,255,.62); color:#7d6a8c; font-family:inherit;
     font-size:10.5px; line-height:1.35; word-break:keep-all;
@@ -671,6 +682,47 @@
   .go-account:active{ transform:scale(.97); }
   .go-account:focus-visible{ outline:2px solid var(--lav); outline-offset:2px; }
   .go-account.on{ border-style:solid; border-color:#cfe8d8; background:linear-gradient(120deg,#f4fff8,#f2f7ff); color:#4d7a62; }
+  /* 📤 친구에게 공유하기 — 게임오버 카드의 보조 버튼 (Web Share → 클립보드 복사 폴백) */
+  .go-share{
+    margin-top:6px; width:100%; min-height:34px; padding:7px 12px; border-radius:13px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    font-family:var(--font-display); font-size:13px; line-height:1.2; color:#6d5680;
+    background:linear-gradient(135deg,#ffffff,#f3f0ff); border:1px solid #e6dcf2;
+    box-shadow:0 4px 10px rgba(150,120,170,.14);
+    transition:transform .12s ease;
+  }
+  .go-share:active{ transform:scale(.97); }
+  .go-share:focus-visible{ outline:2px solid var(--lav); outline-offset:2px; }
+  .go-share-msg{
+    margin:6px 0 0; padding:6px 8px; border-radius:10px; font-size:10.5px; line-height:1.4;
+    word-break:keep-all; background:rgba(236,249,240,.92); border:1px solid #bfe6cc; color:#2f7a52;
+  }
+  .go-share-msg.bad{ background:rgba(255,236,242,.92); border-color:#ffc9d9; color:#b3456b; }
+  /* 화면이 짧거나 아주 좁을 때: 공유 버튼이 들어가도 '한 번 더 냥!' 이 화면 안에 남도록 게임오버 카드를 촘촘하게 */
+  @media (max-height:760px){
+    .overlay{ padding:10px 12px; }
+    .go-card{ padding:14px 14px 12px; border-radius:20px; }
+    .go-paw{ display:none; }
+    .go-sub{ display:none; }
+    .go-title{ font-size:20px; }
+    .go-badge{ margin-top:4px; padding:2px 10px; font-size:11.5px; }
+    .go-score{ margin-top:7px; padding:6px 6px 4px; }
+    .go-score span{ font-size:9px; }
+    .go-score strong{ font-size:30px; }
+    .go-best{ margin-top:4px; font-size:11px; }
+    .go-coins{ margin-top:5px; padding:5px 8px; flex-direction:row; align-items:baseline; justify-content:center; gap:8px; flex-wrap:wrap; }
+    .go-coin-earn{ font-size:13px; }
+    .go-coin-earn b{ font-size:16px; }
+    .go-coin-total{ font-size:10px; }
+    .go-account{ margin-top:5px; padding:6px 8px; font-size:10px; border-radius:11px; }
+    .go-share{ margin-top:5px; min-height:30px; padding:6px 10px; font-size:12px; border-radius:11px; }
+    .go-share-msg{ margin-top:4px; padding:4px 6px; font-size:9.5px; }
+    .go-rank{ margin-top:5px; padding:5px 8px 6px; gap:4px; }
+    .go-rank-pos{ font-size:12px; }
+    .go-rank-name input{ padding:5px 8px; font-size:13px; border-radius:8px; }
+    .btn-primary{ margin-top:7px; padding:9px 14px; font-size:17px; }
+    .go-link{ margin-top:4px; font-size:10.5px; }
+  }
   .auth-card{ width:min(100%,420px); }
   .auth-step{ margin-top:10px; display:flex; flex-direction:column; gap:8px; }
   .auth-notice{
@@ -1046,6 +1098,10 @@
           <button id="btn-go-account" class="go-account" type="button">
             <span aria-hidden="true">👤</span><span id="go-account-text">로그인하면 코인·스킨이 안전하게 저장돼요</span>
           </button>
+          <button id="btn-go-share" class="go-share" type="button">
+            <span aria-hidden="true">📤</span><span>친구에게 공유하기</span>
+          </button>
+          <p id="go-share-msg" class="go-share-msg" role="status" aria-live="polite" hidden></p>
           <div class="go-rank" id="go-rank" hidden>
             <span class="go-rank-pos" id="go-rank-pos">🏆 랭킹 1위!</span>
             <label class="go-rank-name" for="go-rank-input">
@@ -1375,7 +1431,7 @@
 }
 </script>
 
-<!-- ⚙️ 설정 — 배경음악 · 효과음 · 진동 · 새 게임 (상단 ⚙️ 버튼, alert/confirm 없음) -->
+<!-- ⚙️ 설정 — 배경음악 · 효과음 · 진동 · 내 계정 · 새 게임 (상단 ⚙️ 버튼, alert/confirm 없음) -->
 <div id="settings-modal" class="modal" hidden>
   <div class="modal-card settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="modal-head">
@@ -1410,6 +1466,17 @@
       </div>
     </div>
     <p id="settings-vibrate-note" class="set-note" hidden></p>
+    <div id="settings-account" class="set-row set-account">
+      <span class="set-ico" id="settings-account-ico" aria-hidden="true">👤</span>
+      <span class="set-txt" id="settings-account-text">
+        <b id="settings-account-title">내 계정</b>
+        <span id="settings-account-desc">로그인하면 코인·스킨·최고 점수가 클라우드에 저장돼요</span>
+      </span>
+      <span class="set-account-btns">
+        <button id="btn-settings-account" class="acct-btn" type="button">로그인</button>
+        <button id="btn-settings-account-logout" class="acct-btn ghost" type="button" hidden>로그아웃</button>
+      </span>
+    </div>
     <button id="btn-settings-restart" class="set-restart" type="button">
       <span aria-hidden="true">🔄</span><span id="settings-restart-text">새 게임 시작</span>
     </button>
@@ -5555,7 +5622,34 @@
         goTxt.textContent = '로그인하면 코인·스킨이 안전하게 저장돼요';
       }
     }
+    renderSettingsAccount();
     updateAuthModal();
+  }
+
+  /* ⚙️ 설정 모달의 내 계정 행 — 상점 계정 바·게임오버 버튼과 같은 상태를 씁니다 */
+  function renderSettingsAccount() {
+    var logged = !!cloud.user;
+    var email = cloudUserEmail();
+    var ico = $('settings-account-ico'), title = $('settings-account-title'), desc = $('settings-account-desc');
+    var openBtn = $('btn-settings-account'), outBtn = $('btn-settings-account-logout');
+    if (ico && title && desc) {
+      if (logged) {
+        ico.textContent = '☁️';
+        title.textContent = email || '로그인됨';
+        title.title = email || '로그인됨';
+        if (cloud.syncing) { desc.textContent = '클라우드 동기화 중…'; desc.className = ''; }
+        else if (cloud.syncError) { desc.textContent = '이 기기에 저장됨 · 동기화 확인 필요'; desc.className = 'bad'; }
+        else { desc.textContent = '클라우드에 저장됨'; desc.className = 'ok'; }
+      } else {
+        ico.textContent = '👤';
+        title.textContent = '내 계정';
+        title.removeAttribute('title');
+        desc.textContent = '로그인하면 코인·스킨·최고 점수가 클라우드에 저장돼요';
+        desc.className = '';
+      }
+    }
+    if (openBtn) openBtn.textContent = logged ? '내 계정' : '로그인';
+    if (outBtn) outBtn.hidden = !logged;
   }
 
   function updateAuthModal() {
@@ -6849,6 +6943,91 @@
     if (worst >= DANGER_LIMIT) gameOver();
   }
 
+  /* ============================================================
+     📤 친구에게 공유하기 — 게임오버 카드 (Web Share → 클립보드 복사 폴백)
+     ============================================================ */
+  var SHARE_URL = 'https://nyangpro.github.io/nyang-maker/';
+  var shareMsgTimer = 0;
+
+  function buildShareText() {
+    var catName = tierName(maxTierThisRun | 0);
+    return '냥이 만들기에서 ' + (score | 0) + '점 달성! 최고 냥이: ' + catName + ' 🐱 너도 해볼래?\n' + SHARE_URL;
+  }
+
+  function goShareMsg(text, tone) {
+    var el = $('go-share-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'go-share-msg' + (tone ? ' ' + tone : '');
+    el.hidden = !text;
+    if (shareMsgTimer) { clearTimeout(shareMsgTimer); shareMsgTimer = 0; }
+    if (text) {
+      shareMsgTimer = setTimeout(function () {
+        var e2 = $('go-share-msg');
+        if (e2) { e2.textContent = ''; e2.hidden = true; e2.className = 'go-share-msg'; }
+        shareMsgTimer = 0;
+      }, 2600);
+    }
+  }
+
+  function legacyCopyText(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px';
+      ta.style.opacity = '0'; ta.style.fontSize = '16px';
+      document.body.appendChild(ta);
+      var ok = false;
+      try {
+        ta.focus();
+        ta.select();
+        if (ta.setSelectionRange) ta.setSelectionRange(0, ta.value.length);
+        ok = !!document.execCommand('copy');
+      } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyShareText(text) {
+    var p = null;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        p = navigator.clipboard.writeText(text);
+      }
+    } catch (e) { p = null; }
+    if (p && typeof p.then === 'function') {
+      return p.then(function () { return true; }, function () { return legacyCopyText(text); });
+    }
+    return Promise.resolve(legacyCopyText(text));
+  }
+
+  function onGameOverShare() {
+    var text = buildShareText();
+    var copied = function () { goShareMsg('링크가 복사됐어요! 친구에게 붙여넣기 해 보세요', 'good'); };
+    var failed = function () { goShareMsg('복사하지 못했어요. 공유 문구를 길게 눌러 복사해 주세요', 'bad'); };
+    var fallback = function () { copyShareText(text).then(function (ok) { if (ok) copied(); else failed(); }); };
+    goShareMsg('');
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        var res = navigator.share({ title: '냥이 만들기', text: text, url: SHARE_URL });
+        if (res && typeof res.then === 'function') {
+          res.then(function () { /* 공유 완료 — 기기의 공유 시트가 이미 안내했어요 */ }, function (err) {
+            if (err && err.name === 'AbortError') return;   // 사용자가 공유를 취소함
+            fallback();
+          });
+        }
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        fallback();
+        return;
+      }
+    }
+    fallback();
+  }
+
   function gameOver() {
     if (state !== 'playing') return;
     state = 'over';
@@ -6860,6 +7039,7 @@
     goBadgeEl.hidden = !newBest;
     awardRunCoins();
     updateAccountUI();
+    goShareMsg('');
     goOverlay.hidden = false;
     recordRank();
     buzz(VIB.over);
@@ -6899,6 +7079,7 @@
     aimX = WORLD_W / 2;
     scoreEl.textContent = '0';
     scoreEl.classList.remove('pop', 'pop2');
+    goShareMsg('');
     goOverlay.hidden = true;
     renderNextPreview();
     hideHint();
@@ -8015,6 +8196,7 @@
       v.title = vibrateOn ? '진동 끄기' : '진동 켜기';
     }
     renderSettingsNote();
+    renderSettingsAccount();
   }
 
   function renderMuteBtn() {
@@ -8361,15 +8543,29 @@
     },
     account: function () {
       var bar = $('shop-account-text'), go = $('go-account-text'), st = $('auth-sync-status');
+      var setTitle = $('settings-account-title'), setDesc = $('settings-account-desc');
+      var setBtn = $('btn-settings-account'), setOut = $('btn-settings-account-logout');
       return {
         loggedIn: !!cloud.user, email: cloudUserEmail(),
         shopBar: bar ? bar.textContent : '', goText: go ? go.textContent : '',
         syncStatus: st ? st.textContent : '',
-        modalOpen: !!(authModal && !authModal.hidden)
+        modalOpen: !!(authModal && !authModal.hidden),
+        settingsTitle: setTitle ? setTitle.textContent : '',
+        settingsDesc: setDesc ? setDesc.textContent : '',
+        settingsBar: (setTitle ? setTitle.textContent : '') + (setDesc ? ' ' + setDesc.textContent : ''),
+        settingsBtn: setBtn ? setBtn.textContent : '',
+        settingsOutHidden: setOut ? setOut.hidden : true,
+        settingsModalOpen: !!(settingsModal && !settingsModal.hidden)
       };
     },
     syncNow: function () { cloudSyncAfterLogin(true); },
     logout: cloudLogout,
+    shareText: buildShareText,
+    shareGameOver: onGameOverShare,
+    shareMsg: function () {
+      var e = $('go-share-msg');
+      return { text: e ? e.textContent : '', hidden: e ? e.hidden : true, tone: e ? e.className : '' };
+    },
     shop: function () {
       return {
         open: shopOpen, tab: shopTab, theme: activeTheme, skin: activeSkin,
@@ -8508,6 +8704,15 @@
     if (btnAcctOpen) btnAcctOpen.addEventListener('click', function (e) { openAuth(); e.currentTarget.blur(); });
     var btnAcctOut = $('btn-account-logout');
     if (btnAcctOut) btnAcctOut.addEventListener('click', function (e) { e.currentTarget.blur(); cloudLogout(); });
+    // ⚙️ 설정 모달의 내 계정 — 로그인/내 계정은 설정을 닫고 로그인 창을 엽니다(모달이 겹치지 않게)
+    var btnSetAcct = $('btn-settings-account');
+    if (btnSetAcct) btnSetAcct.addEventListener('click', function (e) {
+      e.currentTarget.blur();
+      closeSettings();
+      openAuth();
+    });
+    var btnSetAcctOut = $('btn-settings-account-logout');
+    if (btnSetAcctOut) btnSetAcctOut.addEventListener('click', function (e) { e.currentTarget.blur(); cloudLogout(); });
     var btnGoAcct = $('btn-go-account');
     if (btnGoAcct) btnGoAcct.addEventListener('click', function (e) { openAuth(); e.currentTarget.blur(); });
     var btnAuthClose = $('btn-auth-close');
@@ -8535,6 +8740,8 @@
     dexModal.addEventListener('click', function (e) { if (e.target === dexModal) closeDex(); });
     $('btn-rank-close').addEventListener('click', closeRank);
     $('btn-go-rank').addEventListener('click', function (e) { unlockAudio(); openRank(); e.currentTarget.blur(); });
+    var btnGoShare = $('btn-go-share');
+    if (btnGoShare) btnGoShare.addEventListener('click', function (e) { e.currentTarget.blur(); unlockAudio(); onGameOverShare(); });
     rankClearBtn.addEventListener('click', onRankClear);
     rankModal.addEventListener('click', function (e) { if (e.target === rankModal) closeRank(); });
     if (goRankInput) {
