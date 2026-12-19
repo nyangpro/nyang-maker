@@ -41,6 +41,16 @@
 <!-- Google AdSense — 사이트 소유 확인 + 배너 광고 (게시자 ID: ca-pub-3811663053135904, 2026-12-17 연결) -->
 <meta name="google-adsense-account" content="ca-pub-3811663053135904">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3811663053135904" crossorigin="anonymous"></script>
+<!-- Google Analytics 4 — 방문자·플레이 통계 (측정 ID: G-M4W9VPPKTM, 2026-12-20 연결)
+     · 이 스트림은 사이트(index.html)에만 붙습니다. Pickle 미니앱 사본에는 넣지 않습니다.
+     · 개인 식별 정보(이메일·user_id·별명 등)는 보내지 않고 점수·단계 같은 숫자만 보냅니다. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M4W9VPPKTM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-M4W9VPPKTM');
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1593,6 +1603,18 @@
   var rand = function (a, b) { return a + Math.random() * (b - a); };
   var $ = function (id) { return document.getElementById(id); };
 
+  /* ============================================================
+     📊 Google Analytics 4 — 방문·플레이 집계 이벤트
+     · <head> 의 gtag 로더가 없거나(미니앱·오프라인·차단) 실패해도 게임에는 영향이 없습니다.
+     · 이메일·계정 ID·별명 같은 개인 식별 정보(PII)는 절대 보내지 않고,
+       이벤트 이름과 점수·단계 숫자만 보냅니다.
+     ============================================================ */
+  function trackEvent(name, params) {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    } catch (e) {}
+  }
+
   var WORLD_W = 360;
   var WORLD_H = 620;              // updated on resize from canvas aspect
   var DROP_Y = 74;                // where the held cat floats
@@ -1703,6 +1725,7 @@
   var goRankEl, goRankPosEl, goRankInput;
 
   var state = 'playing';          // 'playing' | 'over'
+  var runStartTracked = false;    // 이번 판의 GA4 game_start 이벤트를 이미 보냈는지 (판당 1번)
   var score = 0, best = 0, newBest = false, scorePopAlt = false;
   var maxTierThisRun = 0;         // highest cat tier reached in this run (ranking)
   var runCoinsGiven = false;      // coins for this run already paid out
@@ -5060,6 +5083,7 @@
   }
 
   function openShop() {
+    trackEvent('shop_open');
     shopOpen = true;
     buildShopUI();
     if (shopModal) shopModal.hidden = false;
@@ -6947,6 +6971,8 @@
     nextTier = randDropTier();
     renderNextPreview();
     if (!hintHidden) hideHint();
+    // 방문 직후 첫 냥이를 떨어뜨린 순간 = 첫 판의 시작 (GA4 game_start, 판당 1번)
+    if (!runStartTracked) { runStartTracked = true; trackEvent('game_start'); }
     return true;
   }
 
@@ -7068,6 +7094,8 @@
     if (state !== 'playing') return;
     state = 'over';
     dropCooldown = 0;
+    // GA4 game_over — 점수와 최고 단계 숫자만 (개인 식별 정보 없음). max_tier 는 화면 표기와 같은 1~10단계
+    trackEvent('game_over', { score: score | 0, max_tier: (maxTierThisRun | 0) + 1 });
     sfx('over');
     addShake(10);
     goScoreEl.textContent = String(score);
@@ -7102,6 +7130,8 @@
 
   function restart() {
     state = 'playing';
+    runStartTracked = true;
+    trackEvent('game_start');   // 새 판 시작 (다시 도전·새 게임 시작·키보드 R/Space)
     score = 0; newBest = false; combo = 0; comboTimer = 0;
     maxTierThisRun = 0;
     runCoinsGiven = false;
@@ -9090,7 +9120,7 @@
     $('btn-rank-close').addEventListener('click', closeRank);
     $('btn-go-rank').addEventListener('click', function (e) { unlockAudio(); openRank(); e.currentTarget.blur(); });
     var btnGoShare = $('btn-go-share');
-    if (btnGoShare) btnGoShare.addEventListener('click', function (e) { e.currentTarget.blur(); unlockAudio(); onGameOverShare(); });
+    if (btnGoShare) btnGoShare.addEventListener('click', function (e) { e.currentTarget.blur(); unlockAudio(); trackEvent('share_click'); onGameOverShare(); });
     rankClearBtn.addEventListener('click', onRankClear);
     rankModal.addEventListener('click', function (e) { if (e.target === rankModal) closeRank(); });
     if (goRankInput) {
