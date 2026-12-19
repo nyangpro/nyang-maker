@@ -7659,7 +7659,7 @@
   var MEOW_TIER_TIER = { low: 1, mid: 4, high: 7, max: 9 };
   var MEOW_TIER_PRIO = { low: 1, mid: 2, high: 3, max: 4 };
   var MEOW_TIER_VOL = { low: 0.78, mid: 0.86, high: 0.93, max: 1.0 };
-  var MEOW_TIER_DUR = { low: 0.26, mid: 0.42, high: 0.66, max: 1.02 };
+  var MEOW_TIER_DUR = { low: 0.62, mid: 1.02, high: 1.50, max: 2.05 };   // 메타데이터 로드 전 임시값: 재생 중엔 <audio> 실제 길이(duration)로 대체
   var MEOW_VOICES = 2;                 // voices per clip
   var MEOW_MAX_ACTIVE = 2;             // at most 2 overlapping merges
   var MEOW_COOLDOWN_MS = { 1: 110, 2: 45, 3: 0, 4: 0 };   // low-tier chains only
@@ -8072,6 +8072,8 @@
       if (playSfxEl(name, comboRate, clamp(vol, 0, 1))) {
         played = true;
         var held = lastSfxEl;
+        var heldDur = held && held.duration;
+        if (heldDur && isFinite(heldDur) && heldDur > 0.05) durSec = heldDur / comboRate;
         stops.push({ stop: (function (h) { return function () { try { if (h && !h.paused) h.pause(); } catch (e) {} }; })(held) });
       }
     }
@@ -8083,6 +8085,8 @@
       if (sfxBank && sfxBank[baseName] && !sfxBank[baseName].failed && playSfxEl(baseName, fbRate, clamp(vol * 0.95, 0, 1))) {
         played = true; usedName = baseName; usedWeb = false; usedRate = fbRate; durSec = (MEOW_TIER_DUR[tierKey] || 0.4) / fbRate;
         var held2 = lastSfxEl;
+        var held2Dur = held2 && held2.duration;
+        if (held2Dur && isFinite(held2Dur) && held2Dur > 0.05) durSec = held2Dur / fbRate;
         stops.push({ stop: (function (h) { return function () { try { if (h && !h.paused) h.pause(); } catch (e) {} }; })(held2) });
       }
     }
