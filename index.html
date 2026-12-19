@@ -4411,6 +4411,13 @@
     if (!sk) return false;
     activeSkin = sk.id;
     shop.skin = sk.id;
+    try {
+      if (sfxBank && !(opts && opts.silent)) {
+        ensureSkinMeowBanks(activeSkin);
+        if (actx) loadMeowWebBuffer(activeSkin);
+        if (sfxPrimed) warmVoices(true);
+      }
+    } catch (e) {}
     bodySprites = {};
     napSprites = {};
     haloSprites = {};
@@ -7637,6 +7644,48 @@
   var SFX_VOL = { drop: 0.72, merge: 0.85, max: 0.9, over: 0.68, start: 0.62, boing: 0.36 };
   // voices per sound: enough that a new sound never cuts one still ringing
   var SFX_VOICES = { drop: 4, merge: 4, boing: 4, max: 2, over: 2, start: 2, prime: 1 };
+
+  /* 🐱 합체 소리 — 스킨 9종마다 다른 목소리 × 4단계(낮음 → 중간 → 높음 → 냥왕).
+     파일: sfx/meow-{skin}-{low|mid|high|max}.m4a/.mp3 (iPhone·미니앱은 <audio> 재생).
+     AudioContext가 있는 브라우저에서는 같은 클립에 스킨별 필터·에코·장식음을 더합니다. */
+  var MEOW_TIERS = ['low', 'mid', 'high', 'max'];
+  var MEOW_TIER_TIER = { low: 1, mid: 4, high: 7, max: 9 };
+  var MEOW_TIER_PRIO = { low: 1, mid: 2, high: 3, max: 4 };
+  var MEOW_TIER_VOL = { low: 0.78, mid: 0.86, high: 0.93, max: 1.0 };
+  var MEOW_TIER_DUR = { low: 0.26, mid: 0.42, high: 0.66, max: 1.02 };
+  var MEOW_VOICES = 2;                 // voices per clip
+  var MEOW_MAX_ACTIVE = 2;             // at most 2 overlapping merges
+  var MEOW_COOLDOWN_MS = { 1: 110, 2: 45, 3: 0, 4: 0 };   // low-tier chains only
+  var SKIN_VOICE = {
+    classic: { id: 'classic', label: '기본 냥이', vibe: 'natural meow — 먕! 야옹~ 야오옹~! 냥왕',
+      rate: 1.00, eq: [['lowshelf', 300, 1.5, 0.7]], echo: null, accent: null },
+    dessert: { id: 'dessert', label: '디저트 냥이', vibe: 'sugar-pop + music-box glockenspiel',
+      rate: 1.12, eq: [['highshelf', 3200, 1.5, 0.7]], echo: null,
+      accent: { kind: 'bells', notes: [2093, 2637, 3136], type: 'triangle', gap: 0.045, decay: 0.09, vol: 0.045 } },
+    space: { id: 'space', label: '우주 냥이', vibe: 'cosmic blip + rising warp-chime',
+      rate: 1.04, eq: [['highshelf', 3000, 1.0, 0.7]], echo: { time: 0.14, feedback: 0.22, wet: 0.20 },
+      accent: { kind: 'bells', notes: [1568, 2349], type: 'sine', gap: 0.06, decay: 0.16, vol: 0.04 } },
+    ribbon: { id: 'ribbon', label: '리본 왕국 냥이', vibe: 'magic-wand chime + fairy chord',
+      rate: 1.16, eq: [['highshelf', 3400, 1.5, 0.7]], echo: { time: 0.09, feedback: 0.16, wet: 0.14 },
+      accent: { kind: 'bells', notes: [2637, 3136, 3951], type: 'triangle', gap: 0.05, decay: 0.12, vol: 0.04 } },
+    ghost: { id: 'ghost', label: '꼬마 유령·호박 냥이', vibe: '우우~ theremin wobble + floaty echo',
+      rate: 0.94, eq: [['lowpass', 3200, 0, 0.7]], echo: { time: 0.13, feedback: 0.34, wet: 0.30 }, accent: null },
+    snowscarf: { id: 'snowscarf', label: '눈꽃 목도리 냥이', vibe: 'crystal bell + sleigh-bell glint',
+      rate: 1.06, eq: [['highshelf', 4000, 1.5, 0.7]], echo: null,
+      accent: { kind: 'bells', notes: [4186, 4699, 5274], type: 'sine', gap: 0.03, decay: 0.07, vol: 0.035 } },
+    pirate: { id: 'pirate', label: '해적선장 냥이', vibe: 'coin clink + marimba sea-shanty sting',
+      rate: 0.86, eq: [['lowshelf', 280, 1.5, 0.7]], echo: null,
+      accent: { kind: 'bells', notes: [392, 523], type: 'triangle', gap: 0.04, decay: 0.08, vol: 0.04 } },
+    angel: { id: 'angel', label: '천사 구름 냥이', vibe: 'harp arpeggio + heavenly choir chord',
+      rate: 1.08, eq: [['highshelf', 3600, 1.0, 0.7]], echo: { time: 0.10, feedback: 0.18, wet: 0.16 },
+      accent: { kind: 'bells', notes: [1046.5, 1318.5, 1568], type: 'sine', gap: 0.055, decay: 0.2, vol: 0.04 } },
+    dino: { id: 'dino', label: '공룡 잠옷 냥이', vibe: 'mini-roar growl + stomp pop',
+      rate: 0.78, eq: [['lowshelf', 300, 2.0, 0.7]], echo: null,
+      accent: { kind: 'sweep', from: 140, to: 52, dur: 0.14, vol: 0.05 } }
+  };
+  var meowBanksMade = {}, meowWeb = {}, meowActive = [], meowSuppressed = 0;
+  var meowLastAt = [-1e9, -1e9, -1e9, -1e9, -1e9], meowPlays = {}, meowLastPlayed = null;
+  var lastSfxEl = null;
   var sfxBank = null, sfxPrimed = false, sfxCount = {};
   var pcmBank = null;        // name -> Float32Array (sample 0 is the attack)
   var webBank = null;        // name -> AudioBuffer
@@ -7805,11 +7854,245 @@
       }
       if (els.length) sfxBank[name] = { els: els, i: 0 };
     }
+    try { ensureSkinMeowBanks(activeSkin); } catch (e) {}
+    if (actx) { try { loadMeowWebBuffer(activeSkin); } catch (e) {} }
+  }
+
+  /* ---------- 🐱 스킨별 합체 목소리 엔진 ---------- */
+  function skinVoiceOf(skin) { return SKIN_VOICE[skin] || SKIN_VOICE.classic; }
+  function meowFileName(skin, tierKey) { return 'meow-' + (SKIN_VOICE[skin] ? skin : 'classic') + '-' + tierKey; }
+
+  function makeMeowElVoice(name, host) {
+    try {
+      var el = document.createElement('audio');
+      el.preload = 'auto';
+      el.setAttribute('playsinline', '');
+      el.setAttribute('webkit-playsinline', '');
+      el.__alts = ['sfx/' + name + '.m4a', 'sfx/' + name + '.mp3'];
+      el.__altI = 0;
+      el.src = el.__alts[0];
+      el.__meow = name;
+      if (el.addEventListener) {
+        el.addEventListener('error', function (ev) {
+          var t = ev && ev.currentTarget ? ev.currentTarget : el;
+          if (!useNextSrc(t)) { var bk = sfxBank[name]; if (bk) bk.failed = true; }
+        });
+      }
+      if (host && host.appendChild) host.appendChild(el);
+      try { el.load(); } catch (e) {}
+      return el;
+    } catch (e) { return null; }
+  }
+
+  // 현재 스킨의 4단계 클립을 처음 쓸 때 만듭니다 (모든 스킨을 한꺼번에 만들지 않아 가벼움)
+  function ensureSkinMeowBanks(skin) {
+    if (!SKIN_VOICE[skin]) skin = 'classic';
+    if (meowBanksMade[skin]) return;
+    meowBanksMade[skin] = true;
+    if (!sfxBank) buildSoundBank();
+    if (!sfxBank) return;
+    var host = document.getElementById('sfx-bank') || document.body;
+    for (var ti = 0; ti < MEOW_TIERS.length; ti++) {
+      var key = MEOW_TIERS[ti], name = meowFileName(skin, key);
+      if (sfxBank[name]) continue;
+      var els = [];
+      for (var c = 0; c < MEOW_VOICES; c++) {
+        var el = makeMeowElVoice(name, host);
+        if (el) els.push(el);
+      }
+      if (els.length) sfxBank[name] = { els: els, i: 0, failed: false, meow: true, skin: skin, tier: key };
+    }
+  }
+
+  // AudioContext가 있을 때만: 스킨 클립을 읽어 필터·에코·장식음을 입혀 재생 (데스크톱 웹)
+  function loadMeowWebBuffer(skin) {
+    if (!actx || typeof fetch !== 'function' || !actx.decodeAudioData) return;
+    // file:// 로 연 자립 HTML 에서는 fetch 가 콘솔 오류를 내므로 시도하지 않고 <audio> 로 재생
+    try { if (location.protocol !== 'http:' && location.protocol !== 'https:') return; } catch (e) { return; }
+    if (!SKIN_VOICE[skin]) skin = 'classic';
+    for (var ti = 0; ti < MEOW_TIERS.length; ti++) {
+      (function (name) {
+        if (meowWeb[name]) return;
+        var entry = { buf: null, loading: true, failed: false };
+        meowWeb[name] = entry;
+        var urls = ['sfx/' + name + '.m4a', 'sfx/' + name + '.mp3'];
+        var next = function (i) {
+          if (i >= urls.length) { entry.loading = false; entry.failed = true; return; }
+          fetch(urls[i]).then(function (r) {
+            if (!r || !r.ok) throw new Error('http ' + (r ? r.status : 0));
+            return r.arrayBuffer();
+          }).then(function (ab) {
+            return new Promise(function (res, rej) {
+              var pr = actx.decodeAudioData(ab, res, function (err) { rej(err || new Error('decode')); });
+              if (pr && typeof pr.then === 'function') pr.then(res, rej);
+            });
+          }).then(function (buf) {
+            entry.loading = false; entry.buf = buf;
+          }).catch(function () { next(i + 1); });
+        };
+        next(0);
+      })(meowFileName(skin, MEOW_TIERS[ti]));
+    }
+  }
+
+  function scheduleMeowAccent(profile, t0, vol, stops) {
+    var acc = profile && profile.accent;
+    if (!acc || !actx) return;
+    try {
+      if (acc.kind === 'bells') {
+        for (var i = 0; i < acc.notes.length; i++) {
+          var o = actx.createOscillator(), g = actx.createGain();
+          o.type = acc.type || 'sine';
+          o.frequency.value = acc.notes[i];
+          var ts = t0 + i * (acc.gap || 0.05);
+          var len = Math.max(0.08, (acc.decay || 0.12) * 3.2);
+          g.gain.setValueAtTime(0.0001, ts);
+          g.gain.linearRampToValueAtTime(Math.max(0.0002, (acc.vol || 0.04) * vol), ts + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, ts + len);
+          o.connect(g); g.connect(actx.destination);
+          o.start(ts); o.stop(ts + len + 0.02);
+          stops.push({ stop: (function (osc) { return function () { try { osc.stop(); } catch (e) {} }; })(o) });
+        }
+      } else if (acc.kind === 'sweep') {
+        var o2 = actx.createOscillator(), g2 = actx.createGain();
+        var dur = acc.dur || 0.14;
+        o2.type = 'sine';
+        o2.frequency.setValueAtTime(Math.max(20, acc.from || 140), t0);
+        o2.frequency.exponentialRampToValueAtTime(Math.max(20, acc.to || 52), t0 + dur);
+        g2.gain.setValueAtTime(0.0001, t0);
+        g2.gain.linearRampToValueAtTime(Math.max(0.0002, (acc.vol || 0.05) * vol), t0 + 0.006);
+        g2.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o2.connect(g2); g2.connect(actx.destination);
+        o2.start(t0); o2.stop(t0 + dur + 0.02);
+        stops.push({ stop: function () { try { o2.stop(); } catch (e) {} } });
+      }
+    } catch (e) {}
+  }
+
+  // returns seconds (from now) the sound will ring, or 0 when it cannot play
+  function playMeowWeb(name, tierKey, rate, vol, profile, stops) {
+    var entry = meowWeb[name];
+    if (!actx || actx.state !== 'running' || !entry || !entry.buf) return 0;
+    try {
+      var t0 = actx.currentTime + 0.001;
+      var buf = entry.buf;
+      var out = actx.createGain();
+      out.gain.value = clamp(vol, 0, 1.2);
+      out.connect(actx.destination);
+      var last = null, first = null;
+      var eq = profile && profile.eq;
+      if (eq) {
+        for (var i = 0; i < eq.length; i++) {
+          var spec = eq[i], f = actx.createBiquadFilter();
+          f.type = spec[0]; f.frequency.value = clamp(spec[1], 20, 18000);
+          if (spec[0] !== 'lowpass' && spec[0] !== 'highpass' && typeof spec[2] === 'number') f.gain.value = spec[2];
+          if (typeof spec[3] === 'number') f.Q.value = spec[3];
+          if (last) last.connect(f); else first = f;
+          last = f;
+        }
+        last.connect(out);
+      } else { first = out; }
+      var startCopy = function (delay, gain) {
+        var s = actx.createBufferSource(); s.buffer = buf;
+        if (Math.abs(rate - 1) > 0.001) s.playbackRate.value = clamp(rate, 0.5, 2.2);
+        if (gain !== 1) {
+          var g = actx.createGain(); g.gain.value = clamp(gain, 0, 1);
+          s.connect(g); g.connect(first);
+        } else s.connect(first);
+        s.start(t0 + delay);
+        stops.push(s);
+      };
+      startCopy(0, 1);
+      var endAt = t0 + buf.duration / rate + 0.05;
+      if (profile && profile.echo && profile.echo.wet > 0) {
+        var ec = profile.echo;
+        startCopy(ec.time, ec.wet);
+        startCopy(ec.time * 2, ec.wet * (ec.feedback || 0.2));
+        endAt = t0 + ec.time * 2 + buf.duration / rate + 0.05;
+      }
+      scheduleMeowAccent(profile, t0, vol, stops);
+      return Math.max(0.12, endAt - t0);
+    } catch (e) { return 0; }
+  }
+
+  function meowTierKeyFor(kind, tier) {
+    if (kind === 'max') return 'max';
+    if (kind !== 'merge') return null;
+    var t = tier || 0;
+    if (t >= 9) return 'max';
+    if (t >= 7) return 'high';
+    if (t >= 4) return 'mid';
+    if (t >= 1) return 'low';
+    return null;
+  }
+
+  // returns 'played' | 'suppressed' | 'unavailable'
+  function tryMeow(kind, tier, comboN) {
+    var tierKey = meowTierKeyFor(kind, tier);
+    if (!tierKey) return 'unavailable';
+    if (!sfxEnabled) return 'suppressed';
+    var skin = SKIN_VOICE[activeSkin] ? activeSkin : 'classic';
+    var profile = SKIN_VOICE[skin];
+    var prio = MEOW_TIER_PRIO[tierKey];
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    for (var qi = meowActive.length - 1; qi >= 0; qi--) if (meowActive[qi].endAt <= now) meowActive.splice(qi, 1);
+    var cool = MEOW_COOLDOWN_MS[prio] || 0;
+    if (cool && now - meowLastAt[prio] < cool) { meowSuppressed++; return 'suppressed'; }
+    if (meowActive.length >= MEOW_MAX_ACTIVE) {
+      var lowest = -1;
+      for (var ai = 0; ai < meowActive.length; ai++) if (lowest < 0 || meowActive[ai].prio < meowActive[lowest].prio) lowest = ai;
+      if (lowest >= 0 && prio > meowActive[lowest].prio) {
+        try { meowActive[lowest].stop(); } catch (e) {}
+        meowActive.splice(lowest, 1);
+      } else { meowSuppressed++; return 'suppressed'; }
+    }
+    ensureSkinMeowBanks(skin);
+    var comboRate = Math.pow(2, Math.min(4, Math.max(0, (comboN || 1) - 1) * 0.5) / 12);
+    var vol = MEOW_TIER_VOL[tierKey] || 0.85;
+    var name = meowFileName(skin, tierKey);
+    var played = false, usedName = name, usedWeb = false, usedRate = comboRate, durSec = MEOW_TIER_DUR[tierKey] || 0.4;
+    var stops = [];
+    // 1) Web Audio — baked skin clip + skin profile filters/echo/accent (desktop)
+    if (actx && actx.state === 'running') {
+      if (!meowWeb[name]) loadMeowWebBuffer(skin);
+      if (meowWeb[name] && meowWeb[name].buf) {
+        var webEnd = playMeowWeb(name, tierKey, comboRate, vol, profile, stops);
+        if (webEnd) { played = true; usedWeb = true; durSec = webEnd; }
+      }
+    }
+    // 2) <audio> element — baked skin clip (iPhone / mini-app); combo pitch lift
+    if (!played && sfxBank && sfxBank[name] && !sfxBank[name].failed) {
+      if (playSfxEl(name, comboRate, clamp(vol, 0, 1))) {
+        played = true;
+        var held = lastSfxEl;
+        stops.push({ stop: (function (h) { return function () { try { if (h && !h.paused) h.pause(); } catch (e) {} }; })(held) });
+      }
+    }
+    // 3) graceful fallback — 기본 냥이 클립에 이 스킨의 pitch 성격(rate)만 입혀서
+    if (!played) {
+      var baseName = meowFileName('classic', tierKey);
+      ensureSkinMeowBanks('classic');
+      var fbRate = comboRate * (profile && profile.rate ? profile.rate : 1);
+      if (sfxBank && sfxBank[baseName] && !sfxBank[baseName].failed && playSfxEl(baseName, fbRate, clamp(vol * 0.95, 0, 1))) {
+        played = true; usedName = baseName; usedWeb = false; usedRate = fbRate; durSec = (MEOW_TIER_DUR[tierKey] || 0.4) / fbRate;
+        var held2 = lastSfxEl;
+        stops.push({ stop: (function (h) { return function () { try { if (h && !h.paused) h.pause(); } catch (e) {} }; })(held2) });
+      }
+    }
+    if (!played) return 'unavailable';
+    meowLastAt[prio] = now;
+    meowPlays[usedName] = (meowPlays[usedName] || 0) + 1;
+    meowPlays.total = (meowPlays.total || 0) + 1;
+    meowLastPlayed = { name: usedName, skin: skin, tier: tierKey, rate: +usedRate.toFixed(3),
+      engine: usedWeb ? 'web' : 'element', at: Math.round(now) };
+    meowActive.push({ prio: prio, endAt: now + Math.max(120, durSec * 1000 + 60),
+      stop: (function (st) { return function () { for (var i = 0; i < st.length; i++) { try { st[i].stop(); } catch (e) {} } }; })(stops) });
+    return 'played';
   }
 
   function playSfxEl(name, rate, vol) {
     var bank = sfxBank && sfxBank[name];
-    if (!bank || !bank.els.length) return false;
+    if (!bank || !bank.els.length || bank.failed) return false;
     var els = bank.els, n = els.length, el = null, i, k;
     // take an idle voice: a clip that is still ringing is never cut, and an
     // uninterrupted voice is the fastest one to start again on iOS
@@ -7840,9 +8123,12 @@
       if (p && typeof p.catch === 'function') {
         p.catch(function (err) {
           // unsupported source (CSP / missing file): move to the next clip
-          if (err && err.name === 'NotSupportedError') useNextSrc(el);
+          if (err && err.name === 'NotSupportedError') {
+            if (!useNextSrc(el)) bank.failed = true;
+          }
         });
       }
+      lastSfxEl = el;
       return true;
     } catch (e) {
       return false;
@@ -7892,12 +8178,15 @@
     for (var name in sfxBank) {
       if (!Object.prototype.hasOwnProperty.call(sfxBank, name)) continue;
       if (name === 'prime') continue;
+      if (sfxBank[name].meow && sfxBank[name].skin !== activeSkin) continue;
       var els = sfxBank[name].els;
       for (var i = 0; i < els.length; i++) warmVoice(els[i]);
     }
   }
 
   function silenceAll() {
+    try { for (var mi = 0; mi < meowActive.length; mi++) meowActive[mi].stop(); } catch (e) {}
+    meowActive = [];
     if (!sfxBank) return;
     for (var name in sfxBank) {
       if (!Object.prototype.hasOwnProperty.call(sfxBank, name)) continue;
@@ -8101,6 +8390,7 @@
     ensureAudio();
     if (!sfxBank) buildSoundBank();
     if (actx) {
+      try { loadMeowWebBuffer(activeSkin); } catch (e) {}
       if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
       buildWebBank();
       if (!webPrimed && actx.state === 'running') {
@@ -8179,6 +8469,12 @@
 
   function sfx(kind, tier, comboN) {
     if (!sfxEnabled) return;
+    // 🐱 합체·냥왕 소리는 스킨별 4단계 목소리로 먼저 재생 (불가하면 아래 예전 합성음으로 폴백)
+    if (kind === 'merge' || kind === 'max') {
+      var mres = tryMeow(kind, tier, comboN);
+      if (mres === 'played') { sfxCount[kind] = (sfxCount[kind] || 0) + 1; return; }
+      if (mres === 'suppressed') return;
+    }
     var rate = 1, vol = 1;
     if (kind === 'merge') { rate = mergeRate(tier, comboN); vol = SFX_VOL.merge; }
     else if (kind === 'drop') vol = SFX_VOL.drop;
@@ -8468,6 +8764,7 @@
         state: state, score: score, best: best, newBest: newBest,
         combo: combo, comboTimer: comboTimer, curTier: curTier, nextTier: nextTier,
         maxTierThisRun: maxTierThisRun,
+        skin: activeSkin, theme: activeTheme,
         dropCooldown: dropCooldown, dangerLevel: dangerLevel, maxAboveTime: maxAboveTime,
         dangerLimit: DANGER_LIMIT, dangerY: DANGER_Y, dropY: DROP_Y,
         worldW: WORLD_W, worldH: WORLD_H, cssW: cssW, cssH: cssH, dpr: dpr, scale: scale,
@@ -8488,7 +8785,15 @@
           webBuffers: webBank ? Object.keys(webBank).length : 0,
           ctxState: actx ? actx.state : 'none',
           warmed: warmedVoices,
-          plays: JSON.parse(JSON.stringify(sfxCount)), hasAudioContext: !!actx
+          plays: JSON.parse(JSON.stringify(sfxCount)), hasAudioContext: !!actx,
+          meow: {
+            plays: JSON.parse(JSON.stringify(meowPlays)),
+            last: meowLastPlayed ? JSON.parse(JSON.stringify(meowLastPlayed)) : null,
+            active: meowActive.length, suppressed: meowSuppressed, skin: activeSkin,
+            voice: (function () { var p = SKIN_VOICE[activeSkin] || SKIN_VOICE.classic; return { id: p.id, rate: p.rate, vibe: p.vibe }; })(),
+            banksReady: Object.keys(meowBanksMade || {}),
+            webLoaded: (function () { var a = []; for (var mk in meowWeb) if (meowWeb[mk] && meowWeb[mk].buf) a.push(mk); return a; })()
+          }
         },
         orbs: orbs.map(function (o) {
           return {
@@ -8629,6 +8934,13 @@
     runCoinsEarned: function () { return runCoinsEarned; },
     setTheme: function (id) { return equipShopItem('theme', id); },
     setSkin: function (id) { return equipShopItem('skin', id); },
+    skinVoices: SKIN_VOICE,
+    skinVoice: function (id) { return SKIN_VOICE[id || activeSkin] || null; },
+    previewMeow: function (tierKey, comboN) { return tryMeow('merge', MEOW_TIER_TIER[tierKey] || 1, comboN == null ? 1 : comboN); },
+    meowTierFor: function (kind, tier) { return meowTierKeyFor(kind, tier); },
+    previewMaxEvent: function () { return tryMeow('max', 0, 1); },
+    sfxCall: function (kind, tier, combo) { sfx(kind, tier, combo); },
+    resetMeowGate: function () { meowActive = []; meowLastAt = [-1e9, -1e9, -1e9, -1e9, -1e9]; meowSuppressed = 0; },
     shopTab: function (t) { shopTab = (t === 'skins' || t === 'coins') ? t : 'themes'; updateShopState(); },
     buy: function (kind, id) { requestShopUnlock(kind, id); },
     clearShop: function () { try { localStorage.removeItem(SHOP_STORAGE); } catch (e) {}
