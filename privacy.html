@@ -127,7 +127,7 @@
     <p>게임을 편하게 이어서 즐길 수 있도록, 다음 값만 사용 중인 브라우저의 로컬 저장소(localStorage)에 저장합니다. 쿠키가 아니라 브라우저 안에만 남는 값이며, 로그인하지 않으면 서버로 전송되지 않습니다.</p>
     <ul>
       <li><code>nyangNapCushion.best.v1</code> — 최고 점수</li>
-      <li><code>nyangMake.muted.v2</code> — 소리 켜기/끄기 설정 (이전 버전에서 쓰던 <code>nyangNapCushion.muted.v1</code> 값이 남아 있을 수 있습니다)</li>
+      <li><code>nyangMake.bgmOn.v1</code>, <code>nyangMake.sfxOn.v1</code> — 🎵 배경음악 · 🔔 효과음 켜기/끄기 설정 (예전 통합 소리 설정 <code>nyangMake.muted.v2</code> 는 새 설정으로 옮긴 뒤에도 호환을 위해 함께 맞춰 두며, 이전 버전에서 쓰던 <code>nyangNapCushion.muted.v1</code> 값이 남아 있을 수 있습니다)</li>
       <li><code>nyangMake.vibrate.v1</code> — 화면 진동(햅틱) 켜기/끄기 설정</li>
       <li><code>nyangMake.rankings.v1</code> — 이 기기의 랭킹 Top 10 (별명·점수·가장 큰 냥이 단계·기록한 날짜)</li>
       <li><code>nyangMake.rankName.v1</code> — 랭킹에 마지막으로 적은 별명 (다음 판에 미리 채워 넣는 용도)</li>
@@ -192,7 +192,7 @@
       </ul>
 
       <h2>4. Information stored on your device (localStorage)</h2>
-      <p>To keep the game convenient, these values are saved in your browser's local storage and are not sent to a server unless you sign in: <code>nyangNapCushion.best.v1</code> (your best score), <code>nyangMake.muted.v2</code> (sound on/off preference; an older value <code>nyangNapCushion.muted.v1</code> may also remain), <code>nyangMake.vibrate.v1</code> (vibration on/off preference), <code>nyangMake.rankings.v1</code> (this device's Top 10 list: the nickname you choose, score, largest cat tier, and date), <code>nyangMake.rankName.v1</code> (the last nickname you typed, used to prefill the next run), <code>nyangMake.shop.v1</code> (the background theme and cat skin you picked in the shop, the items you opened with coins, and your coin balance), <code>nyangMake.cloudPending.v1</code> (a queue of coin rewards not yet synced to the cloud if the network dropped while signed in), and <code>sb-…-auth-token</code> (your sign-in session, stored only when you sign in and removed when you sign out).</p>
+      <p>To keep the game convenient, these values are saved in your browser's local storage and are not sent to a server unless you sign in: <code>nyangNapCushion.best.v1</code> (your best score), <code>nyangMake.bgmOn.v1</code> and <code>nyangMake.sfxOn.v1</code> (background music and sound effects on/off preferences; the older combined <code>nyangMake.muted.v2</code> value is migrated to them and kept in sync for compatibility, and an older <code>nyangNapCushion.muted.v1</code> may also remain), <code>nyangMake.vibrate.v1</code> (vibration on/off preference), <code>nyangMake.rankings.v1</code> (this device's Top 10 list: the nickname you choose, score, largest cat tier, and date), <code>nyangMake.rankName.v1</code> (the last nickname you typed, used to prefill the next run), <code>nyangMake.shop.v1</code> (the background theme and cat skin you picked in the shop, the items you opened with coins, and your coin balance), <code>nyangMake.cloudPending.v1</code> (a queue of coin rewards not yet synced to the cloud if the network dropped while signed in), and <code>sb-…-auth-token</code> (your sign-in session, stored only when you sign in and removed when you sign out).</p>
       <p>Clearing your browser's site data or playing in a private window removes or prevents these values, and the game still works normally. You can also erase the ranking list with "기록 지우기" (Clear records) inside the ranking screen.</p>
 
       <h2>5. Cookies and third-party advertising (Google AdSense)</h2>
