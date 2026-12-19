@@ -6439,6 +6439,7 @@
       hit: 0, contact: false, touch: 1, mergeMark: false,   // touch=1: starts in the air
       supN: 0,                                             // supporting contacts this step
       supX: 0, supY: 0,                                    // sum of support normals (points into the support)
+      floor: false,                                        // resting on the cushion this step (side walls do not count)
       perchTries: 0,                                       // how often a perch woke it up
       lx: x, ly: y,                                       // where it stood at the last step
       angle: 0, spin: 0,
@@ -6554,7 +6555,7 @@
       if (o.vy < 0) o.vy = -o.vy * REST_CEIL;
     }
     if (o.y + o.r > WORLD_H - 0.3) {
-      o.y = WORLD_H - o.r; o.contact = true;
+      o.y = WORLD_H - o.r; o.contact = true; o.floor = true;
       if (o.vy > 0) {
         var v = o.vy;
         if (v > BOUNCE_MIN_V) {
@@ -6587,6 +6588,7 @@
       o.contact = false;
       o.supN = 0;
       o.supX = 0; o.supY = 0;
+      o.floor = false;
 
       // nap state, step 1: a cat that is really moving or turning is awake
       if (o.asleep) {
@@ -6641,12 +6643,17 @@
       // a fraction of a unit above it for a step now and then, and must still count as
       // supported instead of free-falling a hair and creeping down its support
       var resting = os.touch < TOUCH_HOLD;
+      // Only the cushion (floor) or a cat underneath carries a cat. A side wall is not
+      // a support: a cat sliding down a wall must fall freely at normal gravity (if wall
+      // contact counted as resting, the clean-rest wipe below would reset vy every step
+      // and the cat would creep down the wall at ~17 u/s instead of falling).
+      var supported = resting && (os.floor || os.supN > 0);
       // support direction this step (unit vector pointing from the cat into what carries it)
       var supLen = Math.sqrt(os.supX * os.supX + os.supY * os.supY);
       var supUx = supLen > 1e-4 ? os.supX / supLen : 0;
       var supUy = supLen > 1e-4 ? os.supY / supLen : 1;
 
-      if (resting) {
+      if (supported) {
         // the cushion rolls a cat: light rolling resistance only, so a shoved cat keeps
         // rolling across the rug instead of stopping dead
         rollCouple(os, ROLL_GRIP);
@@ -6663,7 +6670,7 @@
 
       os.spin = clamp(os.spin, -SPIN_MAX, SPIN_MAX);
 
-      if (resting) {
+      if (supported) {
         // clean rest: kill leftover micro-hops so stacks sit at 0.00px
         if (os.vy < 0 && os.vy > -MICRO_UP_V) os.vy = 0;
         // ONE weight rule for every cat, whatever its size: the cushion only carries the
@@ -6676,7 +6683,7 @@
           var intoN = os.vx * supUx + os.vy * supUy;      // >0: sinking into the support
           if (intoN > 0) { os.vx -= intoN * supUx; os.vy -= intoN * supUy; }
         } else if (os.vy > -MICRO_UP_V && os.vy < 24) {
-          // resting on the floor/wall only: the resolver already zeroed it, keep it clean
+          // resting on the floor only: the resolver already zeroed it, keep it clean
           os.vy = 0;
         }
         // only a cat that has really stopped lets go of the last sliver of speed
