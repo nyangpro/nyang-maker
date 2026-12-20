@@ -1756,6 +1756,7 @@
   var dangerLevel = 0, maxAboveTime = 0;
   var bgmEnabled = true, sfxEnabled = true, vibrateOn = true, actx = null;
   var lastFrameT = 0, acc = 0, timeSec = 0;
+  var gameVisible = true;        // false while the board is scrolled out of view
   var hintHidden = false, hintTimer = 0;
   var activePointerId = null;
   var dexOpen = false;
@@ -1773,6 +1774,14 @@
   var labelSprites = {}, glyphSprites = {}, textSpriteCache = {};
   var textSpriteCacheN = 0;
   var measureCtx = null;
+  // perf caches — per-frame draws blit these instead of rebuilding paths
+  var faceSprites = {};                 // awake open-eye face per tier (active skin)
+  var twinkleSprites = null, twinkleKey = '';
+  var particleSprites = {}, particleKey = '';
+  var zzzGlyphs = null, zzzColorSprites = {};
+  var dangerCountSprites = {};          // countdown text baked per tenth of a second
+  var dangerLineSoft = 'rgba(236,120,156,0.42)';
+  var comboLabel = { combo: -1, sp: null };
 
   /* ============================================================
      STORAGE (best score is written ONLY when beaten)
@@ -3485,11 +3494,28 @@
       g.restore();
     }
   }
+  // 금빛 후광 — shadowBlur 는 iOS WebKit 에서 소프트웨어 래스터라 스프라이트를 굽는
+  // 동안 프레임을 끌어내립니다. 같은 타원 링 주변을 방사형 그라디언트 글로우로 칠합니다.
+  function goldHalo(g, cy, rx, ry, spread, aPeak) {
+    var rf = rx / (rx + spread);
+    g.save();
+    g.translate(0, cy);
+    g.scale(rx + spread, ry * (1 + spread / rx));
+    var gg = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    gg.addColorStop(0, 'rgba(255,206,112,0)');
+    gg.addColorStop(Math.max(0, rf - 0.14), 'rgba(255,206,112,0)');
+    gg.addColorStop(rf, 'rgba(255,206,112,' + aPeak + ')');
+    gg.addColorStop(Math.min(1, rf + 0.10), 'rgba(255,206,112,' + (+(aPeak * 0.42).toFixed(3)) + ')');
+    gg.addColorStop(1, 'rgba(255,206,112,0)');
+    g.fillStyle = gg;
+    g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill();
+    g.restore();
+  }
   function angelFront(g, tier, R, T) {
     if (R < 12) return;
     // 금빛 후광
+    goldHalo(g, -R * 1.06, R * 0.32, R * 0.11, Math.max(4, R * 0.30), 0.62);
     g.save();
-    g.shadowColor = 'rgba(255,206,112,0.95)'; g.shadowBlur = Math.max(4, R * 0.24);
     g.strokeStyle = '#ffd977'; g.lineWidth = Math.max(1.4, R * 0.052);
     g.beginPath(); g.ellipse(0, -R * 1.06, R * 0.32, R * 0.11, 0, 0, TAU); g.stroke();
     g.restore();
@@ -3534,8 +3560,8 @@
       g.closePath(); g.fill(); g.stroke();
       g.restore();
     }
-    // 금빛 후광
-    g.shadowColor = 'rgba(255,206,112,0.9)'; g.shadowBlur = Math.max(4, R * 0.22);
+    // 금빛 후광 (soft radial glow instead of shadowBlur)
+    goldHalo(g, y - R * 0.30, R * 0.30, R * 0.105, Math.max(4, R * 0.28), 0.58);
     g.strokeStyle = '#ffd977'; g.lineWidth = Math.max(1.5, R * 0.056);
     g.beginPath(); g.ellipse(0, y - R * 0.30, R * 0.30, R * 0.105, 0, 0, TAU); g.stroke();
     g.restore();
@@ -4460,6 +4486,8 @@
     bodySprites = {};
     napSprites = {};
     haloSprites = {};
+    faceSprites = {};
+    particleSprites = {}; particleKey = '';
     if (opts && opts.silent) return true;
     saveShop();
     buildDex();                 // 보드·도감 아이콘을 새 스킨으로 다시 굽습니다
@@ -6013,6 +6041,34 @@
     return c;
   }
 
+  // Awake open-eye face sprite: every face drawing is static (only asleep/blink
+  // changes it), so the awake face is baked once per tier and blitted — redrawing
+  // a face's ~20–40 paths for every awake cat on every frame is what stuttered.
+  // A blink frame is rare (~0.1 s of each 3–5 s cycle) and keeps the live drawing.
+  var FACE_W = 2.0, FACE_H = 1.0;   // face box in radii: x ±1.0R, y ±0.5R
+  function buildFaceSprite(tier, skinId) {
+    var skin = SKINS[skinId] || SKINS[activeSkin] || SKINS.classic;
+    var pal = PAL[skin.id] || PAL.classic;
+    var T = pal[tier] || TIERS[tier];
+    var R = TIERS[tier].r, S = bodyScale(tier);
+    var c = document.createElement('canvas');
+    c.width = Math.ceil(R * FACE_W * S);
+    c.height = Math.ceil(R * FACE_H * S);
+    var g = c.getContext('2d');
+    if (!g) return null;
+    g.setTransform(S, 0, 0, S, c.width / 2, c.height / 2);
+    drawCatFace(g, tier, R, false, false, 0, T);
+    return { c: c, w: c.width / S, h: c.height / S };
+  }
+  function getFaceSprite(tier) {
+    var sp = faceSprites[tier];
+    if (sp === undefined) {
+      sp = buildFaceSprite(tier, activeSkin);
+      faceSprites[tier] = sp;
+    }
+    return sp;
+  }
+
   function getSleepHalo(tier) {
     if (haloSprites[tier]) return haloSprites[tier];
     var size = 128;
@@ -6135,7 +6191,8 @@
   }
 
   function drawZzz(g, x, y, R, t, sleepT, seed, angle) {
-    var gz = glyphSprite('z', 'rgba(126,102,178,1)'), gZ = glyphSprite('Z', 'rgba(126,102,178,1)');
+    if (!zzzGlyphs) zzzGlyphs = [glyphSprite('z', 'rgba(126,102,178,1)'), glyphSprite('Z', 'rgba(126,102,178,1)')];
+    var gz = zzzGlyphs[0], gZ = zzzGlyphs[1];
     if (!gz) return;
     // anchor on the head, wherever the cat flopped over, so a rolled cat still drifts Zzz
     var ox = R * 0.62, oy = -R * 0.92;
@@ -6156,7 +6213,7 @@
 
   /* Draws a cat. opt: { asleep, sleepT, time, seed, blink, alpha } */
   function drawCat(g, tier, x, y, angle, opt) {
-    opt = opt || {};
+    opt = opt || AWAKE_OPT;
     var T = TIERS[tier];
     var asleep = !!opt.asleep;
     var t = opt.time || 0;
@@ -6167,10 +6224,10 @@
       // warm soft glow around napping cushions
       var halo = getSleepHalo(tier);
       var hs = half * 2 * 1.28;
-      g.save();
-      g.globalAlpha *= 0.78 + 0.2 * Math.sin(t * 2.4 + (opt.seed || 0));
+      var prevA = g.globalAlpha;
+      g.globalAlpha = prevA * (0.78 + 0.2 * Math.sin(t * 2.4 + (opt.seed || 0)));
       g.drawImage(halo, x - hs / 2, y - hs / 2, hs, hs);
-      g.restore();
+      g.globalAlpha = prevA;
     }
 
     // sleeping cats squish like a pillow: puffed squish on falling asleep, then 1.05 x 0.94
@@ -6192,7 +6249,14 @@
     g.scale(sx, sy);
     if (opt.alpha != null) g.globalAlpha *= opt.alpha;
     g.drawImage(getBodySprite(tier, asleep), -half, -half, half * 2, half * 2);
-    if (!asleep) drawCatFace(g, tier, T.r, false, !!opt.blink, t, PAL[activeSkin][tier]);
+    if (!asleep) {
+      if (opt.blink) drawCatFace(g, tier, T.r, false, true, t, PAL[activeSkin][tier]);
+      else {
+        var fsp = getFaceSprite(tier);
+        if (fsp) g.drawImage(fsp.c, -fsp.w / 2, -fsp.h / 2, fsp.w, fsp.h);
+        else drawCatFace(g, tier, T.r, false, false, t, PAL[activeSkin][tier]);
+      }
+    }
     g.restore();
 
     if (asleep) drawZzz(g, x, y, T.r, t, sleepT, opt.seed || 0, angle);
@@ -6280,9 +6344,10 @@
   function drawTextSprite(g, sp, x, y, alpha) {
     if (!sp) return;
     if (alpha != null && alpha < 1) {
-      g.save(); g.globalAlpha *= alpha;
+      var prev = g.globalAlpha;
+      g.globalAlpha = prev * alpha;
       g.drawImage(sp.c, x - sp.ax, y - sp.ay, sp.w, sp.h);
-      g.restore();
+      g.globalAlpha = prev;
       return;
     }
     g.drawImage(sp.c, x - sp.ax, y - sp.ay, sp.w, sp.h);
@@ -6290,10 +6355,10 @@
 
   function drawTextSpriteK(g, sp, x, y, k, alpha) {
     if (!sp || !(k > 0)) return;
-    g.save();
-    if (alpha != null && alpha < 1) g.globalAlpha *= alpha;
+    var prev = g.globalAlpha;
+    if (alpha != null && alpha < 1) g.globalAlpha = prev * alpha;
     g.drawImage(sp.c, x - sp.ax * k, y - sp.ay * k, sp.w * k, sp.h * k);
-    g.restore();
+    g.globalAlpha = prev;
   }
 
   // one glyph (z / Z) baked at 96px and scaled down at draw time
@@ -6314,7 +6379,7 @@
     if (sp === undefined) {
       sp = bakeText(f.text, '700 ' + size + 'px Jua, Pretendard, sans-serif', Math.max(1, dpr * scale),
         f.color, 'rgba(255,255,255,0.95)', Math.max(3, size * 0.26), 'center', 'middle');
-      if (textSpriteCacheN > 120) { textSpriteCache = {}; textSpriteCacheN = 0; }
+      if (textSpriteCacheN > 300) { textSpriteCache = {}; textSpriteCacheN = 0; }
       textSpriteCache[key] = sp; textSpriteCacheN++;
     }
     return sp;
@@ -6378,6 +6443,85 @@
     // text sprites are baked at the current pixel scale
     dangerLabelOn = null; dangerLabelOff = null;
     labelSprites = {}; glyphSprites = {}; textSpriteCache = {}; textSpriteCacheN = 0;
+    dangerCountSprites = {}; comboLabel.combo = -1; comboLabel.sp = null;
+    dangerLineSoft = 'rgba(' + ACC.lineSoft + ',0.42)';
+    twinkleSprites = null; twinkleKey = '';
+    particleSprites = {}; particleKey = '';
+    zzzGlyphs = null; zzzColorSprites = {};
+    schedulePrewarm();
+  }
+
+  /* Bake every text sprite gameplay can ask for, a few ms per tick, shortly
+     after load/resize — so no merge, combo badge or danger countdown ever
+     creates a canvas in the middle of a frame. */
+  var prewarmTimer = 0, prewarmRun = 0;
+  function schedulePrewarm() {
+    if (prewarmTimer) clearTimeout(prewarmTimer);
+    prewarmTimer = setTimeout(function () {
+      prewarmTimer = 0;
+      try { prewarmSprites(); } catch (e) {}
+    }, 600);
+  }
+  function prewarmSprites() {
+    if (!canvas || !canvas.width) return;
+    var run = ++prewarmRun;
+    var px = Math.max(1, dpr * scale);
+    var jobs = [];
+    jobs.push(function () {
+      if (dangerLabelOn === null) dangerLabelOn = bakeText('위험선 · DANGER', '800 10px Pretendard, sans-serif', px, 'rgba(' + ACC.label + ',0.95)', null, 0, 'left', 'bottom');
+      if (dangerLabelOff === null) dangerLabelOff = bakeText('위험선 · DANGER', '800 10px Pretendard, sans-serif', px, 'rgba(' + ACC.labelSoft + ',0.62)', null, 0, 'left', 'bottom');
+    });
+    jobs.push(function () {
+      if (!zzzGlyphs) zzzGlyphs = [glyphSprite('z', 'rgba(126,102,178,1)'), glyphSprite('Z', 'rgba(126,102,178,1)')];
+      if (zzzColorSprites['#8a72c8'] === undefined) zzzColorSprites['#8a72c8'] = glyphSprite('z', '#8a72c8');
+    });
+    for (var ci = 0; ci <= 50; ci++) {
+      (function (c10) {
+        jobs.push(function () {
+          if (dangerCountSprites[c10] === undefined) {
+            dangerCountSprites[c10] = bakeText('⚠ 쿠션이 가득 차요! ' + (c10 / 10).toFixed(1) + 's',
+              '700 14px Jua, Pretendard, sans-serif', px, 'rgba(' + ACC.count + ',1)', 'rgba(255,255,255,0.9)', 4, 'right', 'bottom');
+          }
+        });
+      })(ci);
+    }
+    for (var c = 1; c <= 9; c++) {
+      var mult = 1 + Math.min(Math.max(c - 1, 0), 8) * 0.25;
+      var col = mult >= 1.5 ? '#ff4f80' : '#5a3b6e';
+      for (var nt = 1; nt < MAX_TIER; nt++) {
+        (function (gain, ntt, color) {
+          jobs.push(function () { floaterSprite({ text: '+' + gain, size: 15 + ntt * 1.8, color: color }); });
+        })(Math.round(POINTS[nt] * mult), nt, col);
+      }
+      (function (cc, mm) {
+        jobs.push(function () {
+          if (cc >= 2) {
+            floaterSprite({ text: cc + ' COMBO!', size: 13 + Math.min(cc, 6) * 1.8, color: '#e8467a' });
+            var lbl = '🔥 ' + cc + ' COMBO  ×' + (+mm.toFixed(2));
+            if (labelSprites[lbl] === undefined) {
+              labelSprites[lbl] = bakeText(lbl, '400 15px Jua, Pretendard, sans-serif', px, '#d9436e', null, 0, 'center', 'middle');
+            }
+          }
+          floaterSprite({ text: '👑 ' + tierName(MAX_TIER) + ' 탄생! +' + Math.round(2500 * mm), size: 21, color: '#c97800' });
+        });
+      })(c, mult);
+    }
+    var i = 0;
+    function step() {
+      if (run !== prewarmRun) return;          // superseded by a newer pass
+      var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+      while (i < jobs.length) {
+        try { jobs[i](); } catch (e) {}
+        i++;
+        var t1 = (window.performance && performance.now) ? performance.now() : Date.now();
+        if (t1 - t0 > 3) break;                 // time-slice: never block a frame for long
+      }
+      if (i < jobs.length) {
+        if (window.requestIdleCallback) requestIdleCallback(step, { timeout: 150 });
+        else setTimeout(step, 45);
+      }
+    }
+    step();
   }
 
   /* ============================================================
@@ -6870,15 +7014,10 @@
     for (var i = 0; i < cnt; i++) {
       var ang = Math.random() * TAU;
       var sp = rand(60, 150 + tier * 26);
-      particles.push({
-        type: Math.random() < 0.3 ? 'star' : 'dot',
-        x: x, y: y,
-        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 60,
-        r: rand(1.8, 3.6 + tier * 0.45),
-        color: cols[(Math.random() * cols.length) | 0],
-        life: rand(0.45, 0.85), maxLife: 0.85,
-        rot: Math.random() * TAU, vr: rand(-5, 5), grav: 620
-      });
+      addParticle(Math.random() < 0.3 ? 'star' : 'dot',
+        x, y, Math.cos(ang) * sp, Math.sin(ang) * sp - 60,
+        rand(1.8, 3.6 + tier * 0.45), cols[(Math.random() * cols.length) | 0],
+        rand(0.45, 0.85), 0.85, Math.random() * TAU, rand(-5, 5), 620, 0);
     }
     rings.push({ x: x, y: y, r0: T.r * 0.55, r1: T.r * 1.75, life: 0.34, maxLife: 0.34, color: T.main });
     rings.push({ x: x, y: y, r0: T.r * 0.3, r1: T.r * 1.25, life: 0.5, maxLife: 0.5, color: '#fff3d9' });
@@ -6888,13 +7027,10 @@
     var cols = ['#ffd34d', '#ff8aa5', '#a586ff', '#8fe0ff', '#fff6c2', '#ffffff'];
     for (var i = 0; i < 70; i++) {
       var ang = Math.random() * TAU, sp = rand(100, 480);
-      particles.push({
-        type: Math.random() < 0.45 ? 'star' : 'dot',
-        x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 100,
-        r: rand(2.5, 7), color: cols[(Math.random() * cols.length) | 0],
-        life: rand(0.7, 1.5), maxLife: 1.5,
-        rot: Math.random() * TAU, vr: rand(-8, 8), grav: 500
-      });
+      addParticle(Math.random() < 0.45 ? 'star' : 'dot',
+        x, y, Math.cos(ang) * sp, Math.sin(ang) * sp - 100,
+        rand(2.5, 7), cols[(Math.random() * cols.length) | 0],
+        rand(0.7, 1.5), 1.5, Math.random() * TAU, rand(-8, 8), 500, 0);
     }
     rings.push({ x: x, y: y, r0: 20, r1: 300, life: 0.6, maxLife: 0.6, color: '#ffe27a' });
     rings.push({ x: x, y: y, r0: 10, r1: 210, life: 0.8, maxLife: 0.8, color: '#ffd1e0' });
@@ -6902,14 +7038,20 @@
 
   function spawnZzzBurst(x, y, R) {
     for (var i = 0; i < 4; i++) {
-      particles.push({
-        type: 'zzz',
-        x: x + rand(-0.2, 0.2) * R, y: y - R * 0.6,
-        vx: rand(-14, 26), vy: rand(-58, -30),
-        r: rand(9, 13) + R * 0.05, color: '#8a72c8',
-        life: rand(0.9, 1.4), maxLife: 1.4, rot: 0, vr: 0, grav: -8, sway: rand(0, TAU)
-      });
+      addParticle('zzz', x + rand(-0.2, 0.2) * R, y - R * 0.6,
+        rand(-14, 26), rand(-58, -30), rand(9, 13) + R * 0.05, '#8a72c8',
+        rand(0.9, 1.4), 1.4, 0, 0, -8, rand(0, TAU));
     }
+  }
+
+  // particle objects are reused from a pool (bursts used to allocate dozens of
+  // fresh objects per merge and hand the garbage collector periodic pauses)
+  var particlePool = [];
+  function addParticle(type, x, y, vx, vy, r, color, life, maxLife, rot, vr, grav, sway) {
+    var p = particlePool.pop() || {};
+    p.type = type; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.r = r; p.color = color;
+    p.life = life; p.maxLife = maxLife; p.rot = rot; p.vr = vr; p.grav = grav; p.sway = sway;
+    particles.push(p);
   }
 
   function addShake(v) { shake = Math.min(16, shake + v); }
@@ -6926,7 +7068,10 @@
       if (p.type !== 'zzz') p.vx *= 0.985;
     }
     w = 0;
-    for (i = 0; i < particles.length; i++) if (particles[i].life > 0) particles[w++] = particles[i];
+    for (i = 0; i < particles.length; i++) {
+      if (particles[i].life > 0) particles[w++] = particles[i];
+      else if (particlePool.length < 320) particlePool.push(particles[i]);
+    }
     particles.length = w;
 
     for (i = 0; i < floaters.length; i++) {
@@ -7212,17 +7357,40 @@
      RENDERING
      ============================================================ */
   var TWINKLES = [[0.1, 0.18], [0.9, 0.12], [0.25, 0.08], [0.72, 0.3], [0.08, 0.55], [0.93, 0.62], [0.5, 0.2], [0.16, 0.86], [0.86, 0.88], [0.63, 0.05]];
+  var DASH_DANGER = [9, 7], DASH_AIM = [3, 8];
+
+  // Twinkle stars baked once per pixel scale (two colours) — blitted each frame
+  // instead of 10 live 8-point polygon fills (80 trig calls per frame).
+  function twinkleSps() {
+    var key = (dpr * scale).toFixed(3);
+    if (twinkleSprites && twinkleKey === key) return twinkleSprites;
+    var ppu = Math.max(2, dpr * scale), size = Math.ceil(16 * ppu);
+    var out = [];
+    for (var c = 0; c < 2; c++) {
+      var cv = document.createElement('canvas'); cv.width = size; cv.height = size;
+      var g2 = cv.getContext('2d');
+      if (!g2) return twinkleSprites || out;
+      g2.translate(size / 2, size / 2); g2.scale(ppu, ppu);
+      g2.fillStyle = c ? '#fff3c0' : '#ffffff';
+      dotStar(g2, 0, 0, 8);
+      out.push(cv);
+    }
+    twinkleSprites = out; twinkleKey = key;
+    return out;
+  }
 
   function drawTwinkles(g, t) {
-    g.save();
+    var sps = twinkleSps();
+    if (!sps || !sps.length) return;
+    var prevA = g.globalAlpha;
     for (var i = 0; i < TWINKLES.length; i++) {
       var fx = TWINKLES[i][0], fy = TWINKLES[i][1];
       var w = 0.5 + 0.5 * Math.sin(t * (1.2 + (i % 3) * 0.5) + i * 1.7);
+      var s = 2.4 + (i % 3) * 0.9;
       g.globalAlpha = 0.22 + 0.55 * w * w;
-      g.fillStyle = (i % 2) ? '#fff3c0' : '#ffffff';
-      dotStar(g, fx * WORLD_W, fy * WORLD_H, 2.4 + (i % 3) * 0.9);
+      g.drawImage(sps[i % 2], fx * WORLD_W - s, fy * WORLD_H - s, s * 2, s * 2);
     }
-    g.restore();
+    g.globalAlpha = prevA;
   }
 
   function drawDangerZone(g, t) {
@@ -7242,9 +7410,9 @@
     g.save();
     g.strokeStyle = lv > 0.02
       ? 'rgba(' + ACC.line + ',' + (0.6 + 0.35 * pulse).toFixed(3) + ')'
-      : 'rgba(' + ACC.lineSoft + ',0.42)';
+      : dangerLineSoft;
     g.lineWidth = lv > 0.02 ? 2.4 : 1.6;
-    g.setLineDash([9, 7]); g.lineDashOffset = -t * 16; g.lineCap = 'round';
+    g.setLineDash(DASH_DANGER); g.lineDashOffset = -t * 16; g.lineCap = 'round';
     g.beginPath(); g.moveTo(10, DANGER_Y); g.lineTo(WORLD_W - 10, DANGER_Y); g.stroke();
     g.setLineDash([]);
 
@@ -7277,13 +7445,13 @@
     g.lineWidth = 5;
     g.strokeRect(2.5, 2.5, WORLD_W - 5, WORLD_H - 5);
     // live countdown warning is drawn on top of the cats so it stays readable
-    var remain = Math.max(0, DANGER_LIMIT - maxAboveTime).toFixed(1);
-    var label = '⚠ 쿠션이 가득 차요! ' + remain + 's';
-    var sp = labelSprites[label];
+    var remain = Math.max(0, DANGER_LIMIT - maxAboveTime);
+    var ci = Math.round(remain * 10);
+    var sp = dangerCountSprites[ci];
     if (sp === undefined) {
-      sp = bakeText(label, '700 14px Jua, Pretendard, sans-serif', Math.max(1, dpr * scale),
+      sp = bakeText('⚠ 쿠션이 가득 차요! ' + (ci / 10).toFixed(1) + 's', '700 14px Jua, Pretendard, sans-serif', Math.max(1, dpr * scale),
         'rgba(' + ACC.count + ',1)', 'rgba(255,255,255,0.9)', 4, 'right', 'bottom');
-      labelSprites[label] = sp;
+      dangerCountSprites[ci] = sp;
     }
     drawTextSprite(g, sp, WORLD_W - 14, DANGER_Y - 5, 0.75 + 0.25 * pulse);
     g.restore();
@@ -7309,7 +7477,7 @@
     if (hitY - startY < 6) return;
     g.save();
     g.strokeStyle = ready ? 'rgba(232,120,150,0.5)' : 'rgba(232,120,150,0.22)';
-    g.lineWidth = 2; g.setLineDash([3, 8]); g.lineCap = 'round';
+    g.lineWidth = 2; g.setLineDash(DASH_AIM); g.lineCap = 'round';
     g.beginPath(); g.moveTo(x, startY); g.lineTo(x, hitY - 2); g.stroke();
     g.setLineDash([]);
     if (ready) {
@@ -7320,6 +7488,10 @@
     }
     g.restore();
   }
+
+  var HELD_OPT = { asleep: false, blink: false, time: 0, alpha: 1 };
+  var SLEEP_OPT = { asleep: true, sleepT: 0, time: 0, seed: 0 };
+  var AWAKE_OPT = { asleep: false, time: 0, seed: 0, blink: false, hit: 0, wakeT: 0, alpha: 1 };
 
   function drawHeld(g, t) {
     var T = TIERS[curTier];
@@ -7335,8 +7507,32 @@
     g.save();
     g.translate(x, DROP_Y + bob);
     g.scale(sc, sc);
-    drawCat(g, curTier, 0, 0, tilt, { asleep: false, blink: isBlink(t, 2), time: t, alpha: alpha });
+    HELD_OPT.blink = isBlink(t, 2); HELD_OPT.time = t; HELD_OPT.alpha = alpha;
+    drawCat(g, curTier, 0, 0, tilt, HELD_OPT);
     g.restore();
+  }
+
+  // Baked particle sprites: a merge burst used to build 40+ live polygon/arc
+  // paths every frame. One tiny canvas per (type, colour) is blitted instead
+  // (the per-particle rotation stays live).
+  var PARTICLE_R = 4;
+  function particleSprite(type, color) {
+    var key = type + '|' + color;
+    var sp = particleSprites[key];
+    if (sp !== undefined) return sp;
+    var ppu = Math.max(2, dpr * scale);
+    var rad = type === 'star' ? PARTICLE_R * 1.5 : PARTICLE_R;
+    var size = Math.max(8, Math.ceil(rad * 2 * ppu));
+    var c = document.createElement('canvas'); c.width = size; c.height = size;
+    var g2 = c.getContext('2d');
+    if (!g2) return null;
+    g2.translate(size / 2, size / 2); g2.scale(ppu, ppu);
+    g2.fillStyle = color;
+    if (type === 'star') dotStar(g2, 0, 0, rad);
+    else { g2.beginPath(); g2.arc(0, 0, PARTICLE_R, 0, TAU); g2.fill(); }
+    sp = c;
+    particleSprites[key] = sp;
+    return sp;
   }
 
   function drawParticles(g) {
@@ -7344,16 +7540,23 @@
       var p = particles[i];
       var a = clamp(p.life / (p.maxLife || 1), 0, 1);
       if (p.type === 'zzz') {
-        var gs = glyphSprite('z', p.color);
+        var gs = zzzColorSprites[p.color];
+        if (gs === undefined) gs = zzzColorSprites[p.color] = glyphSprite('z', p.color);
         if (gs) drawTextSpriteK(g, gs, p.x, p.y, p.r / 96, Math.min(1, a * 1.6));
         continue;
       }
+      var isStar = p.type === 'star';
+      var sp = particleSprite(isStar ? 'star' : 'dot', p.color);
+      var rad = isStar ? p.r * 1.5 : p.r;
       g.save();
       g.globalAlpha = Math.min(1, a * 1.5);
       g.translate(p.x, p.y); g.rotate(p.rot || 0);
-      g.fillStyle = p.color;
-      if (p.type === 'star') dotStar(g, 0, 0, p.r * 1.5);
-      else { g.beginPath(); g.arc(0, 0, p.r, 0, TAU); g.fill(); }
+      if (sp) g.drawImage(sp, -rad, -rad, rad * 2, rad * 2);
+      else {
+        g.fillStyle = p.color;
+        if (isStar) dotStar(g, 0, 0, rad);
+        else { g.beginPath(); g.arc(0, 0, p.r, 0, TAU); g.fill(); }
+      }
       g.restore();
     }
     for (var r = 0; r < rings.length; r++) {
@@ -7374,7 +7577,7 @@
       var k = f.life / f.maxLife;
       var grow = Math.min(1, (1 - k) * 8);
       var sc = 0.6 + 0.4 * grow + 0.12 * Math.sin((1 - k) * Math.PI);
-      var sp = floaterSprite(f);
+      var sp = f._sp || (f._sp = floaterSprite(f));
       if (!sp) continue;
       g.save();
       g.globalAlpha = Math.min(1, k * 2.2);
@@ -7388,13 +7591,18 @@
   function drawComboBadge(g, t) {
     if (combo < 2 || state !== 'playing') return;
     var mult = comboMult();
-    var label = '🔥 ' + combo + ' COMBO  ×' + (+mult.toFixed(2));
-    var sp = labelSprites[label];
-    if (sp === undefined) {
-      sp = bakeText(label, '400 15px Jua, Pretendard, sans-serif', Math.max(1, dpr * scale),
-        '#d9436e', null, 0, 'center', 'middle');
-      labelSprites[label] = sp;
+    var sp;
+    if (comboLabel.combo !== combo) {
+      var label = '🔥 ' + combo + ' COMBO  ×' + (+mult.toFixed(2));
+      sp = labelSprites[label];
+      if (sp === undefined) {
+        sp = bakeText(label, '400 15px Jua, Pretendard, sans-serif', Math.max(1, dpr * scale),
+          '#d9436e', null, 0, 'center', 'middle');
+        labelSprites[label] = sp;
+      }
+      comboLabel.combo = combo; comboLabel.sp = sp;
     }
+    sp = comboLabel.sp;
     var w = Math.max(132, (sp ? sp.tw : 120) + 28);
     var x = WORLD_W / 2 - w / 2, y = 9, h = 27;
     g.save();
@@ -7424,24 +7632,21 @@
     drawDangerZone(g, t);
     drawAimGuide(g);
 
-    // sleeping cushions first, awake cats on top
+    // sleeping cushions first, awake cats on top (scratch option objects — no per-frame garbage)
     var i;
     for (i = 0; i < orbs.length; i++) {
       var o = orbs[i];
       if (o.dead || !o.asleep) continue;
-      drawCat(g, o.tier, o.x, o.y, o.angle, {
-        asleep: true, sleepT: o.sleepT, time: t, seed: o.seed
-      });
+      SLEEP_OPT.sleepT = o.sleepT; SLEEP_OPT.time = t; SLEEP_OPT.seed = o.seed;
+      drawCat(g, o.tier, o.x, o.y, o.angle, SLEEP_OPT);
     }
     for (i = 0; i < orbs.length; i++) {
       var oa = orbs[i];
       if (oa.dead || oa.asleep) continue;
-      var worried = oa.aboveTime > 0.18;
-      drawCat(g, oa.tier, oa.x, oa.y, oa.angle, {
-        asleep: false, time: t, seed: oa.seed, blink: isBlink(t, oa.seed), hit: oa.hit,
-        wakeT: oa.wakeT,
-        alpha: worried ? (0.86 + 0.14 * Math.sin(t * 16)) : 1
-      });
+      AWAKE_OPT.time = t; AWAKE_OPT.seed = oa.seed; AWAKE_OPT.blink = isBlink(t, oa.seed);
+      AWAKE_OPT.hit = oa.hit; AWAKE_OPT.wakeT = oa.wakeT;
+      AWAKE_OPT.alpha = oa.aboveTime > 0.18 ? (0.86 + 0.14 * Math.sin(t * 16)) : 1;
+      drawCat(g, oa.tier, oa.x, oa.y, oa.angle, AWAKE_OPT);
     }
 
     drawParticles(g);
@@ -8766,6 +8971,7 @@
   function onPointerDown(e) {
     if (state !== 'playing') return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    gameVisible = true;                 // a touch on the board always resumes the loop
     unlockAudio();
     if (activePointerId !== null) return;
     activePointerId = e.pointerId;
@@ -8801,6 +9007,7 @@
   }
 
   function onKeyDown(e) {
+    gameVisible = true;
     if (authOpen) {
       if (e.key === 'Escape') { e.preventDefault(); closeAuth(); }
       return;                       // 로그인 창이 열려 있는 동안 게임 키 입력을 막습니다
@@ -8842,6 +9049,8 @@
      ============================================================ */
   function frame(now) {
     requestAnimationFrame(frame);
+    // 게임 판이 화면 밖으로 스크롤됐거나 탭이 숨겨진 동안은 물리·그리기를 멈춥니다
+    if (!gameVisible || document.hidden) { lastFrameT = 0; return; }
     if (!lastFrameT) lastFrameT = now;
     var dt = (now - lastFrameT) / 1000;
     lastFrameT = now;
@@ -8851,7 +9060,8 @@
     try {
       // 상점·로그인 모달을 보는 동안에는 판을 잠시 멈춥니다 (돌아오면 그대로 이어짐)
       if (!shopOpen && !authOpen && !settingsOpen) update(dt);
-      render(timeSec);
+      // 전체 화면 모달이 보드를 덮고 있는 동안에는 캔버스를 다시 그리지 않습니다
+      if (!shopOpen && !authOpen && !settingsOpen && !dexOpen && !rankOpen) render(timeSec);
     } catch (err) {
       if (window.__nyangErrors && window.__nyangErrors.length < 40) {
         window.__nyangErrors.push(String(err && err.stack || err));
@@ -9228,6 +9438,14 @@
     layoutBoard();
     if (window.ResizeObserver) {
       new ResizeObserver(function () { layoutBoard(); }).observe(boardWrap);
+    }
+    if (window.IntersectionObserver) {
+      try {
+        new IntersectionObserver(function (entries) {
+          var en = entries[entries.length - 1];
+          gameVisible = !!(en && en.isIntersecting);
+        }).observe(document.getElementById('game-shell') || boardWrap);
+      } catch (e) {}
     }
     window.addEventListener('resize', layoutBoard);
     window.addEventListener('orientationchange', function () { setTimeout(layoutBoard, 120); });
