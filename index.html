@@ -1827,7 +1827,20 @@
     if (!vibrateOn) return;
     try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
   }
+  // 최고 점수 저장은 합체 프레임 밖으로 미룹니다 — 예전에는 최고 기록을 넘길 때마다
+  // 합체 프레임 안에서 localStorage.setItem 을 동기 호출했습니다(아이폰 Safari/WebKit 은
+  // 동기 저장이 IPC 라 수 ms 멈출 수 있어 "합체할 때 끊김"의 한 원인).
+  // 250ms 디바운스로 묶고, 판이 끝나거나 페이지를 떠날 때는 즉시 기록해 기록이 사라지지 않습니다.
+  var bestSaveTimer = 0, bestDirty = false;
   function saveBest() {
+    bestDirty = true;
+    if (bestSaveTimer) return;
+    bestSaveTimer = setTimeout(function () { bestSaveTimer = 0; flushBest(); }, 250);
+  }
+  function flushBest() {
+    if (bestSaveTimer) { clearTimeout(bestSaveTimer); bestSaveTimer = 0; }
+    if (!bestDirty) return;
+    bestDirty = false;
     try { localStorage.setItem(STORAGE_BEST, String(best)); } catch (e) {}
   }
 
@@ -4479,20 +4492,22 @@
     try {
       if (sfxBank && !(opts && opts.silent)) {
         ensureSkinMeowBanks(activeSkin);
-        if (actx) loadMeowWebBuffer(activeSkin);
         if (sfxPrimed) warmVoices(true);
       }
     } catch (e) {}
+    try { scheduleMeowPrefetch(activeSkin, 30); } catch (e) {}
     bodySprites = {};
     napSprites = {};
     haloSprites = {};
     faceSprites = {};
     particleSprites = {}; particleKey = '';
+    // 새 스킨의 몸통·얼굴·파티클·텍스트(냥왕 이름 등) 스프라이트도 유휴에 미리 굽습니다
+    // (예전에는 스킨을 바꾼 뒤 첫 합체 순간에 굽느라 멈칫했습니다)
+    schedulePrewarm(50);
     if (opts && opts.silent) return true;
     saveShop();
     buildDex();                 // 보드·도감 아이콘을 새 스킨으로 다시 굽습니다
     renderNextPreview();
-    preBuildNapSprites(0);
     updateShopState();
     repaintThemeThumbs();
     return true;
@@ -5376,11 +5391,11 @@
     try { buildDangerSprites(); } catch (e) {}
     try { buildDex(); } catch (e) {}
     try { renderNextPreview(); } catch (e) {}
-    try { preBuildNapSprites(0); } catch (e) {}
     if (shopBuilt) { try { repaintThemeThumbs(); } catch (e) {} }
     updateShopState();
     updateCoinUI();
     updateAccountUI();
+    flushBest();
     return true;
   }
 
@@ -6070,7 +6085,7 @@
   }
 
   function getSleepHalo(tier) {
-    if (haloSprites[tier]) return haloSprites[tier];
+    if (haloSprites.one) return haloSprites.one;
     var size = 128;
     var c = document.createElement('canvas'); c.width = size; c.height = size;
     var g = c.getContext('2d');
@@ -6079,7 +6094,7 @@
     grd.addColorStop(0.55, 'rgba(255,205,150,0.28)');
     grd.addColorStop(1, 'rgba(255,205,150,0)');
     g.fillStyle = grd; g.fillRect(0, 0, size, size);
-    haloSprites[tier] = c;
+    haloSprites.one = c;
     return c;
   }
 
@@ -6379,7 +6394,7 @@
     if (sp === undefined) {
       sp = bakeText(f.text, '700 ' + size + 'px Jua, Pretendard, sans-serif', Math.max(1, dpr * scale),
         f.color, 'rgba(255,255,255,0.95)', Math.max(3, size * 0.26), 'center', 'middle');
-      if (textSpriteCacheN > 300) { textSpriteCache = {}; textSpriteCacheN = 0; }
+      if (textSpriteCacheN > 600) { textSpriteCache = {}; textSpriteCacheN = 0; }
       textSpriteCache[key] = sp; textSpriteCacheN++;
     }
     return sp;
@@ -6451,16 +6466,53 @@
     schedulePrewarm();
   }
 
-  /* Bake every text sprite gameplay can ask for, a few ms per tick, shortly
-     after load/resize — so no merge, combo badge or danger countdown ever
-     creates a canvas in the middle of a frame. */
-  var prewarmTimer = 0, prewarmRun = 0;
-  function schedulePrewarm() {
+  /* Bake every text sprite and every tier/particle sprite gameplay can ask for,
+     a few ms per tick, shortly after load / resize / skin change — so no merge,
+     combo badge, danger countdown or new-tier first merge ever creates a canvas
+     or bakes a sprite in the middle of a frame. */
+  var prewarmTimer = 0, prewarmRun = 0, prewarmTierRun = 0;
+  function schedulePrewarm(delay) {
     if (prewarmTimer) clearTimeout(prewarmTimer);
     prewarmTimer = setTimeout(function () {
       prewarmTimer = 0;
       try { prewarmSprites(); } catch (e) {}
-    }, 600);
+      try { prewarmTierSprites(); } catch (e) {}
+    }, delay == null ? 450 : delay);
+  }
+  // 그 스킨·티어의 합체 버스트 색(별 30% + 점 70%) 스프라이트를 미리 구워 둡니다
+  function prewarmTierParticles(tier) {
+    var pal = PAL[activeSkin] || PAL.classic;
+    var T = pal[tier] || TIERS[tier];
+    if (!T) return;
+    var cols = [T.light, T.main, '#ffffff', '#ffd9a8'];
+    for (var i = 0; i < cols.length; i++) {
+      var col = cols[i];
+      if (!col) continue;
+      try { particleSprite('dot', col); } catch (e) {}
+      try { particleSprite('star', col); } catch (e) {}
+    }
+  }
+  function prewarmBurstSprites() {
+    for (var i = 0; i < BIG_BURST_COLS.length; i++) {
+      try { particleSprite('dot', BIG_BURST_COLS[i]); } catch (e) {}
+      try { particleSprite('star', BIG_BURST_COLS[i]); } catch (e) {}
+    }
+    try { getSleepHalo(0); } catch (e) {}
+    try { twinkleSps(); } catch (e) {}
+  }
+  /* 모든 티어(0~9)의 몸통(깨어있음·잠듦)·얼굴·수면 후광·파티클 스프라이트를 70ms 간격으로
+     하나씩 미리 굽습니다. 첫 합체나 새 티어 합체, 스킨 변경 후 첫 합체 순간에
+     굽던 비용을 유휴 시간으로 옮겨 "합체 순간 멈칫"을 없앱니다. */
+  function prewarmTierSprites(i, run) {
+    if (run === undefined) { run = ++prewarmTierRun; i = 0; }
+    if (run !== prewarmTierRun) return;
+    if (i >= TIERS.length) { try { prewarmBurstSprites(); } catch (e) {} return; }
+    if (i === 0) { try { getSleepHalo(0); } catch (e) {} }
+    try { getFaceSprite(i); } catch (e) {}
+    try { getBodySprite(i, false); } catch (e) {}
+    try { getBodySprite(i, true); } catch (e) {}
+    try { prewarmTierParticles(i); } catch (e) {}
+    setTimeout(function () { prewarmTierSprites(i + 1, run); }, 70);
   }
   function prewarmSprites() {
     if (!canvas || !canvas.width) return;
@@ -6485,10 +6537,11 @@
         });
       })(ci);
     }
-    for (var c = 1; c <= 9; c++) {
+    var MAX_PREWARM_COMBO = 30;
+    for (var c = 1; c <= MAX_PREWARM_COMBO; c++) {
       var mult = 1 + Math.min(Math.max(c - 1, 0), 8) * 0.25;
       var col = mult >= 1.5 ? '#ff4f80' : '#5a3b6e';
-      for (var nt = 1; nt < MAX_TIER; nt++) {
+      for (var nt = 1; nt <= MAX_TIER; nt++) {
         (function (gain, ntt, color) {
           jobs.push(function () { floaterSprite({ text: '+' + gain, size: 15 + ntt * 1.8, color: color }); });
         })(Math.round(POINTS[nt] * mult), nt, col);
@@ -6624,6 +6677,7 @@
       supN: 0,                                             // supporting contacts this step
       supX: 0, supY: 0,                                    // sum of support normals (points into the support)
       floor: false,                                        // resting on the cushion this step (side walls do not count)
+      grounded: false, sup1: null, sup2: null,             // floor-connected support chain (see stepPhysics)
       perchTries: 0,                                       // how often a perch woke it up
       lx: x, ly: y,                                       // where it stood at the last step
       angle: 0, spin: 0,
@@ -6666,9 +6720,9 @@
     var invA = 1 / a.mass, invB = 1 / b.mass, invS = invA + invB;
     var pen = minD - d;
 
-    // who is carrying whom: the normal a→b points down onto b when ny < 0.
-    // The normal itself is kept too: a flat back or a cradle carries the whole weight,
-    // a slanted shoulder can only carry the part that lies along its normal.
+    // who is carrying whom: screen y grows downward, so ny = (b.y - a.y) / d > 0 means
+    // b is below a and its normal can carry a. Only the UPPER cat of a pair gets the
+    // support — the cat below never counts the one on top of it as a support.
     if (ny > SUP_COS) {
       a.supN++; a.supX += nx; a.supY += ny;
     } else if (ny < -SUP_COS) {
@@ -6783,8 +6837,11 @@
       }
 
       // a napping cat lying on something stays put: gravity is already answered by
-      // its support, and keeping it out of the fall is what makes stacks sit still
-      if (!(o.asleep && o.touch < TOUCH_HOLD)) {
+      // its support, and keeping it out of the fall is what makes stacks sit still.
+      // Only a cat whose support actually reaches the cushion (grounded, from the
+      // previous step's bottom-up pass) may skip gravity — a napping cat merely
+      // touching another cat or the side wall must still fall.
+      if (!(o.asleep && o.grounded && o.touch < TOUCH_HOLD)) {
         o.vy += GRAVITY * dt;
         if (o.vy > 2600) o.vy = 2600;
       }
@@ -6818,6 +6875,49 @@
       }
     }
 
+    // ---- real support pass: propagate "grounded" up from the cushion ----
+    // floor=true is the only anchor. A cat counts as grounded only if a cat BELOW it
+    // (ny > SUP_COS) is itself grounded. A floating pair can therefore never hold each
+    // other up in mid-air (napping cat on the right wall with a tiny cat on top had
+    // nothing below yet kept skipping gravity because of their mutual touch).
+    var gi, gl;
+    for (gi = 0; gi < n; gi++) {
+      gl = orbs[gi];
+      if (gl.dead) continue;
+      gl.grounded = gl.floor;
+      gl.sup1 = null; gl.sup2 = null;
+    }
+    for (var a2 = 0; a2 < n; a2++) {
+      var ga = orbs[a2];
+      if (ga.dead) continue;
+      for (var b2 = a2 + 1; b2 < n; b2++) {
+        var gb = orbs[b2];
+        if (gb.dead) continue;
+        var gdx = gb.x - ga.x, gdy = gb.y - ga.y;
+        var gmin = ga.r + gb.r + 0.3;
+        var gd2 = gdx * gdx + gdy * gdy;
+        if (gd2 >= gmin * gmin) continue;
+        var gd = Math.sqrt(gd2);
+        var gny = gd < 1e-4 ? -1 : (gdy / gd);
+        if (gny > SUP_COS) {
+          if (!ga.sup1) ga.sup1 = gb; else if (!ga.sup2) ga.sup2 = gb;     // b below a carries a
+        } else if (gny < -SUP_COS) {
+          if (!gb.sup1) gb.sup1 = ga; else if (!gb.sup2) gb.sup2 = ga;     // a below b carries b
+        }
+      }
+    }
+    for (var pass = 0; pass <= n; pass++) {
+      var gchanged = false;
+      for (gi = 0; gi < n; gi++) {
+        var gp = orbs[gi];
+        if (gp.dead || gp.grounded) continue;
+        if ((gp.sup1 && gp.sup1.grounded) || (gp.sup2 && gp.sup2.grounded)) {
+          gp.grounded = true; gchanged = true;
+        }
+      }
+      if (!gchanged) break;
+    }
+
     // post-solve pass, once per step: rolling, rest settling and nap state, all from
     // motion alone (no awake/sleeping branches)
     for (var s = 0; s < n; s++) {
@@ -6827,11 +6927,12 @@
       // a fraction of a unit above it for a step now and then, and must still count as
       // supported instead of free-falling a hair and creeping down its support
       var resting = os.touch < TOUCH_HOLD;
-      // Only the cushion (floor) or a cat underneath carries a cat. A side wall is not
-      // a support: a cat sliding down a wall must fall freely at normal gravity (if wall
-      // contact counted as resting, the clean-rest wipe below would reset vy every step
-      // and the cat would creep down the wall at ~17 u/s instead of falling).
-      var supported = resting && (os.floor || os.supN > 0);
+      // Only the cushion (floor) or a support chain that reaches the cushion carries a
+      // cat. A side wall is not a support, and neither is a cat on top of you (supN is
+      // only ever credited to the upper cat, and grounded proves the chain reaches the floor).
+      var supported = os.grounded;
+      // a napping cat with nothing really under it wakes and falls (never freezes mid-air)
+      if (os.asleep && !os.grounded) wakeCat(os);
       // support direction this step (unit vector pointing from the cat into what carries it)
       var supLen = Math.sqrt(os.supX * os.supX + os.supY * os.supY);
       var supUx = supLen > 1e-4 ? os.supX / supLen : 0;
@@ -6899,7 +7000,7 @@
       // the step it actually took is what decides) -> settle timer
       if (!os.asleep) {
         var mx = os.x - os.lx, my = os.y - os.ly;
-        var still = resting && os.age > 0.30 &&
+        var still = resting && os.grounded && os.age > 0.30 &&
           (mx * mx + my * my) < STILL_DISP * STILL_DISP && Math.abs(os.spin) < STILL_TURN;
         if (still) {
           os.settleT += dt;
@@ -6976,17 +7077,11 @@
       orbs.push(nc);
 
       spawnMergeBurst(mx, my, nt);
-      floaters.push({
-        x: mx, y: my - TIERS[nt].r * 0.72, text: '+' + gain,
-        life: 0.9, maxLife: 0.9, size: 15 + nt * 1.8,
-        color: mult >= 1.5 ? '#ff4f80' : '#5a3b6e', vy: 46
-      });
+      addFloater(mx, my - TIERS[nt].r * 0.72, '+' + gain,
+        0.9, 15 + nt * 1.8, mult >= 1.5 ? '#ff4f80' : '#5a3b6e', 46);
       if (combo >= 2) {
-        floaters.push({
-          x: mx, y: my - TIERS[nt].r * 0.72 - 22, text: combo + ' COMBO!',
-          life: 1.05, maxLife: 1.05, size: 13 + Math.min(combo, 6) * 1.8,
-          color: '#e8467a', vy: 40
-        });
+        addFloater(mx, my - TIERS[nt].r * 0.72 - 22, combo + ' COMBO!',
+          1.05, 13 + Math.min(combo, 6) * 1.8, '#e8467a', 40);
       }
       addShake(2 + nt * 0.7);
     } else {
@@ -6996,10 +7091,8 @@
       buzz(VIB.max);
       addScore(bonus);
       spawnBigBurst(mx, my);
-      floaters.push({
-        x: mx, y: my - 26, text: '👑 ' + tierName(MAX_TIER) + ' 탄생! +' + bonus,
-        life: 1.6, maxLife: 1.6, size: 21, color: '#c97800', vy: 30
-      });
+      addFloater(mx, my - 26, '👑 ' + tierName(MAX_TIER) + ' 탄생! +' + bonus,
+        1.6, 21, '#c97800', 30);
       addShake(14);
     }
   }
@@ -7007,9 +7100,38 @@
   /* ============================================================
      EFFECTS
      ============================================================ */
+  // 플로터·링 객체도 풀에서 꺼내 씁니다 (합체 때마다 새 객체를 만들지 않아 GC pauses 없음)
+  var floaterPool = [], ringPool = [];
+  function addFloater(x, y, text, life, size, color, vy) {
+    var f = floaterPool.pop() || {};
+    f.x = x; f.y = y; f.text = text; f.life = life; f.maxLife = life;
+    f.size = size; f.color = color; f.vy = vy; f._sp = null;
+    floaters.push(f);
+    return f;
+  }
+  function addRing(x, y, r0, r1, life, color) {
+    var r = ringPool.pop() || {};
+    r.x = x; r.y = y; r.r0 = r0; r.r1 = r1; r.life = life; r.maxLife = life; r.color = color;
+    rings.push(r);
+    return r;
+  }
+  // 스킨·티어별 합체 버스트 색 배열은 한 번만 만들어 재사용합니다
+  var burstColsCache = {};
+  function burstColsFor(skinId, tier) {
+    var key = skinId + '|' + tier;
+    var cols = burstColsCache[key];
+    if (!cols) {
+      var P = (PAL[skinId] && PAL[skinId][tier]) || TIERS[tier];
+      cols = [P.light, P.main, P.light, '#ffffff', '#ffd9a8'];
+      burstColsCache[key] = cols;
+    }
+    return cols;
+  }
+  var BIG_BURST_COLS = ['#ffd34d', '#ff8aa5', '#a586ff', '#8fe0ff', '#fff6c2', '#ffffff'];
+
   function spawnMergeBurst(x, y, tier) {
     var T = PAL[activeSkin][tier] || TIERS[tier];
-    var cols = [T.light, T.main, T.light, '#ffffff', '#ffd9a8'];
+    var cols = burstColsFor(activeSkin, tier);
     var cnt = 10 + tier * 3;
     for (var i = 0; i < cnt; i++) {
       var ang = Math.random() * TAU;
@@ -7019,12 +7141,12 @@
         rand(1.8, 3.6 + tier * 0.45), cols[(Math.random() * cols.length) | 0],
         rand(0.45, 0.85), 0.85, Math.random() * TAU, rand(-5, 5), 620, 0);
     }
-    rings.push({ x: x, y: y, r0: T.r * 0.55, r1: T.r * 1.75, life: 0.34, maxLife: 0.34, color: T.main });
-    rings.push({ x: x, y: y, r0: T.r * 0.3, r1: T.r * 1.25, life: 0.5, maxLife: 0.5, color: '#fff3d9' });
+    addRing(x, y, T.r * 0.55, T.r * 1.75, 0.34, T.main);
+    addRing(x, y, T.r * 0.3, T.r * 1.25, 0.5, '#fff3d9');
   }
 
   function spawnBigBurst(x, y) {
-    var cols = ['#ffd34d', '#ff8aa5', '#a586ff', '#8fe0ff', '#fff6c2', '#ffffff'];
+    var cols = BIG_BURST_COLS;
     for (var i = 0; i < 70; i++) {
       var ang = Math.random() * TAU, sp = rand(100, 480);
       addParticle(Math.random() < 0.45 ? 'star' : 'dot',
@@ -7032,8 +7154,8 @@
         rand(2.5, 7), cols[(Math.random() * cols.length) | 0],
         rand(0.7, 1.5), 1.5, Math.random() * TAU, rand(-8, 8), 500, 0);
     }
-    rings.push({ x: x, y: y, r0: 20, r1: 300, life: 0.6, maxLife: 0.6, color: '#ffe27a' });
-    rings.push({ x: x, y: y, r0: 10, r1: 210, life: 0.8, maxLife: 0.8, color: '#ffd1e0' });
+    addRing(x, y, 20, 300, 0.6, '#ffe27a');
+    addRing(x, y, 10, 210, 0.8, '#ffd1e0');
   }
 
   function spawnZzzBurst(x, y, R) {
@@ -7051,6 +7173,7 @@
     var p = particlePool.pop() || {};
     p.type = type; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.r = r; p.color = color;
     p.life = life; p.maxLife = maxLife; p.rot = rot; p.vr = vr; p.grav = grav; p.sway = sway;
+    p.sp = null;              // 스프라이트 참조는 그리기 첫 프레임에 한 번만 찾음
     particles.push(p);
   }
 
@@ -7080,12 +7203,18 @@
       fl.y -= (fl.vy || 42) * dt;
     }
     w = 0;
-    for (i = 0; i < floaters.length; i++) if (floaters[i].life > 0) floaters[w++] = floaters[i];
+    for (i = 0; i < floaters.length; i++) {
+      if (floaters[i].life > 0) floaters[w++] = floaters[i];
+      else if (floaterPool.length < 24) { floaters[i]._sp = null; floaterPool.push(floaters[i]); }
+    }
     floaters.length = w;
 
     for (i = 0; i < rings.length; i++) rings[i].life -= dt;
     w = 0;
-    for (i = 0; i < rings.length; i++) if (rings[i].life > 0) rings[w++] = rings[i];
+    for (i = 0; i < rings.length; i++) {
+      if (rings[i].life > 0) rings[w++] = rings[i];
+      else if (ringPool.length < 16) ringPool.push(rings[i]);
+    }
     rings.length = w;
 
     if (shake > 0) {
@@ -7099,19 +7228,32 @@
      ============================================================ */
   function randDropTier() { return DROP_POOL[(Math.random() * DROP_POOL.length) | 0]; }
 
+  // 합체 프레임 안에서는 점수 숫자만 올리고, HUD DOM 쓰기·팝 애니메이션은 프레임 끝에
+  // 한 번만 반영합니다 (한 프레임에 합체가 여러 번 일어나도 갱신 1회).
+  var hudDirty = false, hudBestDirty = false;
   function addScore(n) {
     score += n;
-    scoreEl.textContent = String(score);
-    // alternate two identical animations: restarts the pop without the forced
-    // layout (void offsetWidth) that used to stall the merge frame
-    scorePopAlt = !scorePopAlt;
-    scoreEl.classList.remove(scorePopAlt ? 'pop2' : 'pop');
-    scoreEl.classList.add(scorePopAlt ? 'pop' : 'pop2');
+    hudDirty = true;
     if (score > best) {
       best = score;
       newBest = true;
+      hudBestDirty = true;
+      saveBest(); // 디바운스 저장 — 합체 프레임에서 localStorage 동기 쓰기 없음
+    }
+  }
+  function flushScoreHud() {
+    if (hudDirty) {
+      hudDirty = false;
+      scoreEl.textContent = String(score);
+      // alternate two identical animations: restarts the pop without the forced
+      // layout (void offsetWidth) that used to stall the merge frame
+      scorePopAlt = !scorePopAlt;
+      scoreEl.classList.remove(scorePopAlt ? 'pop2' : 'pop');
+      scoreEl.classList.add(scorePopAlt ? 'pop' : 'pop2');
+    }
+    if (hudBestDirty) {
+      hudBestDirty = false;
       bestEl.textContent = String(best);
-      saveBest(); // only ever written when the best is beaten
     }
   }
 
@@ -7255,6 +7397,7 @@
     if (state !== 'playing') return;
     state = 'over';
     dropCooldown = 0;
+    flushBest();           // 판이 끝나면 최고 점수를 즉시 기록 (디바운스 대기 없음)
     // GA4 game_over — 점수와 최고 단계 숫자만 (개인 식별 정보 없음). max_tier 는 화면 표기와 같은 1~10단계
     trackEvent('game_over', { score: score | 0, max_tier: (maxTierThisRun | 0) + 1 });
     sfx('over');
@@ -7307,6 +7450,8 @@
     aimX = WORLD_W / 2;
     scoreEl.textContent = '0';
     scoreEl.classList.remove('pop', 'pop2');
+    hudDirty = false; hudBestDirty = false;
+    flushBest();
     goShareMsg('');
     setShareCopyBox('');
     goOverlay.hidden = true;
@@ -7348,6 +7493,7 @@
     if (acc > FIXED_DT * MAX_STEPS) acc = 0;
 
     updateEffects(dt);
+    flushScoreHud();     // HUD 숫자·팝은 프레임당 한 번만 DOM 에 반영
 
     if (state === 'playing') updateDanger(dt);
     else { maxAboveTime = 0; dangerLevel = Math.max(0, dangerLevel - dt * 3); }
@@ -7536,6 +7682,7 @@
   }
 
   function drawParticles(g) {
+    var baseA = g.globalAlpha;
     for (var i = 0; i < particles.length; i++) {
       var p = particles[i];
       var a = clamp(p.life / (p.maxLife || 1), 0, 1);
@@ -7546,29 +7693,35 @@
         continue;
       }
       var isStar = p.type === 'star';
-      var sp = particleSprite(isStar ? 'star' : 'dot', p.color);
-      var rad = isStar ? p.r * 1.5 : p.r;
-      g.save();
-      g.globalAlpha = Math.min(1, a * 1.5);
-      g.translate(p.x, p.y); g.rotate(p.rot || 0);
-      if (sp) g.drawImage(sp, -rad, -rad, rad * 2, rad * 2);
-      else {
-        g.fillStyle = p.color;
-        if (isStar) dotStar(g, 0, 0, rad);
-        else { g.beginPath(); g.arc(0, 0, p.r, 0, TAU); g.fill(); }
+      var sp = p.sp;
+      if (!sp) sp = p.sp = particleSprite(isStar ? 'star' : 'dot', p.color);
+      if (isStar) {
+        // 둥근 점은 회전해도 모양이 같아 transform 없이 바로 그립니다 (버스트 중
+        // 프레임마다 40~70번씩 save/translate/rotate/restore 하던 비용 제거)
+        var radS = p.r * 1.5;
+        g.save();
+        g.globalAlpha = Math.min(1, a * 1.5);
+        g.translate(p.x, p.y); g.rotate(p.rot || 0);
+        if (sp) g.drawImage(sp, -radS, -radS, radS * 2, radS * 2);
+        else { g.fillStyle = p.color; dotStar(g, 0, 0, radS); }
+        g.restore();
+      } else {
+        var radD = p.r;
+        g.globalAlpha = Math.min(1, a * 1.5);
+        if (sp) g.drawImage(sp, p.x - radD, p.y - radD, radD * 2, radD * 2);
+        else { g.fillStyle = p.color; g.beginPath(); g.arc(p.x, p.y, radD, 0, TAU); g.fill(); }
       }
-      g.restore();
     }
+    g.globalAlpha = baseA;
     for (var r = 0; r < rings.length; r++) {
       var rg = rings[r];
       var k = 1 - rg.life / rg.maxLife;
       var rad = lerp(rg.r0, rg.r1, 1 - Math.pow(1 - k, 2.2));
-      g.save();
       g.globalAlpha = Math.max(0, (1 - k)) * 0.75;
       g.strokeStyle = rg.color; g.lineWidth = Math.max(1.5, 6 * (1 - k));
       g.beginPath(); g.arc(rg.x, rg.y, rad, 0, TAU); g.stroke();
-      g.restore();
     }
+    g.globalAlpha = baseA;
   }
 
   function drawFloaters(g) {
@@ -7674,13 +7827,8 @@
     if (nextNameEl) nextNameEl.textContent = tierName(nextTier);
   }
 
-  /* The napping sprites are the big ones; build them one per tick after the
-     first screen so a merge never pays for the bake mid-game. */
-  function preBuildNapSprites(i) {
-    if (i >= TIERS.length) return;
-    try { getBodySprite(i, true); } catch (e) {}
-    setTimeout(function () { preBuildNapSprites(i + 1); }, 70);
-  }
+  /* 티어별 몸통·얼굴·파티클 스프라이트는 schedulePrewarm → prewarmTierSprites 가
+     70ms 간격으로 미리 굽습니다 (합체·수면 순간에 굽지 않음). */
 
   function buildDex() {
     var drawIcon = function (cv, tier) {
@@ -7998,6 +8146,7 @@
   var webBank = null;        // name -> AudioBuffer
   var webPrimed = false;
   var warmedVoices = 0, lastWarmAt = -1e9;
+  var meowPrefetchTimer = 0, meowPrefetchSkin = '', audioGraphWarm = false;
 
   function ensureAudio() {
     if (actx) {
@@ -8006,7 +8155,15 @@
     }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    try { actx = new AC(); } catch (e) { actx = null; }
+    try {
+      actx = new AC();
+      actx.onstatechange = function () {
+        if (actx && actx.state === 'running') {
+          try { decodePendingMeowBuffers(); } catch (e) {}
+          try { warmAudioGraph(); } catch (e) {}
+        }
+      };
+    } catch (e) { actx = null; }
   }
 
   /* ---------- tiny WAV synth: no files, no network ---------- */
@@ -8211,35 +8368,93 @@
     }
   }
 
-  // AudioContext가 있을 때만: 스킨 클립을 읽어 필터·에코·장식음을 입혀 재생 (데스크톱 웹)
+  // AudioContext가 있을 때만: 스킨 클립을 읽어 디코딩해 둡니다 (데스크톱 웹).
+  // 사용자 제스처(unlockAudio) 전에도 fetch 를 시작하고, AudioContext 가 생기는 즉시
+  // decodeAudioData 로 미리 풀어 두어 첫 합체 순간에 네트워크/디코딩을 기다리지 않게 합니다.
   function loadMeowWebBuffer(skin) {
-    if (!actx || typeof fetch !== 'function' || !actx.decodeAudioData) return;
+    if (typeof fetch !== 'function') return;
     // file:// 로 연 자립 HTML 에서는 fetch 가 콘솔 오류를 내므로 시도하지 않고 <audio> 로 재생
     try { if (location.protocol !== 'http:' && location.protocol !== 'https:') return; } catch (e) { return; }
     if (!SKIN_VOICE[skin]) skin = 'classic';
     for (var ti = 0; ti < MEOW_TIERS.length; ti++) {
-      (function (name) {
-        if (meowWeb[name]) return;
-        var entry = { buf: null, loading: true, failed: false };
-        meowWeb[name] = entry;
-        var urls = ['sfx/' + name + '.m4a', 'sfx/' + name + '.mp3'];
-        var next = function (i) {
-          if (i >= urls.length) { entry.loading = false; entry.failed = true; return; }
-          fetch(urls[i]).then(function (r) {
-            if (!r || !r.ok) throw new Error('http ' + (r ? r.status : 0));
-            return r.arrayBuffer();
-          }).then(function (ab) {
-            return new Promise(function (res, rej) {
-              var pr = actx.decodeAudioData(ab, res, function (err) { rej(err || new Error('decode')); });
-              if (pr && typeof pr.then === 'function') pr.then(res, rej);
-            });
-          }).then(function (buf) {
-            entry.loading = false; entry.buf = buf;
-          }).catch(function () { next(i + 1); });
-        };
-        next(0);
-      })(meowFileName(skin, MEOW_TIERS[ti]));
+      var name = meowFileName(skin, MEOW_TIERS[ti]);
+      var entry = meowWeb[name];
+      if (!entry) entry = meowWeb[name] = { buf: null, raw: null, loading: false, decoding: false, failed: false, urlI: 0 };
+      pumpMeowWebBuffer(name, entry);
     }
+  }
+  function decodeMeowBuffer(entry, ab) {
+    return new Promise(function (res) {
+      if (!actx || !actx.decodeAudioData || !ab) { res(false); return; }
+      var done = false;
+      var finish = function (buf) { if (done) return; done = true; if (buf) entry.buf = buf; res(!!buf); };
+      try {
+        var copy = ab.slice ? ab.slice(0) : ab;   // decodeAudioData 가 버퍼를 detach 하므로 원본은 남겨 둠
+        var pr = actx.decodeAudioData(copy, finish, function () { finish(null); });
+        if (pr && typeof pr.then === 'function') pr.then(finish, function () { finish(null); });
+      } catch (e) { finish(null); }
+    });
+  }
+  function pumpMeowWebBuffer(name, entry) {
+    if (!entry || entry.buf || entry.loading || entry.decoding || entry.failed) return;
+    if (entry.raw) {
+      if (!actx || !actx.decodeAudioData) return;     // AudioContext 가 생기면 decodePendingMeowBuffers 가 이어서 처리
+      entry.decoding = true;
+      decodeMeowBuffer(entry, entry.raw).then(function (ok) {
+        entry.decoding = false;
+        if (ok) return;
+        entry.raw = null; entry.urlI++;
+        pumpMeowWebBuffer(name, entry);
+      });
+      return;
+    }
+    var urls = ['sfx/' + name + '.m4a', 'sfx/' + name + '.mp3'];
+    if (entry.urlI >= urls.length) { entry.failed = true; return; }
+    entry.loading = true;
+    fetch(urls[entry.urlI]).then(function (r) {
+      if (!r || !r.ok) throw new Error('http ' + (r ? r.status : 0));
+      return r.arrayBuffer();
+    }).then(function (ab) {
+      entry.loading = false;
+      entry.raw = ab;
+      if (actx && actx.decodeAudioData) pumpMeowWebBuffer(name, entry);
+    }).catch(function () {
+      entry.loading = false; entry.urlI++;
+      pumpMeowWebBuffer(name, entry);
+    });
+  }
+  function decodePendingMeowBuffers() {
+    for (var name in meowWeb) {
+      if (Object.prototype.hasOwnProperty.call(meowWeb, name)) pumpMeowWebBuffer(name, meowWeb[name]);
+    }
+  }
+  function scheduleMeowPrefetch(skin, delay) {
+    skin = SKIN_VOICE[skin] ? skin : 'classic';
+    meowPrefetchSkin = skin;
+    if (meowPrefetchTimer) clearTimeout(meowPrefetchTimer);
+    meowPrefetchTimer = setTimeout(function () {
+      meowPrefetchTimer = 0;
+      try { loadMeowWebBuffer(meowPrefetchSkin); } catch (e) {}
+    }, delay == null ? 250 : delay);
+  }
+  // 한 번도 안 만든 노드(필터·오실레이터)의 첫 생성 비용을 합체 순간이 아니라
+  // 오디오가 막 깨어난 직후에 조용히 치러 둡니다 (들리지 않는 무음).
+  function warmAudioGraph() {
+    if (!actx || actx.state !== 'running' || audioGraphWarm) return;
+    audioGraphWarm = true;
+    try {
+      var t0 = actx.currentTime + 0.001;
+      var out = actx.createGain(); out.gain.value = 0.0001; out.connect(actx.destination);
+      var f = actx.createBiquadFilter(); f.type = 'lowshelf'; f.frequency.value = 300; f.gain.value = 2.0; f.Q.value = 0.7; f.connect(out);
+      var s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, actx.sampleRate);
+      s.connect(f); s.start(t0); s.stop(t0 + 0.02);
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(140, t0);
+      o.frequency.exponentialRampToValueAtTime(52, t0 + 0.05);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.0002, t0 + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
+      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + 0.08);
+    } catch (e) {}
   }
 
   function scheduleMeowAccent(profile, t0, vol, stops) {
@@ -8361,10 +8576,14 @@
     var stops = [];
     // 1) Web Audio — baked skin clip + skin profile filters/echo/accent (desktop)
     if (actx && actx.state === 'running') {
-      if (!meowWeb[name]) loadMeowWebBuffer(skin);
-      if (meowWeb[name] && meowWeb[name].buf) {
+      var we = meowWeb[name];
+      if (we && we.buf) {
         var webEnd = playMeowWeb(name, tierKey, comboRate, vol, profile, stops);
         if (webEnd) { played = true; usedWeb = true; durSec = webEnd; }
+      } else {
+        // 여기서 fetch/decode 를 시작하지 않고(합체 프레임 밖 타이머로) 준비만 예약.
+        // 준비되기 전에는 아래 <audio> 보이스가 그대로 대신 재생합니다.
+        scheduleMeowPrefetch(skin, 0);
       }
     }
     // 2) <audio> element — baked skin clip (iPhone / mini-app); combo pitch lift
@@ -8702,6 +8921,7 @@
     if (!sfxBank) buildSoundBank();
     if (actx) {
       try { loadMeowWebBuffer(activeSkin); } catch (e) {}
+      try { decodePendingMeowBuffers(); } catch (e) {}   // 미리 받아 둔 원본을 지금 바로 디코딩
       if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
       buildWebBank();
       if (!webPrimed && actx.state === 'running') {
@@ -8712,6 +8932,17 @@
           s.connect(actx.destination);
           s.start(0);
         } catch (e) {}
+      }
+      if (actx.state === 'running') {
+        try { warmAudioGraph(); } catch (e) {}
+      } else {
+        // resume() 은 비동기라 바로 running 이 되지 않을 때가 있음 — 다음 tick 에서 이어 처리
+        setTimeout(function () {
+          if (actx && actx.state === 'running') {
+            try { decodePendingMeowBuffers(); } catch (e) {}
+            try { warmAudioGraph(); } catch (e) {}
+          }
+        }, 60);
       }
     }
     if (!sfxPrimed) {
@@ -9118,7 +9349,7 @@
             asleep: o.asleep, age: +o.age.toFixed(2), aboveTime: +o.aboveTime.toFixed(2),
             mass: o.mass, angle: +o.angle.toFixed(2), spin: +o.spin.toFixed(2), sleepT: +o.sleepT.toFixed(2),
             settleT: +o.settleT.toFixed(2), rotR: +rotR(o).toFixed(2),
-            contact: !!o.contact, supN: o.supN, touch: +o.touch.toFixed(3), hit: +o.hit.toFixed(2)
+            contact: !!o.contact, supN: o.supN, touch: +o.touch.toFixed(3), hit: +o.hit.toFixed(2), grounded: !!o.grounded
           };
         }),
         particleCount: particles.length, floaterCount: floaters.length, ringCount: rings.length,
@@ -9417,6 +9648,7 @@
     }
     document.addEventListener('visibilitychange', function () {
       lastFrameT = 0;
+      if (document.hidden) flushBest();     // 탭을 떠날 때 대기 중인 최고 점수 기록을 내려씀
       // the phone tears the audio route down in the background, so the voices
       // are warmed again on the next touch after coming back
       if (!document.hidden) {
@@ -9427,6 +9659,9 @@
         try { bgmEl.pause(); } catch (e) {}
       }
     });
+    // 페이지를 닫거나 다른 곳으로 이동할 때도 최고 점수 기록을 잃지 않게 내려씀
+    window.addEventListener('pagehide', flushBest);
+    window.addEventListener('beforeunload', flushBest);
 
     // sound: unlock on the very first touch/click/key anywhere on the page
     var unlockOnGesture = function () { unlockAudio(); };
@@ -9461,7 +9696,8 @@
     // (the track itself is only fetched from the first gesture — see startBgm)
     lastFrameT = 0;
     requestAnimationFrame(frame);
-    setTimeout(function () { preBuildNapSprites(0); }, 400);
+    // 현재 스킨의 고양이 목소리 클립을 미리 fetch → decode 해 둠 (첫 합체 때 기다림 없음)
+    scheduleMeowPrefetch(activeSkin, 300);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
