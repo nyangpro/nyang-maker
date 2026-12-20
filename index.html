@@ -1642,7 +1642,8 @@
   var FIXED_DT = 1 / 120;
   var MAX_STEPS = 6;
   var DROP_COOLDOWN = 0.42;
-  var DANGER_LIMIT = 5.0;         // settled cat above line for this long -> game over
+  var DANGER_LIMIT = 3.0;         // cat above line for this long -> game over (tightened from 5.0)
+  var DANGER_GRACE = 0.45;        // a freshly dropped cat clears the line within this age; after it, any cat above counts
   var COMBO_WINDOW = 2.6;
   var STORAGE_BEST = 'nyangNapCushion.best.v1';
   var STORAGE_MUTED = 'nyangMake.muted.v2';   // legacy whole-sound key — read once to migrate, kept in sync
@@ -6527,7 +6528,8 @@
       if (!zzzGlyphs) zzzGlyphs = [glyphSprite('z', 'rgba(126,102,178,1)'), glyphSprite('Z', 'rgba(126,102,178,1)')];
       if (zzzColorSprites['#8a72c8'] === undefined) zzzColorSprites['#8a72c8'] = glyphSprite('z', '#8a72c8');
     });
-    for (var ci = 0; ci <= 50; ci++) {
+    var maxCi = Math.round(DANGER_LIMIT * 10);
+    for (var ci = 0; ci <= maxCi; ci++) {
       (function (c10) {
         jobs.push(function () {
           if (dangerCountSprites[c10] === undefined) {
@@ -6681,7 +6683,7 @@
       perchTries: 0,                                       // how often a perch woke it up
       lx: x, ly: y,                                       // where it stood at the last step
       angle: 0, spin: 0,
-      age: 0, aboveTime: 0, born: physTime, seed: Math.random() * 10, dead: false
+      age: 0, aboveTime: 0, inDanger: false, born: physTime, seed: Math.random() * 10, dead: false
     };
   }
 
@@ -7281,14 +7283,19 @@
 
   function updateDanger(dt) {
     var worst = 0;
-    var speedLimit2 = 170 * 170;
     for (var i = 0; i < orbs.length; i++) {
       var o = orbs[i];
       if (o.dead) continue;
+      // exact line crossing — the cat's top edge at or above the danger line, no slack
       var above = (o.y - o.r) < DANGER_Y;
-      var settled = o.age > 0.8 && (o.asleep || (o.vx * o.vx + o.vy * o.vy) < speedLimit2);
-      if (above && settled) o.aboveTime += dt;
-      else o.aboveTime = Math.max(0, o.aboveTime - dt * 1.8);
+      // count right away: a cat resting on the pile (grounded) counts on this very
+      // frame; a freshly dropped cat gets DANGER_GRACE to clear the line on its way
+      // down (DROP_Y 74 -> past DANGER_Y 84 takes ~0.2s) and after that counts even
+      // while wobbling or airborne — no settle wait, no speed limit
+      var counting = above && (o.grounded || o.age > DANGER_GRACE);
+      o.inDanger = counting;
+      if (counting) o.aboveTime += dt;
+      else o.aboveTime = Math.max(0, o.aboveTime - dt * 2.5);
       if (o.aboveTime > worst) worst = o.aboveTime;
     }
     maxAboveTime = worst;
@@ -7496,7 +7503,10 @@
     flushScoreHud();     // HUD 숫자·팝은 프레임당 한 번만 DOM 에 반영
 
     if (state === 'playing') updateDanger(dt);
-    else { maxAboveTime = 0; dangerLevel = Math.max(0, dangerLevel - dt * 3); }
+    else {
+      maxAboveTime = 0; dangerLevel = Math.max(0, dangerLevel - dt * 3);
+      for (var di = 0; di < orbs.length; di++) orbs[di].inDanger = false;
+    }
   }
 
   /* ============================================================
@@ -7573,23 +7583,50 @@
     g.restore();
   }
 
-  function drawDangerOverlay(g, t) {
-    if (dangerLevel <= 0.03) return;
+  /* Pulsing red ring around every cat whose top edge is counting down above the
+     danger line — one plain arc stroke per offending cat, no shadowBlur, and no
+     work at all when nobody is in danger (zero per-frame garbage in normal play). */
+  function drawDangerRings(g, t) {
     var pulse = 0.5 + 0.5 * Math.sin(t * 9);
-    var a = dangerLevel * (0.14 + 0.10 * pulse);
-    if (warnStrip) {
-      g.save();
-      g.globalAlpha = Math.min(1, a);
-      g.drawImage(warnStrip, 0, 0, WORLD_W, 70);
-      g.restore();
-    } else {
-      g.fillStyle = 'rgba(' + ACC.warn + ',' + a.toFixed(3) + ')';
-      g.fillRect(0, 0, WORLD_W, 70);
+    var ringOn = false;
+    for (var i = 0; i < orbs.length; i++) {
+      var o = orbs[i];
+      if (o.dead || !o.inDanger) continue;
+      if (!ringOn) {
+        ringOn = true;
+        g.save();
+        g.lineWidth = 2.8;
+        g.strokeStyle = 'rgba(' + ACC.ring + ',' + (0.60 + 0.40 * pulse).toFixed(2) + ')';
+      }
+      g.beginPath();
+      g.arc(o.x, o.y, o.r + 3 + 1.5 * pulse, 0, TAU);
+      g.stroke();
     }
-    g.save();
-    g.strokeStyle = 'rgba(' + ACC.ring + ',' + (dangerLevel * (0.35 + 0.3 * pulse)).toFixed(3) + ')';
-    g.lineWidth = 5;
-    g.strokeRect(2.5, 2.5, WORLD_W - 5, WORLD_H - 5);
+    if (ringOn) g.restore();
+  }
+
+  function drawDangerOverlay(g, t) {
+    var pulse = 0.5 + 0.5 * Math.sin(t * 9);
+    if (dangerLevel > 0.03) {
+      var a = dangerLevel * (0.14 + 0.10 * pulse);
+      if (warnStrip) {
+        g.save();
+        g.globalAlpha = Math.min(1, a);
+        g.drawImage(warnStrip, 0, 0, WORLD_W, 70);
+        g.restore();
+      } else {
+        g.fillStyle = 'rgba(' + ACC.warn + ',' + a.toFixed(3) + ')';
+        g.fillRect(0, 0, WORLD_W, 70);
+      }
+      g.save();
+      g.strokeStyle = 'rgba(' + ACC.ring + ',' + (dangerLevel * (0.35 + 0.3 * pulse)).toFixed(3) + ')';
+      g.lineWidth = 5;
+      g.strokeRect(2.5, 2.5, WORLD_W - 5, WORLD_H - 5);
+      g.restore();
+    }
+    // the offending-cat ring is visible from the very first counting frame
+    drawDangerRings(g, t);
+    if (dangerLevel <= 0.03) return;
     // live countdown warning is drawn on top of the cats so it stays readable
     var remain = Math.max(0, DANGER_LIMIT - maxAboveTime);
     var ci = Math.round(remain * 10);
@@ -7600,7 +7637,6 @@
       dangerCountSprites[ci] = sp;
     }
     drawTextSprite(g, sp, WORLD_W - 14, DANGER_Y - 5, 0.75 + 0.25 * pulse);
-    g.restore();
   }
 
   function drawAimGuide(g) {
@@ -7798,7 +7834,7 @@
       if (oa.dead || oa.asleep) continue;
       AWAKE_OPT.time = t; AWAKE_OPT.seed = oa.seed; AWAKE_OPT.blink = isBlink(t, oa.seed);
       AWAKE_OPT.hit = oa.hit; AWAKE_OPT.wakeT = oa.wakeT;
-      AWAKE_OPT.alpha = oa.aboveTime > 0.18 ? (0.86 + 0.14 * Math.sin(t * 16)) : 1;
+      AWAKE_OPT.alpha = oa.inDanger ? (0.86 + 0.14 * Math.sin(t * 16)) : 1;
       drawCat(g, oa.tier, oa.x, oa.y, oa.angle, AWAKE_OPT);
     }
 
@@ -9346,7 +9382,8 @@
           return {
             id: o.id, tier: o.tier, x: +o.x.toFixed(2), y: +o.y.toFixed(2),
             vx: +o.vx.toFixed(2), vy: +o.vy.toFixed(2), r: o.r,
-            asleep: o.asleep, age: +o.age.toFixed(2), aboveTime: +o.aboveTime.toFixed(2),
+            asleep: o.asleep, age: +o.age.toFixed(2), aboveTime: +o.aboveTime.toFixed(3),
+            inDanger: !!o.inDanger,
             mass: o.mass, angle: +o.angle.toFixed(2), spin: +o.spin.toFixed(2), sleepT: +o.sleepT.toFixed(2),
             settleT: +o.settleT.toFixed(2), rotR: +rotR(o).toFixed(2),
             contact: !!o.contact, supN: o.supN, touch: +o.touch.toFixed(3), hit: +o.hit.toFixed(2), grounded: !!o.grounded
