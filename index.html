@@ -915,6 +915,122 @@
     .logo-cat{ width:23px; height:23px; }
     .brand h1{ font-size:15px; }
   }
+
+  /* ---------------- 🎬 시작표지 (타이틀 화면) ---------------- */
+  .title-screen{
+    position:fixed; inset:0; z-index:20;
+    display:flex; align-items:center; justify-content:center;
+    padding:calc(16px + var(--ost-safe-top, env(safe-area-inset-top, 0px))) 16px calc(70px + var(--ost-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    background-color:#fff2e6;
+    background-image:
+      radial-gradient(60% 42% at 12% 8%, #ffe0ea 0%, rgba(255,224,234,0) 60%),
+      radial-gradient(52% 40% at 92% 16%, #e4dcff 0%, rgba(228,220,255,0) 62%),
+      radial-gradient(70% 46% at 50% 102%, #ffe9c4 0%, rgba(255,233,196,0) 62%),
+      linear-gradient(180deg,#fff8ee 0%,#ffeedd 48%,#ece2ff 100%);
+    overflow:hidden;
+    touch-action:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  /* 시작표지가 열려 있는 동안 페이지가 뒤에서 스크롤되지 않도록 잠급니다 */
+  html.title-lock, body.title-lock{ overflow:hidden; }
+  .title-inner{
+    width:min(100%, 960px); max-height:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:clamp(8px, 2.2vh, 20px); text-align:center;
+  }
+  .title-company{
+    display:inline-flex; align-items:center; gap:7px;
+    padding:6px 14px 6px 10px; border-radius:999px;
+    background:rgba(255,255,255,.74); border:1.5px solid #fff;
+    box-shadow:0 4px 14px rgba(160,120,140,.14);
+    color:#6b5877; line-height:1; -webkit-user-select:none; user-select:none;
+  }
+  .title-company-mark{ font-size:13px; line-height:1; }
+  .title-company-ko{ font-family:var(--font-display); font-size:16px; letter-spacing:-.2px; color:var(--ink); }
+  .title-company-en{ font-size:11px; font-weight:800; letter-spacing:.7px; color:#7a6788; }
+  .title-main{ width:100%; display:flex; flex-direction:column; align-items:center; gap:clamp(8px, 2vh, 16px); }
+  .title-art{
+    position:relative; width:clamp(128px, 34vw, 190px); aspect-ratio:1.2 / 1;
+    display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .title-cushion{
+    position:absolute; left:50%; bottom:2%; width:112%; height:48%; transform:translateX(-50%);
+    border-radius:50%;
+    background:radial-gradient(60% 62% at 50% 38%, #fff 0%, #ffe6f0 46%, #f6c9dd 100%);
+    box-shadow:0 12px 26px rgba(180,120,150,.22), inset 0 -6px 12px rgba(200,140,165,.16);
+  }
+  .title-cat{
+    position:relative; width:84%; height:auto; margin-top:-6%;
+    filter:drop-shadow(0 10px 14px rgba(160,110,80,.22));
+    animation:titleFloat 3.4s ease-in-out infinite;
+  }
+  .title-zzz{
+    position:absolute; right:4%; top:2%; font-family:var(--font-display); font-size:15px;
+    color:#9a7bff; letter-spacing:2px; transform:rotate(8deg); opacity:.85;
+    animation:titleZzz 3.4s ease-in-out infinite;
+  }
+  @keyframes titleFloat{ 0%,100%{ transform:translateY(0) rotate(-1.5deg); } 50%{ transform:translateY(-7px) rotate(1.5deg); } }
+  @keyframes titleZzz{ 0%,100%{ transform:rotate(8deg) translateY(0); opacity:.55; } 50%{ transform:rotate(8deg) translateY(-5px); opacity:.95; } }
+  .title-copy{ display:flex; flex-direction:column; align-items:center; gap:clamp(6px, 1.4vh, 10px); width:100%; }
+  .title-game-name{
+    margin:0; font-family:var(--font-display); font-weight:400;
+    font-size:clamp(38px, 10vw, 56px); line-height:1.05; letter-spacing:-1px;
+    color:var(--ink); text-shadow:0 3px 0 #fff, 0 8px 18px rgba(150,105,125,.18);
+  }
+  .title-tagline{ margin:0; font-size:clamp(12.5px, 3.4vw, 15px); line-height:1.45; color:#7a6788; word-break:keep-all; }
+  .title-actions{ width:min(100%, 340px); margin-top:clamp(4px, 1.2vh, 10px); display:flex; flex-direction:column; gap:8px; }
+  .title-view{ width:100%; display:flex; flex-direction:column; gap:8px; }
+  .title-btn{
+    width:100%; min-height:50px; padding:12px 18px; border-radius:16px; cursor:pointer;
+    font-family:var(--font-display); font-weight:400; font-size:18px; line-height:1.2;
+    border:2px solid transparent; transition:transform .08s ease, box-shadow .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .title-btn:active{ transform:scale(.97); }
+  .title-btn:focus-visible{ outline:3px solid var(--lav); outline-offset:2px; }
+  .title-btn-login{
+    color:#fff; background:linear-gradient(135deg,#ff9bb2,#b48cff);
+    box-shadow:0 8px 18px rgba(180,120,200,.30);
+  }
+  .title-btn-guest{
+    color:var(--ink); background:rgba(255,255,255,.88); border-color:#fff;
+    box-shadow:0 6px 16px rgba(160,120,140,.14);
+  }
+  .title-btn-start{
+    color:#fff; min-height:54px; font-size:20px;
+    background:linear-gradient(135deg,#ff9bb2,#ff7d9c 55%,#b48cff);
+    box-shadow:0 10px 22px rgba(230,120,160,.32);
+  }
+  .title-guest-note{ margin:0; font-size:12px; line-height:1.35; color:#6f5d7c; text-align:center; letter-spacing:.1px; }
+  .title-account{
+    margin:0; padding:8px 12px; border-radius:12px; font-size:12px; line-height:1.45;
+    color:#6b5877; background:rgba(255,255,255,.76); border:1px solid #fff; word-break:break-all;
+  }
+  .title-account b{ color:var(--ink); font-weight:800; }
+  .title-foot{ margin:0; font-size:11px; line-height:1.4; letter-spacing:.3px; color:#7a6788; -webkit-user-select:none; user-select:none; }
+  @media (min-width: 760px){
+    .title-main{ flex-direction:row; justify-content:center; align-items:center; gap:clamp(32px, 5vw, 64px); }
+    .title-art{ width:clamp(220px, 26vw, 310px); }
+    .title-copy{ align-items:flex-start; text-align:left; width:auto; flex:0 0 auto; }
+    .title-game-name{ font-size:clamp(54px, 5.4vw, 76px); }
+    .title-tagline{ font-size:16px; }
+    .title-actions{ width:360px; }
+    .title-guest-note{ text-align:left; padding-left:4px; }
+    .title-account{ align-self:stretch; }
+  }
+  @media (max-height: 700px){
+    .title-inner{ gap:8px; }
+    .title-main{ gap:6px; }
+    .title-art{ width:clamp(100px, 26vw, 150px); }
+    .title-game-name{ font-size:clamp(31px, 8.4vw, 46px); }
+    .title-actions{ gap:6px; margin-top:4px; }
+    .title-view{ gap:6px; }
+    .title-btn{ min-height:44px; padding:9px 14px; font-size:16.5px; }
+    .title-btn-start{ min-height:48px; font-size:18px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .title-cat, .title-zzz{ animation:none; }
+  }
 </style>
 
 <!-- ============================================================
@@ -1029,6 +1145,53 @@
 <body>
 <!-- sound bank: tiny generated WAV clips played through <audio> (sound on iPhone too) -->
 <div id="sfx-bank" aria-hidden="true" style="position:absolute;top:0;left:0;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none"></div>
+
+<!-- 🎬 시작표지 (타이틀 화면) — 첫 화면에서 로그인/게임 시작을 고르는 풀스크린 오버레이 -->
+<div id="title-screen" class="title-screen" role="dialog" aria-modal="true" aria-labelledby="title-game-name" data-mode="guest">
+  <div class="title-inner">
+    <header class="title-company" aria-label="냥프로 nyangpro">
+      <span class="title-company-mark" aria-hidden="true">🐾</span>
+      <span class="title-company-ko">냥프로</span>
+      <span class="title-company-en">nyangpro</span>
+    </header>
+    <div class="title-main">
+      <div class="title-art" aria-hidden="true">
+        <span class="title-cushion"></span>
+        <svg class="title-cat" viewBox="0 0 64 64">
+          <defs>
+            <radialGradient id="titleLgBody" cx="35%" cy="30%" r="80%">
+              <stop offset="0" stop-color="#fffdf8"/><stop offset=".55" stop-color="#ffd9a0"/><stop offset="1" stop-color="#f0a65a"/>
+            </radialGradient>
+          </defs>
+          <path d="M13 27 L12 8 L26 18 Z" fill="#f0a65a" stroke="#b86f2e" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M51 27 L52 8 L38 18 Z" fill="#f0a65a" stroke="#b86f2e" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="32" cy="36" r="24" fill="url(#titleLgBody)" stroke="#b86f2e" stroke-width="2.6"/>
+          <path d="M20 35 q4 5 8 0 M36 35 q4 5 8 0" fill="none" stroke="#4a3355" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M28 43 q4 3.5 8 0" fill="none" stroke="#4a3355" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="18" cy="42" rx="4" ry="2.4" fill="#ff9db4" opacity=".6"/>
+          <ellipse cx="46" cy="42" rx="4" ry="2.4" fill="#ff9db4" opacity=".6"/>
+        </svg>
+        <span class="title-zzz">z z</span>
+      </div>
+      <div class="title-copy">
+        <h1 id="title-game-name" class="title-game-name">냥이 만들기</h1>
+        <p class="title-tagline">같은 냥이를 합쳐 더 큰 냥이를 만들어요</p>
+        <div class="title-actions">
+          <div id="title-guest-view" class="title-view">
+            <button id="title-btn-login" class="title-btn title-btn-login" type="button">로그인</button>
+            <button id="title-btn-guest" class="title-btn title-btn-guest" type="button">로그인 없이 게임하기</button>
+            <p id="title-guest-note" class="title-guest-note">로그인 없이는 저장이 안 돼요</p>
+          </div>
+          <div id="title-start-view" class="title-view" hidden>
+            <p id="title-account" class="title-account" hidden>☁️ <b id="title-account-email">로그인됨</b> · 클라우드에 저장돼요</p>
+            <button id="title-btn-start" class="title-btn title-btn-start" type="button">게임 시작</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="title-foot">© 냥프로 · nyangpro</p>
+  </div>
+</div>
 <div id="game-shell">
 <div id="app">
 
@@ -1272,7 +1435,7 @@
       <li><b>기록은 기기에, 원하면 클라우드에</b>랭킹에 남기는 이름은 원하실 때만 적는 별명입니다. 점수와 기록은 내 브라우저에 저장되고, 로그인하면 코인·해금 아이템·최고 점수가 클라우드에도 안전하게 보관됩니다.</li>
       <li><b>테마마다 다른 배경음악</b>기본 테마는 쿠션 위 낮잠 같은 오르골·마림바 연주가 흐르고, 테마를 바꾸면 그 테마에 어울리는 음악(별빛 오르골·딸기 카페 칩팝·숲속 우쿨렐레·바다 마림바·겨울 오르골·봄 피아노·노을 로파이·8비트 오락실)으로 부드럽게 바뀝니다. 상단 ⚙️ 설정의 🎵 배경음악 스위치로 배경음악만 따로 켜고 끌 수 있고, 🔔 효과음 스위치도 따로 있습니다.</li>
       <li><b>명예의 전당</b>한 판이 끝나면 점수가 자동으로 Top 10 랭킹에 올라갑니다. 상단 🏆 버튼에서 내 기록을 모아 볼 수 있습니다.</li>
-      <li><b>테마·스킨 상점</b>상단 🎨 버튼에서 배경 테마 9종과 고양이 스킨 9종을 골라 꾸밀 수 있습니다. 기본 1종씩은 무료이고, 나머지는 한 판이 끝날 때 받는 <b>🪙 코인</b>으로 열 수 있어요(테마 150 · 스킨 220). 코인은 한 판마다 기본 1코인 + 500점당 1코인에 9·10단계 도달 보너스(9단계 별냥 +1 · 10단계 냥왕 +2)를 더해 받습니다. 코인이 모자라면 상점의 🪙 코인 충전에서 코인 팩을 고를 수 있습니다. 로그인 후 팩을 고르면 Polar 결제 페이지로 이동하며, 결제가 확인되면 코인이 계정에 자동으로 충전됩니다. 고른 모습은 판을 새로 시작하지 않아도 바로 바뀝니다. 로그인하면 코인·해금 아이템이 클라우드에도 저장돼요.</li>
+      <li><b>테마·스킨 상점</b>상단 🎨 버튼에서 배경 테마 9종과 고양이 스킨 9종을 골라 꾸밀 수 있습니다. 기본 1종씩은 무료이고, 나머지는 한 판이 끝날 때 받는 <b>🪙 코인</b>으로 열 수 있어요(테마 150 · 스킨 220). 코인은 한 판마다 기본 1코인 + 500점당 1코인에 9·10단계 도달 보너스(9단계 별냥 +1 · 10단계 냥왕 +2)를 더한 값을 10으로 나눈 만큼(내림, 최소 1코인) 받습니다. 코인이 모자라면 상점의 🪙 코인 충전에서 코인 팩을 고를 수 있습니다. 로그인 후 팩을 고르면 Polar 결제 페이지로 이동하며, 결제가 확인되면 코인이 계정에 자동으로 충전됩니다. 고른 모습은 판을 새로 시작하지 않아도 바로 바뀝니다. 로그인하면 코인·해금 아이템이 클라우드에도 저장돼요.</li>
     </ul>
   </section>
 
@@ -1527,7 +1690,7 @@
       <h2 id="shop-title">🎨 테마·고양이 스킨 상점</h2>
       <button id="btn-shop-close" class="icon-btn" type="button" aria-label="상점 닫기">✕</button>
     </div>
-    <p class="modal-sub">냥이 쿠션과 냥이 옷을 골라 보세요. 한 판이 끝나면 <b>🪙 코인</b>을 받아요 — 기본 1코인 + 500점당 1코인 + 9·10단계 보너스. 고른 테마·스킨은 이 기기에 저장되고, 로그인하면 클라우드에도 안전하게 저장돼요. 게임 도중에 바꿔도 판이 초기화되지 않아요.</p>
+    <p class="modal-sub">냥이 쿠션과 냥이 옷을 골라 보세요. 한 판이 끝나면 <b>🪙 코인</b>을 받아요 — (기본 1코인 + 500점당 1코인 + 9·10단계 보너스) ÷ 10, 내림 · 최소 1코인. 고른 테마·스킨은 이 기기에 저장되고, 로그인하면 클라우드에도 안전하게 저장돼요. 게임 도중에 바꿔도 판이 초기화되지 않아요.</p>
     <div id="shop-account" class="shop-account">
       <span class="acct-ico" id="shop-account-ico" aria-hidden="true">👤</span>
       <span class="acct-text" id="shop-account-text">로그인하면 코인·스킨이 클라우드에 안전하게 저장돼요</span>
@@ -1555,7 +1718,7 @@
       <div id="shop-packs" class="coin-packs"></div>
       <p id="shop-pay-msg" class="shop-code-msg" role="status" aria-live="polite" hidden></p>
       <p id="shop-pay-note" class="shop-note">결제 연동 준비중 · 곧 카드·간편결제로 충전할 수 있어요!</p>
-      <div class="coin-earn-tip">🎮 한 판 코인 = 기본 1코인 + 500점당 1코인 + 9·10단계 보너스(9단계 별냥 +1 · 10단계 냥왕 +2)</div>
+      <div class="coin-earn-tip">🎮 한 판 코인 = (기본 1코인 + 500점당 1코인 + 9·10단계 보너스(9단계 별냥 +1 · 10단계 냥왕 +2)) ÷ 10, 내림 · 최소 1코인</div>
     </div>
   </div>
 </div>
@@ -1741,7 +1904,9 @@
   var rankModal, rankListEl, rankEmptyEl, rankBestEl, rankClearBtn;
   var goRankEl, goRankPosEl, goRankInput;
 
-  var state = 'playing';          // 'playing' | 'over'
+  var state = 'title';            // 'title' | 'playing' | 'over'
+  var titleOpen = true;           // 🎬 시작표지 오버레이가 열려 있는 동안 프레임 업데이트·렌더를 멈춥니다
+  var titleLoginAvailable = true; // 로그인(클라우드 저장) UI 사용 가능 — ONE store 빌드·Pickle 미니앱은 false
   var runStartTracked = false;    // 이번 판의 GA4 game_start 이벤트를 이미 보냈는지 (판당 1번)
   var score = 0, best = 0, newBest = false, scorePopAlt = false;
   var maxTierThisRun = 0;         // highest cat tier reached in this run (ranking)
@@ -2010,9 +2175,10 @@
     currency: '₩',
     // 결제 완료 후 돌아올 주소 (Polar Checkout Link 의 success_url 로 설정되어 있음: …/?paid=1)
     checkoutReturnUrl: 'https://nyangpro.github.io/nyang-maker/?paid=1',
-    // 한 판이 끝나면 받는 코인: base + floor(점수 / perScore) + 고단계 보너스
-    //   = 기본 1코인 + 500점당 1코인, 9단계(별냥, maxTier>=8) 도달 +1 · 10단계(냥왕, maxTier>=9) 달성 +2
-    earn: { base: 1, perScore: 500, bonusTier8: 1, bonusTier9: 2 },
+    // 한 판이 끝나면 받는 코인: (base + floor(점수 / perScore) + 고단계 보너스) ÷ divisor, 내림 — 최소 minCoins
+    //   = (기본 1코인 + 500점당 1코인, 9단계(별냥, maxTier>=8) 도달 +1 · 10단계(냥왕, maxTier>=9) 달성 +2) ÷ 10, 최소 1코인
+    //   (2026-12-20 플레이 보상 1/10 축소 — 유료 코인팩·상점 가격은 그대로)
+    earn: { base: 1, perScore: 500, bonusTier8: 1, bonusTier9: 2, divisor: 10, minCoins: 1 },
     // 코인 충전 팩 — checkoutUrl 을 채우고 paymentProvider 를 'checkout' 으로 바꾸면
     //   팩을 누를 때 결제 페이지 링크가 열립니다 (창을 스크립트로 열지 않음).
     coinPacks: [
@@ -4552,14 +4718,16 @@
     return true;
   }
 
-  // 한 판이 끝나면 받는 코인 — 기본 1코인 + 500점당 1코인, 9·10단계 도달 보너스
+  // 한 판이 끝나면 받는 코인 — (기본 1코인 + 500점당 1코인, 9·10단계 도달 보너스) ÷ 10, 내림, 최소 1코인
   function coinsForRun(sc, maxTier) {
     var E = SHOP_CONFIG.earn || {};
     var base = (E.base != null ? E.base : 1) + Math.floor(Math.max(0, sc || 0) / (E.perScore || 500));
     var mt = maxTier | 0;
     var tierBonus = mt >= 9 ? (E.bonusTier9 != null ? E.bonusTier9 : 2)
                   : (mt >= 8 ? (E.bonusTier8 != null ? E.bonusTier8 : 1) : 0);
-    return base + tierBonus;
+    var divisor = E.divisor || 10;
+    var minCoins = E.minCoins != null ? E.minCoins : 1;
+    return Math.max(minCoins, Math.floor((base + tierBonus) / divisor));
   }
 
   function coinPop(el) {
@@ -5725,6 +5893,7 @@
     }
     renderSettingsAccount();
     updateAuthModal();
+    updateTitleScreen();
   }
 
   /* ⚙️ 설정 모달의 내 계정 행 — 상점 계정 바·게임오버 버튼과 같은 상태를 씁니다 */
@@ -5820,6 +5989,56 @@
     authOpen = false;
     if (authModal) authModal.hidden = true;
     authMsg('');
+  }
+
+  /* ---------- 🎬 시작표지 (타이틀 화면) ---------- */
+  function updateTitleScreen() {
+    var el = $('title-screen');
+    if (!el) return;
+    if (titleOpen) {
+      try { document.documentElement.classList.add('title-lock'); document.body.classList.add('title-lock'); } catch (e) {}
+    }
+    var loginOK = titleLoginAvailable === true;
+    var logged = !!(loginOK && cloud.user);
+    var gv = $('title-guest-view'), sv = $('title-start-view'), acc = $('title-account');
+    if (gv) gv.hidden = !(loginOK && !logged);
+    if (sv) sv.hidden = !(logged || !loginOK);
+    if (acc) acc.hidden = !logged;
+    var em = $('title-account-email');
+    if (em && logged) em.textContent = cloudUserEmail() || '로그인됨';
+    el.setAttribute('data-mode', logged ? 'user' : (loginOK ? 'guest' : 'play'));
+    // 시작표지의 '로그인'으로 로그인을 마치면 로그인 창을 닫고 '게임 시작' 상태로 바꿔 줍니다
+    if (titleOpen && logged && authOpen) { try { closeAuth(); } catch (e) {} }
+  }
+
+  function startFromTitle() {
+    if (!titleOpen) return;
+    titleOpen = false;
+    try { document.documentElement.classList.remove('title-lock'); document.body.classList.remove('title-lock'); } catch (e) {}
+    var el = $('title-screen');
+    if (el) el.hidden = true;
+    state = 'playing';
+    runStartTracked = false;       // GA4 game_start 는 첫 냥이를 떨어뜨릴 때 1회 (기존과 동일)
+    score = 0; newBest = false; combo = 0; comboTimer = 0;
+    maxTierThisRun = 0;
+    runCoinsGiven = false;
+    runCoinsEarned = 0;
+    pendingRankId = '';
+    if (rankNameTimer) { clearTimeout(rankNameTimer); rankNameTimer = 0; }
+    if (goRankEl) goRankEl.hidden = true;
+    orbs = []; particles = []; floaters = []; rings = [];
+    dropCooldown = 0; dangerLevel = 0; maxAboveTime = 0; shake = 0; acc = 0;
+    curTier = randDropTier();
+    nextTier = randDropTier();
+    aimX = WORLD_W / 2;
+    scoreEl.textContent = '0';
+    scoreEl.classList.remove('pop', 'pop2');
+    hudDirty = false; hudBestDirty = false;
+    goOverlay.hidden = true;
+    renderNextPreview();
+    showHint();
+    lastFrameT = 0;
+    sfx('start');
   }
 
   function cloudInit() {
@@ -9279,6 +9498,7 @@
       if (e.key === 'Escape') { e.preventDefault(); closeAuth(); }
       return;                       // 로그인 창이 열려 있는 동안 게임 키 입력을 막습니다
     }
+    if (titleOpen) return;          // 🎬 시작표지가 열려 있는 동안에는 게임 키 입력을 받지 않습니다
     if (e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (!gameFrameInView()) return;
     if (settingsOpen) {
@@ -9326,9 +9546,9 @@
     timeSec += dt;
     try {
       // 상점·로그인 모달을 보는 동안에는 판을 잠시 멈춥니다 (돌아오면 그대로 이어짐)
-      if (!shopOpen && !authOpen && !settingsOpen) update(dt);
+      if (!shopOpen && !authOpen && !settingsOpen && !titleOpen) update(dt);
       // 전체 화면 모달이 보드를 덮고 있는 동안에는 캔버스를 다시 그리지 않습니다
-      if (!shopOpen && !authOpen && !settingsOpen && !dexOpen && !rankOpen) render(timeSec);
+      if (!shopOpen && !authOpen && !settingsOpen && !dexOpen && !rankOpen && !titleOpen) render(timeSec);
     } catch (err) {
       if (window.__nyangErrors && window.__nyangErrors.length < 40) {
         window.__nyangErrors.push(String(err && err.stack || err));
@@ -9429,6 +9649,12 @@
     },
     clearOrbs: function () { orbs = []; },
     restart: restart,
+    title: function () {
+      var el = $('title-screen');
+      return { open: titleOpen, loginAvailable: titleLoginAvailable === true,
+               mode: el ? el.getAttribute('data-mode') : '', visible: !!(el && !el.hidden) };
+    },
+    enterFromTitle: startFromTitle,   // 시작표지 닫고 게임 시작 (테스트용)
     openDex: openDex,
     closeDex: closeDex,
     openSettings: openSettings,
@@ -9662,6 +9888,14 @@
     if (btnAuthSync) btnAuthSync.addEventListener('click', function (e) { e.currentTarget.blur(); cloudSyncAfterLogin(true); });
     var btnAuthLogout = $('btn-auth-logout');
     if (btnAuthLogout) btnAuthLogout.addEventListener('click', function (e) { e.currentTarget.blur(); cloudLogout(); });
+    // 🎬 시작표지 — 로그인 / 로그인 없이 게임하기 / 게임 시작
+    var btnTitleLogin = $('title-btn-login');
+    if (btnTitleLogin) btnTitleLogin.addEventListener('click', function (e) { e.currentTarget.blur(); openAuth(); });
+    var btnTitleGuest = $('title-btn-guest');
+    if (btnTitleGuest) btnTitleGuest.addEventListener('click', function (e) { e.currentTarget.blur(); startFromTitle(); });
+    var btnTitleStart = $('title-btn-start');
+    if (btnTitleStart) btnTitleStart.addEventListener('click', function (e) { e.currentTarget.blur(); startFromTitle(); });
+    updateTitleScreen();
     $('btn-rank').addEventListener('click', function (e) { unlockAudio(); openRank(); e.currentTarget.blur(); });
     $('btn-retry').addEventListener('click', function () { applyRankName(); unlockAudio(); restart(); });
     $('btn-dex-close').addEventListener('click', closeDex);
