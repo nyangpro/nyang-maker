@@ -5,7 +5,7 @@
      아예 가로채지 않습니다(fetch 리스너가 즉시 return → 브라우저가 그대로 처리, 캐시도 안 함). */
 'use strict';
 
-var CACHE_VERSION = 'nyang-pwa-v3';
+var CACHE_VERSION = 'nyang-pwa-v4';
 var HTML_CACHE = CACHE_VERSION + '-html';
 var STATIC_CACHE = CACHE_VERSION + '-static';
 
