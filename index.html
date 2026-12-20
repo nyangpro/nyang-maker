@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#fff2e6">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="냥이 만들기">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <!-- ============================================================
      SEO / 공유 메타데이터
@@ -455,6 +460,13 @@
   @media (max-width:359px){
     .set-account .acct-btn{ font-size:11.5px; padding:6px 10px; }
   }
+  /* 📲 설정 — 홈 화면에 추가(PWA) 행: 다른 설정 행과 같은 카드 모양의 버튼 */
+  .set-install{
+    width:100%; margin-top:8px; font:inherit; color:inherit; text-align:left; cursor:pointer;
+    -webkit-appearance:none; appearance:none;
+  }
+  .set-install:active{ transform:scale(.98); }
+  .set-install:focus-visible{ outline:2px solid var(--lav); outline-offset:2px; }
   .dex-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
   .dex-cell{
     display:flex; align-items:center; gap:6px; padding:6px 8px 6px 4px; min-width:0;
@@ -1497,6 +1509,10 @@
         <button id="btn-settings-account-logout" class="acct-btn ghost" type="button" hidden>로그아웃</button>
       </span>
     </div>
+    <button id="btn-pwa-install" class="set-row set-install" type="button" hidden>
+      <span class="set-ico" aria-hidden="true">📲</span>
+      <span class="set-txt"><b>홈 화면에 추가</b><span id="pwa-install-desc">앱처럼 전체 화면으로 바로 열려요</span></span>
+    </button>
     <button id="btn-settings-restart" class="set-restart" type="button">
       <span aria-hidden="true">🔄</span><span id="settings-restart-text">새 게임 시작</span>
     </button>
@@ -7519,6 +7535,55 @@
   function closeDex() { dexOpen = false; if (dexModal) dexModal.hidden = true; }
 
   /* ============================================================
+     📲 홈 화면 설치(PWA) — 설정 모달 안의 작은 행 하나만 (게임 화면에는 띄우지 않음)
+     · Android/Chromium: beforeinstallprompt 이벤트를 잡아 두었다가 누르면 설치창을 띄웁니다.
+     · iOS Safari: 같은 이벤트가 없으므로 공유 → 홈 화면에 추가 안내를 한 줄 보여 줍니다.
+     ============================================================ */
+  var pwaPrompt = null, pwaIsIOS = false, pwaStandalone = false;
+
+  function isIosDevice() {
+    var ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function pwaStandaloneMode() {
+    return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  }
+  function showPwaRow(descText) {
+    var btn = $('btn-pwa-install'), desc = $('pwa-install-desc');
+    if (!btn || pwaStandalone) return;
+    if (descText && desc) desc.textContent = descText;
+    btn.hidden = false;
+  }
+  function initPwaInstall() {
+    var btn = $('btn-pwa-install');
+    pwaIsIOS = isIosDevice();
+    pwaStandalone = pwaStandaloneMode();
+    if (pwaStandalone) return;
+    if (pwaIsIOS) showPwaRow('Safari 공유(⬆️) → 홈 화면에 추가');
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      pwaPrompt = e;
+      showPwaRow('홈 화면에 추가하면 앱처럼 바로 열려요');
+    });
+    window.addEventListener('appinstalled', function () {
+      pwaPrompt = null;
+      if (btn) btn.hidden = true;
+    });
+    if (btn) btn.addEventListener('click', function () {
+      btn.blur();
+      if (pwaPrompt) {
+        var ev = pwaPrompt; pwaPrompt = null; btn.hidden = true;
+        try { ev.prompt(); } catch (err) {}
+        if (ev.userChoice && ev.userChoice.then) ev.userChoice.then(function (r) {
+          if (!r || r.outcome !== 'accepted') { pwaPrompt = ev; btn.hidden = false; }
+        });
+      } else if (pwaIsIOS) {
+        showPwaRow("공유 버튼을 누르고 '홈 화면에 추가'를 선택해 주세요");
+      }
+    });
+  }
+
+  /* ============================================================
      ⚙️ 설정 모달 — 소리 · 진동 · 새 게임
      ============================================================ */
   function openSettings() {
@@ -8890,6 +8955,11 @@
     closeDex: closeDex,
     openSettings: openSettings,
     closeSettings: closeSettings,
+    pwaInstall: function () {
+      var btn = $('btn-pwa-install'), desc = $('pwa-install-desc');
+      return { ios: pwaIsIOS, standalone: pwaStandalone, canPrompt: !!pwaPrompt,
+               visible: !!(btn && !btn.hidden), desc: desc ? desc.textContent : '' };
+    },
     toggleBgm: toggleBgm,
     toggleSfx: toggleSfx,
     setBgm: setBgm,
@@ -9049,6 +9119,7 @@
     $('btn-sfx-switch').addEventListener('click', function (e) { e.currentTarget.blur(); unlockAudio(); toggleSfx(); });
     $('btn-vibrate-switch').addEventListener('click', function (e) { e.currentTarget.blur(); toggleVibrate(); });
     $('btn-settings-restart').addEventListener('click', function (e) { e.currentTarget.blur(); onSettingsRestart(); });
+    initPwaInstall();
     $('btn-dex').addEventListener('click', function (e) { unlockAudio(); openDex(); e.currentTarget.blur(); });
     $('btn-shop').addEventListener('click', function (e) { unlockAudio(); openShop(); e.currentTarget.blur(); });
     $('btn-shop-close').addEventListener('click', closeShop);
@@ -9178,6 +9249,14 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+</script>
+<!-- 📲 홈 화면 설치(PWA) 서비스 워커 — https 또는 localhost에서만 등록 (파일 직접 열기·미니앱 사본에는 없음) -->
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
